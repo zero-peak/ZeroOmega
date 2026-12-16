@@ -12,7 +12,7 @@
       a(ng-click='setProfileName("")')
         span.glyphicon.glyphicon-time
         = ' {{defaultText}}'
-    li(role='option' ng-repeat='profile in dispProfiles' ng-class='{active: profileName == profile.name}')
+    li(role='option' ng-repeat='profile in dispProfiles track by $index' ng-class='{active: profileName == profile.name}')
       a(ng-click='setProfileName(profile.name)')
         span(omega-profile-icon='profile' options='options')
         = ' {{getName(profile)}}'

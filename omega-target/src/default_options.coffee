@@ -9,6 +9,7 @@ module.exports = ->
   "-showInspectMenu": true
   "-addConditionsToBottom": false
   "-showResultProfileOnActionBadgeText": false
+  "-popupKeepOpen": false
   "-showExternalProfile": true
   "-downloadInterval": 1440
   "+proxy":

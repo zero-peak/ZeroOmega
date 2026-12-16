@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پیش‌نمایش پیشنهادهای رابط کاربری — ZeroOmega</title>
+<style>
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;src:url('../omega-web/src/fonts/Vazirmatn-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;src:url('../omega-web/src/fonts/Vazirmatn-latin.woff2') format('woff2');unicode-range:U+0000-02AF,U+2000-206F,U+20A0-20C0,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'MiSans';font-style:normal;font-weight:400;font-display:swap;src:url('../omega-web/src/fonts/MiSans-Regular.woff2') format('woff2')}
+@font-face{font-family:'MiSans';font-style:normal;font-weight:500 700;font-display:swap;src:url('../omega-web/src/fonts/MiSans-Medium.woff2') format('woff2')}
+
+:root{
+  --bg:#f3f4f7; --surface:#ffffff; --surface-2:#f5f6f9; --surface-3:#eceef3;
+  --text:#1b1d21; --muted:#5c6573; --border:#dadfe7; --border-strong:#c6cdd9;
+  --accent:#4263eb; --on-accent:#fff; --success:#237a36; --danger:#c92a2a; --warn:#9a5b00;
+  --radius:14px; --radius-sm:10px; --radius-xs:8px;
+  --shadow:0 10px 30px rgba(18,24,40,.09); --shadow-sm:0 1px 2px rgba(18,24,40,.06);
+  --track:#e3e7ee;
+}
+[data-theme="dark"]{
+  --bg:#111216; --surface:#1a1c21; --surface-2:#212329; --surface-3:#282b33;
+  --text:#e8eaee; --muted:#9aa2ae; --border:#2d3039; --border-strong:#3a3e4a;
+  --accent:#5c7cfa; --success:#51cf66; --danger:#ff6b6b; --warn:#f0b429;
+  --shadow:0 18px 44px rgba(0,0,0,.5); --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+  --track:#2c2f38;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+html{scrollbar-width:thin; scrollbar-color:color-mix(in srgb,var(--muted) 42%,transparent) transparent}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Vazirmatn','MiSans',-apple-system,'Segoe UI',sans-serif;
+  font-size:14px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  transition:background .2s ease,color .2s ease;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+
+/* ═══════════ chrome (artifact shell) ═══════════ */
+.chrome{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:18px;
+  padding:10px 22px; background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+}
+.chrome-title{display:flex; align-items:center; gap:10px; font-weight:600; font-size:13.5px; white-space:nowrap}
+.chrome-title .omega{
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  background:var(--accent); color:#fff; font-family:Georgia,serif; font-size:17px; font-weight:700; line-height:1;
+  box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 40%,transparent);
+}
+.chrome-title small{color:var(--muted); font-weight:400; font-size:12px}
+.tabs{display:flex; gap:4px; margin-inline-start:auto; background:var(--surface-2); padding:4px; border-radius:11px; border:1px solid var(--border)}
+.tabs button{
+  border:0; background:transparent; padding:6px 14px; border-radius:8px; font-size:13px; color:var(--muted);
+  transition:background .15s,color .15s;
+}
+.tabs button.on{background:var(--surface); color:var(--text); box-shadow:var(--shadow-sm); font-weight:600}
+.tweaks{display:flex; align-items:center; gap:12px; padding-inline-start:16px; border-inline-start:1px solid var(--border)}
+.accents{display:flex; gap:6px}
+.accents button{width:18px;height:18px;border-radius:50%;border:2px solid transparent;padding:0;background:var(--c); outline-offset:2px}
+.accents button.on{border-color:var(--text)}
+.tgl{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+
+/* ═══════════ layout ═══════════ */
+main{max-width:1180px; margin:0 auto; padding:26px 22px 80px}
+.tabpane{display:none; animation:rise .25s ease}
+.tabpane.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ═══════════ options app ═══════════ */
+.app{
+  display:grid; grid-template-columns:276px minmax(0,1fr);
+  background:var(--bg); border:1px solid var(--border); border-radius:18px; overflow:hidden;
+  box-shadow:var(--shadow); min-height:700px;
+}
+.side{background:var(--surface); border-inline-end:1px solid var(--border); display:flex; flex-direction:column; padding:16px 12px 12px}
+.brand{display:flex; align-items:center; gap:10px; padding:4px 8px 14px}
+.brand .omega{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent);color:#fff;font-family:Georgia,serif;font-weight:700;font-size:19px}
+.brand b{font-size:15px;font-weight:600;letter-spacing:.1px}
+.brand .ver{font-size:10.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);padding:1px 6px;border-radius:20px;margin-inline-start:auto}
+
+.search{position:relative; margin:0 2px 12px}
+.search svg{position:absolute; inset-inline-start:10px; top:50%; transform:translateY(-50%); width:15px;height:15px; color:var(--muted)}
+.search input{
+  width:100%; padding:8px 34px 8px 10px; border-radius:10px; border:1px solid var(--border);
+  background:var(--surface-2); font-size:12.5px; outline:none; transition:border-color .15s, box-shadow .15s;
+}
+[dir="rtl"] .search input{padding:8px 34px 8px 10px}
+.search input:focus{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent); background:var(--surface)}
+
+.nav-label{font-size:10.5px; letter-spacing:.09em; color:var(--muted); padding:12px 10px 6px; font-weight:600}
+.nav-item{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:start; border:0; background:transparent;
+  padding:8px 10px; border-radius:10px; font-size:13px; color:var(--text); position:relative; transition:background .14s;
+}
+.nav-item:hover{background:var(--surface-2)}
+.nav-item.on{background:color-mix(in srgb,var(--accent) 12%,transparent); color:var(--accent); font-weight:600}
+.nav-item.on::before{content:""; position:absolute; inset-inline-start:-12px; top:8px; bottom:8px; width:3px; border-radius:0 4px 4px 0; background:var(--accent)}
+.nav-item svg{width:17px;height:17px;flex:none;opacity:.85}
+.nav-item .count{margin-inline-start:auto; font-size:11px; color:var(--muted); background:var(--surface-2); border-radius:20px; padding:0 7px; border:1px solid var(--border); font-weight:500}
+.divider{height:1px; background:var(--border); margin:10px 6px}
+
+.p-row{display:flex; align-items:center; gap:9px; width:100%; border:0; background:transparent; padding:7px 10px; border-radius:10px; font-size:13px; text-align:start; transition:background .14s}
+.p-row:hover{background:var(--surface-2)}
+.p-row.active{background:var(--surface-2)}
+.p-row .tile{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.p-row .tile svg{width:15px;height:15px}
+.p-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-row .live{margin-inline-start:auto; display:inline-flex; align-items:center; gap:5px; font-size:10.5px; color:var(--success); font-weight:600; white-space:nowrap}
+.p-row .live i{width:6px;height:6px;border-radius:50%;background:var(--success); box-shadow:0 0 0 3px color-mix(in srgb,var(--success) 22%,transparent)}
+.p-row.add{border:1px dashed var(--border-strong); justify-content:center; color:var(--muted); margin-top:6px; gap:6px; padding:8px}
+.p-row.add:hover{color:var(--accent); border-color:var(--accent)}
+
+.side-foot{margin-top:auto; padding:10px 6px 4px; border-top:1px solid var(--border)}
+.side-foot .dirty{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--warn); padding:0 4px 8px}
+.side-foot .dirty i{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--border);
+  background:var(--surface); padding:8px 14px; border-radius:10px; font-size:13px; font-weight:500;
+  transition:background .15s,border-color .15s,transform .08s;
+}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:15px;height:15px}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--on-accent); box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 32%,transparent)}
+.btn.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+.btn.primary[disabled]{opacity:.45; box-shadow:none; cursor:default}
+.btn.ghost{border-color:transparent; background:transparent; color:var(--muted)}
+.btn.sm{padding:5px 10px; font-size:12px; border-radius:8px}
+.side-foot .row{display:flex; gap:6px}
+.side-foot .row .btn{flex:1}
+.kbd{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; color:var(--muted); border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; padding:1px 5px; background:var(--surface-2)}
+
+/* ═══════════ content ═══════════ */
+.content{padding:26px 30px 34px; overflow:hidden}
+.page-head{display:flex; align-items:flex-start; gap:16px; margin-bottom:22px}
+.page-head h2{margin:0; font-size:20px; font-weight:600; letter-spacing:-.01em}
+.page-head p{margin:3px 0 0; color:var(--muted); font-size:12.5px}
+.page-head .spacer{flex:1}
+.card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:18px 18px 16px; margin-bottom:14px;
+}
+.card > header{display:flex; align-items:center; gap:8px; margin-bottom:14px}
+.card > header h3{margin:0; font-size:13.5px; font-weight:600}
+.card > header p{margin:0; color:var(--muted); font-size:12px; margin-inline-start:auto}
+
+.field{display:grid; grid-template-columns:170px minmax(0,1fr); gap:14px; align-items:center; padding:9px 0}
+.field + .field{border-top:1px dashed var(--border)}
+.field > label{font-size:12.5px; color:var(--muted)}
+.field .val{display:flex; align-items:center; gap:12px}
+.field .num{font-size:12px; font-variant-numeric:tabular-nums; min-width:52px; text-align:center; padding:3px 8px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); color:var(--text)}
+
+select.sel{
+  appearance:none; width:100%; max-width:280px; padding:8px 12px; border-radius:10px; border:1px solid var(--border);
+  background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888e99' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat;
+  background-position:left 10px center; padding-left:32px; font-size:13px; outline:none;
+}
+select.sel:focus{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+
+/* range */
+input[type=range]{
+  -webkit-appearance:none; appearance:none; height:4px; border-radius:4px; flex:1; min-width:120px;
+  background:linear-gradient(to left,var(--accent) var(--fill,50%),var(--track) var(--fill,50%)); outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:16px;height:16px;border-radius:50%; background:var(--surface);
+  border:2px solid var(--accent); box-shadow:0 2px 6px rgba(0,0,0,.2); cursor:grab;
+}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+
+/* segmented */
+.seg{display:inline-flex; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:3px; gap:2px}
+.seg button{border:0; background:transparent; padding:5px 12px; border-radius:7px; font-size:12.5px; color:var(--muted); transition:background .14s,color .14s}
+.seg button.on{background:var(--surface); color:var(--text); box-shadow:var(--shadow-sm); font-weight:600}
+
+/* mode tiles */
+.modes{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.mode{
+  border:1px solid var(--border); border-radius:12px; background:var(--surface-2); padding:10px; text-align:start;
+  display:flex; flex-direction:column; gap:8px; position:relative; transition:border-color .15s,background .15s;
+}
+.mode:hover{border-color:var(--border-strong)}
+.mode.on{border-color:var(--accent); background:color-mix(in srgb,var(--accent) 7%,var(--surface)); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.mode .thumb{height:56px; border-radius:8px; overflow:hidden; display:grid; grid-template-columns:34% 1fr; border:1px solid var(--border)}
+.mode .thumb i{display:block}
+.mode .thumb .l-side{background:#eceef3}
+.mode .thumb .l-main{background:#fafbfd; background-image:linear-gradient(#e3e6ee 0 0),linear-gradient(#e9ecf3 0 0); background-size:56% 7px,72% 7px; background-position:12px 14px,12px 26px; background-repeat:no-repeat}
+.mode .thumb .d-side{background:#1a1c21}
+.mode .thumb .d-main{background:#111216; background-image:linear-gradient(#2a2e39 0 0),linear-gradient(#232732 0 0); background-size:56% 7px,72% 7px; background-position:12px 14px,12px 26px; background-repeat:no-repeat}
+.mode .thumb .a-side{background:linear-gradient(90deg,#1a1c21 50%,#eceef3 50%)}
+.mode .thumb .a-main{background:linear-gradient(90deg,#111216 50%,#fafbfd 50%)}
+.mode span{font-size:12.5px; font-weight:600; display:flex; align-items:center; gap:6px}
+.mode span em{font-style:normal; font-weight:400; color:var(--muted); font-size:11px}
+.mode .check{margin-inline-start:auto; width:17px;height:17px;border-radius:50%; display:none; place-items:center; background:var(--accent); color:#fff}
+.mode.on .check{display:grid}
+.mode .check svg{width:11px;height:11px}
+
+/* swatches */
+.swatches{display:flex; gap:8px; flex-wrap:wrap}
+.swatches button{width:26px;height:26px;border-radius:9px;border:2px solid transparent;background:var(--c); padding:0; position:relative}
+.swatches button.on{border-color:var(--surface); box-shadow:0 0 0 2px var(--c)}
+
+/* theme tiles */
+.themes{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.ttile{border:1px solid var(--border); background:var(--surface-2); border-radius:12px; padding:8px; text-align:start; display:flex; gap:10px; align-items:center}
+.ttile:hover{border-color:var(--border-strong)}
+.ttile .pal{display:flex; border-radius:7px; overflow:hidden; border:1px solid var(--border); flex:none}
+.ttile .pal i{width:12px; height:30px; display:block}
+.ttile b{display:block; font-size:12.5px; font-weight:600}
+.ttile small{color:var(--muted); font-size:11px}
+
+/* sample / preview */
+.sample{
+  margin-top:4px; border:1px dashed var(--border-strong); border-radius:12px; padding:12px 14px; background:var(--surface-2);
+  font-size:var(--sample-size,14px);
+}
+.sample .s-title{font-size:.95em; font-weight:600; margin-bottom:2px}
+.sample .s-sub{font-size:.82em; color:var(--muted)}
+.sample .s-row{display:flex; align-items:center; gap:9px; justify-content:space-between}
+.sample .s-pill{font-size:.75em; padding:2px 10px; border-radius:20px; background:color-mix(in srgb,var(--accent) 14%,transparent); color:var(--accent); font-weight:600}
+
+details.adv{border-top:1px dashed var(--border); margin-top:10px; padding-top:10px}
+details.adv summary{cursor:pointer; font-size:12.5px; color:var(--muted); list-style:none; display:flex; align-items:center; gap:6px}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary::before{content:""; width:0;height:0; border:4px solid transparent; border-inline-start-color:var(--muted); transform:rotate(90deg); transition:transform .15s}
+details.adv[open] summary::before{transform:rotate(0)}
+details.adv textarea{width:100%; margin-top:8px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); padding:10px 12px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; direction:ltr; text-align:left; resize:vertical; min-height:76px; outline:none}
+details.adv textarea:focus{border-color:var(--accent)}
+
+.callout{display:flex; gap:9px; align-items:flex-start; border-radius:11px; padding:10px 12px; font-size:12.5px; margin-top:12px; background:color-mix(in srgb,var(--accent) 9%,transparent); color:var(--text)}
+.callout svg{width:16px;height:16px; flex:none; color:var(--accent); margin-top:2px}
+.callout.warn{background:color-mix(in srgb,var(--warn) 13%,transparent)}
+.callout.warn svg{color:var(--warn)}
+.callout.danger{background:color-mix(in srgb,var(--danger) 11%,transparent)}
+.callout.danger svg{color:var(--danger)}
+.callout b{font-weight:600}
+
+/* switch */
+.switch{position:relative; display:inline-block; width:34px; height:20px; flex:none}
+.switch input{position:absolute; opacity:0; width:0; height:0}
+.switch span{position:absolute; inset:0; background:var(--track); border-radius:20px; transition:background .18s}
+.switch span::after{content:""; position:absolute; top:2px; left:2px; width:16px;height:16px;border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:transform .18s var(--ease,cubic-bezier(.2,.85,.3,1))}
+.switch input:checked + span{background:var(--accent)}
+.switch input:checked + span::after{transform:translateX(14px)}
+[dir="rtl"] .switch input:checked + span::after{transform:translateX(14px)}
+
+/* ═══════════ notes ═══════════ */
+.notes{margin-top:18px; display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px}
+.note{display:flex; gap:10px; align-items:flex-start; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:11px 12px; font-size:12.5px}
+.note .tag-n{flex:none; width:22px;height:22px;border-radius:7px; display:grid; place-items:center; font-size:11.5px; font-weight:600; background:color-mix(in srgb,var(--accent) 14%,transparent); color:var(--accent)}
+.note b{display:block; font-weight:600; font-size:12.5px}
+.note p{margin:1px 0 0; color:var(--muted); font-size:11.5px; line-height:1.55}
+
+/* inline note markers */
+.tag-n{flex:none; width:22px;height:22px;border-radius:7px; display:inline-grid; place-items:center; font-size:11.5px; font-weight:600; background:color-mix(in srgb,var(--accent) 14%,transparent); color:var(--accent); vertical-align:middle}
+.no-tags .tag-n{display:none}
+
+/* before compare */
+.compare{margin-top:18px; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px}
+.before{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px; }
+.before figure{margin:0}
+.before img{width:100%; display:block; border-radius:10px; border:1px solid var(--border)}
+.before figcaption{font-size:11.5px; color:var(--muted); padding-top:8px; display:flex; gap:6px; align-items:center}
+.before figcaption b{color:var(--text); font-weight:600}
+
+/* ═══════════ popup mock ═══════════ */
+.popup-wrap{display:flex; gap:26px; align-items:flex-start; flex-wrap:wrap}
+.pframe{
+  width:360px; flex:none; background:var(--surface); border:1px solid var(--border); border-radius:20px; overflow:hidden;
+  box-shadow:var(--shadow); display:flex; flex-direction:column; position:relative;
+}
+.p-head{display:flex; align-items:center; gap:8px; padding:14px 14px 10px}
+.p-head .omega{width:26px;height:26px;border-radius:8px; display:grid; place-items:center; background:var(--accent); color:#fff; font-family:Georgia,serif; font-weight:700; font-size:16px}
+.p-head b{font-size:14px; font-weight:600; letter-spacing:.1px}
+.p-head .icons{margin-inline-start:auto; display:flex; gap:2px}
+.iconbtn{width:32px;height:32px;border-radius:10px;border:0;background:transparent; display:grid; place-items:center; color:var(--muted); position:relative}
+.iconbtn:hover{background:var(--surface-2); color:var(--text)}
+.iconbtn svg{width:18px;height:18px}
+.iconbtn .badge{position:absolute; top:4px; inset-inline-end:3px; min-width:15px; height:15px; padding:0 3px; border-radius:8px; background:var(--danger); color:#fff; font-size:9.5px; font-weight:700; display:grid; place-items:center; box-shadow:0 0 0 2px var(--surface)}
+.iconbtn.req{width:auto; padding:0 9px; gap:5px; display:inline-flex; align-items:center; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); color:var(--muted)}
+.iconbtn.req:hover{background:var(--surface-3); color:var(--text)}
+.iconbtn.req svg{width:15px;height:15px}
+.iconbtn.req .reqcount{font-size:11px; font-weight:700; color:var(--danger); font-variant-numeric:tabular-nums}
+
+.hero{
+  margin:2px 12px 8px; padding:10px 12px; border-radius:14px; display:flex; align-items:center; gap:10px;
+  background:color-mix(in srgb,var(--accent) 8%,var(--surface-2)); border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));
+}
+.hero .tile{width:36px;height:36px;border-radius:11px; display:grid; place-items:center; flex:none; color:var(--c); background:color-mix(in srgb,var(--c) 16%,transparent)}
+.hero .tile svg{width:20px;height:20px}
+.hero .txt{min-width:0}
+.hero .txt b{display:block; font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hero .txt span{font-size:11px; color:var(--muted)}
+.hero .live{margin-inline-start:auto; display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:600; color:var(--accent)}
+.hero .live i{width:6px;height:6px;border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+
+.p-list{position:relative}
+.p-body{padding:0 12px 24px; max-height:390px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:color-mix(in srgb,var(--muted) 40%,transparent) transparent}
+.p-body::-webkit-scrollbar{width:8px}
+.p-body::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 38%,transparent); border-radius:8px; border:2px solid var(--surface)}
+.p-body::-webkit-scrollbar-track{background:transparent}
+.p-sec{font-size:10.5px; letter-spacing:.09em; color:var(--muted); font-weight:600; padding:12px 4px 6px}
+.p-item{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:start; border:1px solid transparent;
+  background:transparent; padding:9px 10px; border-radius:12px; min-height:52px; margin-bottom:4px; position:relative;
+  transition:background .14s,border-color .14s;
+}
+.p-item:hover{background:var(--surface-2)}
+.p-item.on{background:color-mix(in srgb,var(--accent) 7%,transparent); border-color:color-mix(in srgb,var(--accent) 26%,transparent)}
+.p-item .tile{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.p-item .tile svg{width:18px;height:18px}
+.p-item .meta{min-width:0; flex:1}
+.p-item .meta b{display:block; font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.p-item .meta span{display:block; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.p-item .radio{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--border-strong); flex:none; display:grid; place-items:center; color:transparent}
+.p-item.on .radio{border-color:var(--accent); background:var(--accent); color:#fff}
+.p-item .radio svg{width:11px;height:11px}
+.p-fade{position:absolute; left:1px; right:1px; bottom:0; height:38px; background:linear-gradient(to top,var(--surface) 40%,transparent); pointer-events:none}
+
+.p-nav{display:flex; gap:2px; padding:8px; border-top:1px solid var(--border); background:var(--surface)}
+.p-nav button{flex:1; border:0; background:transparent; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 4px 7px; border-radius:11px; font-size:10.5px; color:var(--muted); position:relative}
+.p-nav button svg{width:20px;height:20px}
+.p-nav button.on{color:var(--accent); font-weight:600; background:color-mix(in srgb,var(--accent) 11%,transparent)}
+.p-nav button.on::after{content:""; position:absolute; top:1px; left:50%; transform:translateX(-50%); width:18px; height:2.5px; border-radius:2px; background:var(--accent)}
+
+.pnotes{flex:1; min-width:280px; max-width:460px}
+.pnotes h3{margin:0 0 4px; font-size:14px; font-weight:600}
+.pnotes p.lead{margin:0 0 12px; color:var(--muted); font-size:12.5px}
+.pnotes ol{margin:0; padding:0; list-style:none; counter-reset:n; display:flex; flex-direction:column; gap:8px}
+.pnotes ol li{display:flex; gap:10px; align-items:flex-start; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:12.5px; counter-increment:n}
+.pnotes ol li::before{content:counter(n); flex:none; width:22px;height:22px;border-radius:7px; display:grid; place-items:center; font-size:11.5px; font-weight:600; background:color-mix(in srgb,var(--accent) 14%,transparent); color:var(--accent)}
+.pnotes ol li b{font-weight:600}
+.pnotes ol li span{color:var(--muted)}
+
+.patterns{margin-top:16px; display:flex; flex-direction:column; gap:8px; max-width:420px}
+
+.toast{
+  position:fixed; bottom:24px; inset-inline-start:50%; transform:translate(50%,14px); opacity:0; pointer-events:none;
+  background:var(--text); color:var(--bg); padding:9px 16px; border-radius:11px; font-size:12.5px; box-shadow:var(--shadow);
+  transition:opacity .2s, transform .2s; z-index:50;
+}
+.toast.show{opacity:1; transform:translate(50%,0)}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{border-inline-end:0; border-block-end:1px solid var(--border)}
+  .modes,.themes{grid-template-columns:1fr}
+  .chrome{flex-wrap:wrap}
+  .field{grid-template-columns:1fr; gap:6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+</head>
+<body data-theme="dark">
+
+<header class="chrome">
+  <div class="chrome-title">
+    <span class="omega">Ω</span>
+    <span>پیش‌نمایش پیشنهادهای رابط&zwnj;کاربری</span>
+    <small>ZeroOmega / Zero&nbsp;Omega</small>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="بخش‌های پیش‌نمایش">
+    <button role="tab" class="on" data-tab="options" aria-selected="true">صفحهٔ تنظیمات</button>
+    <button role="tab" data-tab="popup" aria-selected="false">پاپ&zwnj;آپ</button>
+  </nav>
+  <div class="tweaks">
+    <div class="accents" id="accents" aria-label="رنگ اصلی">
+      <button style="--c:#4263eb" data-accent="#4263eb" class="on" title="آبی"></button>
+      <button style="--c:#0c8599" data-accent="#0c8599" title="فیروزه&zwnj;ای"></button>
+      <button style="--c:#7048e8" data-accent="#7048e8" title="بنفش"></button>
+      <button style="--c:#2f9e44" data-accent="#2f9e44" title="سبز"></button>
+      <button style="--c:#e8590c" data-accent="#e8590c" title="نارنجی"></button>
+      <button style="--c:#d6336c" data-accent="#d6336c" title="سرخابی"></button>
+    </div>
+    <div class="seg" id="themeSeg" aria-label="حالت نمایش">
+      <button data-theme-val="light">روشن</button>
+      <button data-theme-val="dark" class="on">تاریک</button>
+    </div>
+    <label class="tgl"><input type="checkbox" id="showTags" checked> برچسب&zwnj;ها</label>
+  </div>
+</header>
+
+<main>
+
+<!-- ═══════════════════ TAB: OPTIONS ═══════════════════ -->
+<section class="tabpane on" id="tab-options" role="tabpanel">
+
+  <div class="app">
+    <!-- sidebar -->
+    <aside class="side">
+      <div class="brand">
+        <span class="omega">Ω</span>
+        <b>Zero Omega</b>
+        <span class="ver">v3.6.73</span>
+      </div>
+
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+        <input id="sideSearch" type="search" placeholder="جست&zwnj;وجوی پروفایل یا تنظیم…" aria-label="جست&zwnj;وجو">
+      </div>
+
+      <div class="nav-label">تنظیمات</div>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5l-8.4 8.4a2.1 2.1 0 0 1-3-3z"/><path d="M14.7 6.3l3-3 3 3-3 3"/></svg> رابط کاربری</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg> عمومی</button>
+      <button class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11M4 12h7M4 17h11"/><path d="M17 8l3-3 3 3M20 5v9"/><path d="M7 15l-3 3 3 3M4 18v-9" opacity=".45"/></svg> ورود و خروج داده</button>
+      <button class="nav-item on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg> پوسته</button>
+
+      <div class="divider"></div>
+
+      <div class="nav-label">پروفایل‌ها</div>
+      <button class="p-row" data-name="builtin">
+        <span class="tile" style="--c:#5c6776"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="19" height="7.5" rx="2"/><rect x="2.5" y="13.5" width="19" height="7.5" rx="2"/><path d="M6 6.7h.01M6 17.2h.01"/></svg></span>
+        <span class="nm">Builtin</span>
+        <span class="count">۴</span>
+      </button>
+      <button class="p-row active" data-name="system">
+        <span class="tile" style="--c:#4263eb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8.5 20.5h7M12 16.5v4M7 9.5h10" opacity=".6"/></svg></span>
+        <span class="nm">system</span>
+        <span class="live"><i></i>فعال</span>
+      </button>
+      <button class="p-row" data-name="clash virgel">
+        <span class="tile" style="--c:#845ef7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="19" height="7.5" rx="2"/><rect x="2.5" y="13.5" width="19" height="7.5" rx="2"/><path d="M6 6.7h.01M6 17.2h.01"/></svg></span>
+        <span class="nm">Clash Virgel</span>
+      </button>
+      <button class="p-row" data-name="karing">
+        <span class="tile" style="--c:#ff922b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="19" height="7.5" rx="2"/><rect x="2.5" y="13.5" width="19" height="7.5" rx="2"/><path d="M6 6.7h.01M6 17.2h.01"/></svg></span>
+        <span class="nm">Karing</span>
+      </button>
+      <button class="p-row" data-name="mahsa ng">
+        <span class="tile" style="--c:#2f9e44"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="19" height="7.5" rx="2"/><rect x="2.5" y="13.5" width="19" height="7.5" rx="2"/><path d="M6 6.7h.01M6 17.2h.01"/></svg></span>
+        <span class="nm">MahsaNG</span>
+      </button>
+      <button class="p-row" data-name="v2ray n">
+        <span class="tile" style="--c:#7048e8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="19" height="7.5" rx="2"/><rect x="2.5" y="13.5" width="19" height="7.5" rx="2"/><path d="M6 6.7h.01M6 17.2h.01"/></svg></span>
+        <span class="nm">V2rayN</span>
+      </button>
+      <button class="p-row" data-name="هیدیفای">
+        <span class="tile" style="--c:#f59f00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="19" height="7.5" rx="2"/><rect x="2.5" y="13.5" width="19" height="7.5" rx="2"/><path d="M6 6.7h.01M6 17.2h.01"/></svg></span>
+        <span class="nm">هیدیفای</span>
+      </button>
+      <button class="p-row" data-name="auto switch">
+        <span class="tile" style="--c:#37b24d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg></span>
+        <span class="nm">auto switch</span>
+      </button>
+      <button class="p-row add">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        پروفایل جدید
+      </button>
+
+      <div class="side-foot">
+        <div class="dirty"><i></i>۲ تغییر اعمال&zwnj;نشده</div>
+        <div class="row">
+          <button class="btn primary" id="applyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> اعمال تغییرات</button>
+          <button class="btn ghost" id="discardBtn" title="بازگرداندن">بازگرداندن</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- content -->
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h2>پوسته <span class="tag-n" title="برچسب پیشنهاد">۱</span></h2>
+          <p>ظاهر برنامه را هماهنگ با سلیقه و چشم&zwnj;های خود تنظیم کنید.</p>
+        </div>
+        <span class="spacer"></span>
+        <button class="btn sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg> بازگردانی به پیش&zwnj;فرض</button>
+      </div>
+
+      <!-- card: mode -->
+      <div class="card">
+        <header>
+          <h3>حالت نمایش</h3>
+          <p>پیش‌فرض: هماهنگ با سیستم</p>
+        </header>
+        <div class="modes" id="modes">
+          <button class="mode on" data-mode="auto">
+            <span class="thumb"><i class="a-side"></i><i class="a-main"></i></span>
+            <span>خودکار <em>هماهنگ با سیستم</em>
+              <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+            </span>
+          </button>
+          <button class="mode" data-mode="light">
+            <span class="thumb"><i class="l-side"></i><i class="l-main"></i></span>
+            <span>روشن <em>روشنایی بالا</em>
+              <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+            </span>
+          </button>
+          <button class="mode" data-mode="dark">
+            <span class="thumb"><i class="d-side"></i><i class="d-main"></i></span>
+            <span>تاریک <em>مناسب شب</em>
+              <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- card: font & sizes -->
+      <div class="card">
+        <header>
+          <h3>قلم و اندازه</h3>
+          <p>تغییرات همان لحظه در نمونه و برنامه اعمال می‌شود</p>
+        </header>
+
+        <div class="field">
+          <label for="fontSel">خانوادهٔ قلم</label>
+          <div class="val">
+            <select class="sel" id="fontSel">
+              <option selected>Vazirmatn</option>
+              <option>MiSans</option>
+              <option>Inter</option>
+              <option>Segoe UI</option>
+            </select>
+            <span class="tag-n">۲</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rFont">اندازهٔ متن</label>
+          <div class="val">
+            <input type="range" id="rFont" min="12" max="20" step="1" value="14" aria-label="اندازهٔ متن">
+            <span class="num" id="vFont">۱۴px</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rScale">مقیاس رابط</label>
+          <div class="val">
+            <input type="range" id="rScale" min="80" max="130" step="5" value="100" aria-label="مقیاس رابط">
+            <span class="num" id="vScale">۱۰۰٪</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rPop">آیکون پاپ&zwnj;آپ</label>
+          <div class="val">
+            <input type="range" id="rPop" min="16" max="44" step="2" value="36" aria-label="اندازهٔ آیکون پاپ‌آپ">
+            <span class="num" id="vPop">۳۶px</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="rOpt">آیکون تنظیمات</label>
+          <div class="val">
+            <input type="range" id="rOpt" min="12" max="26" step="1" value="15" aria-label="اندازهٔ آیکون تنظیمات">
+            <span class="num" id="vOpt">۱۵px</span>
+          </div>
+        </div>
+
+        <div class="sample" id="sample">
+          <div class="s-row">
+            <div>
+              <div class="s-title">Karing</div>
+              <div class="s-sub">پروفایل پروکسی · سرور 127.0.0.1:7890</div>
+            </div>
+            <span class="s-pill">فعال</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- card: accent + density -->
+      <div class="card">
+        <header>
+          <h3>رنگ اصلی و تراکم</h3>
+          <p>یک رنگ اصلی برای کل برنامه</p>
+        </header>
+
+        <div class="field">
+          <label>رنگ اصلی</label>
+          <div class="val">
+            <div class="swatches" id="swatches">
+              <button style="--c:#4263eb" data-accent="#4263eb" class="on" title="آبی"></button>
+              <button style="--c:#0c8599" data-accent="#0c8599" title="فیروزه&zwnj;ای"></button>
+              <button style="--c:#7048e8" data-accent="#7048e8" title="بنفش"></button>
+              <button style="--c:#2f9e44" data-accent="#2f9e44" title="سبز"></button>
+              <button style="--c:#e8590c" data-accent="#e8590c" title="نارنجی"></button>
+              <button style="--c:#d6336c" data-accent="#d6336c" title="سرخابی"></button>
+            </div>
+            <span class="tag-n">۳</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>تراکم فهرست&zwnj;ها</label>
+          <div class="val">
+            <div class="seg" id="densitySeg">
+              <button>راحت</button>
+              <button class="on">استاندارد</button>
+              <button>فشرده</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- card: preset themes -->
+      <div class="card">
+        <header>
+          <h3>پوسته&zwnj;های آماده</h3>
+          <p><a href="#" style="color:var(--accent);text-decoration:none">مرور همهٔ ۸۰+ پوسته</a></p>
+        </header>
+        <div class="themes">
+          <button class="ttile">
+            <span class="pal"><i style="background:#131318"></i><i style="background:#1e1e24"></i><i style="background:#5c7cfa"></i></span>
+            <span><b>پیش&zwnj;فرض</b><small>خودکار روشن/تاریک</small></span>
+          </button>
+          <button class="ttile">
+            <span class="pal"><i style="background:#1a1818"></i><i style="background:#2b2321"></i><i style="background:#f59f00"></i></span>
+            <span><b>Base16 Embers</b><small>گرم و کم&zwnj;نور</small></span>
+          </button>
+          <button class="ttile">
+            <span class="pal"><i style="background:#f3f6f9"></i><i style="background:#ffffff"></i><i style="background:#2f6feb"></i></span>
+            <span><b>Base16 Cupertino</b><small>روشن و تمیز</small></span>
+          </button>
+        </div>
+
+        <details class="adv">
+          <summary>CSS سفارشی (پیشرفته)</summary>
+          <textarea spellcheck="false" aria-label="CSS سفارشی">/* مثال: گوشه‌های گردتر برای کارت‌ها */
+:root { --zo-radius: 18px; }</textarea>
+        </details>
+      </div>
+
+      <div class="callout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+        <span><b>پیش‌نمایش زنده:</b> هر تغییری در همین صفحه بلافاصله روی نمونه و کل برنامه اعمال می‌شود؛ برای ذخیره فقط «اعمال تغییرات» را بزنید.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- delta notes -->
+  <div class="notes">
+    <div class="note"><span class="tag-n">۱</span><div><b>سایدبار قابل جست&zwnj;وجو</b><p>با چند پروفایل، پیدا کردنشان سریع می‌شود؛ پروفایل فعال هم نشانگر واضح دارد.</p></div></div>
+    <div class="note"><span class="tag-n">۲</span><div><b>اسلایدر به جای دکمه&zwnj;های +/−</b><p>مقدار عددی کنارش دیده می‌شود و نمونهٔ زندهٔ متن، نتیجه را نشان می‌دهد.</p></div></div>
+    <div class="note"><span class="tag-n">۳</span><div><b>یک رنگ اصلی، رنگ&zwnj;های معنایی جدا</b><p>سبز و قرمز فقط برای موفقیت و خطر؛ بقیهٔ رابط خنثی می‌ماند تا شلوغ نشود.</p></div></div>
+    <div class="note"><span class="tag-n">۴</span><div><b>کارت&zwnj;ها به جای فهرست طولانی</b><p>هر بخش عنوان، توضیح کوتاه و مرز مشخص دارد؛ گزینه&zwnj;های پیشرفته جمع می‌شوند.</p></div></div>
+    <div class="note"><span class="tag-n">۵</span><div><b>نوار اقدام با شمارندهٔ تغییرات</b><p>«۲ تغییر اعمال‌نشده» و دکمهٔ غیرفعال تا وقتی تغییری هست، وضعیت را روشن می‌کند.</p></div></div>
+    <div class="note"><span class="tag-n">۶</span><div><b>چک&zwnj;باکس&zwnj;های خام ← سوییچ</b><p>در بخش‌هایی مثل «رابط کاربری» و «عمومی»، سوییچ خوانایی و حس مدرن&zwnj;تری دارد.</p></div></div>
+  </div>
+
+  <!-- before -->
+  <div class="compare">
+    <div class="before">
+      <figure>
+        <img src="assets/before-options.png" alt="وضعیت فعلی صفحهٔ تنظیمات">
+        <figcaption><b>وضعیت فعلی:</b> صفحهٔ About — نوشته&zwnj;های رنگی، دکمه&zwnj;های ناهماهنگ و فضای خالی زیاد</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ TAB: POPUP ═══════════════════ -->
+<section class="tabpane" id="tab-popup" role="tabpanel">
+  <div class="popup-wrap">
+
+    <!-- popup mock -->
+    <div class="pframe" id="popupMock">
+      <div class="p-head">
+        <span class="omega">Ω</span>
+        <b>ZeroOmega</b>
+        <span class="icons">
+          <button class="iconbtn req" title="تعداد درخواست‌ها">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1 .6-8.96 6 6 0 0 1 11.3 1.6A3.7 3.7 0 0 1 18 18z"/><path d="M3 3l18 18"/></svg>
+            <b class="reqcount">۱۲</b>
+          </button>
+          <button class="iconbtn" title="تنظیمات">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          </button>
+        </span>
+      </div>
+
+      <!-- active hero -->
+      <div class="hero">
+        <span class="tile" id="heroTile" style="--c:#4263eb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8.5 20.5h7M12 16.5v4M7 9.5h10" opacity=".6"/></svg>
+        </span>
+        <span class="txt">
+          <b id="heroName">system</b>
+          <span id="heroDesc">از تنظیمات پروکسی سیستم استفاده می‌کند</span>
+        </span>
+        <span class="live"><i></i>فعال</span>
+      </div>
+
+      <div class="p-list">
+      <div class="p-body" id="popupList">
+        <div class="p-sec">سیستم</div>
+
+        <button class="p-item" data-name="اتصال مستقیم" data-desc="بدون پروکسی؛ ترافیک مستقیم" data-color="#5c6776">
+          <span class="tile" style="--c:#5c6776"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>
+          <span class="meta"><b>اتصال مستقیم</b><span>بدون پروکسی؛ ترافیک مستقیم</span></span>
+          <span class="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+
+        <button class="p-item on" data-name="system" data-desc="از تنظیمات پروکسی سیستم استفاده می‌کند" data-color="#4263eb">
+          <span class="tile" style="--c:#4263eb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8.5 20.5h7M12 16.5v4M7 9.5h10" opacity=".6"/></svg></span>
+          <span class="meta"><b>پروکسی سیستم</b><span>از تنظیمات پروکسی سیستم استفاده می‌کند</span></span>
+          <span class="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+
+        <div class="p-sec">پروفایل‌های سفارشی</div>
+
+        <button class="p-item" data-name="Clash Virgel" data-desc="پروفایل پروکسی · 127.0.0.1:7890" data-color="#845ef7">
+          <span class="tile" style="--c:#845ef7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="19" height="7.5" rx="2"/><rect x="2.5" y="13.5" width="19" height="7.5" rx="2"/><path d="M6 6.7h.01M6 17.2h.01"/></svg></span>
+          <span class="meta"><b>Clash Virgel</b><span>پروفایل پروکسی · 127.0.0.1:7890</span></span>
+          <span class="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+
+        <button class="p-item" data-name="Karing" data-desc="پروفایل پروکسی · 127.0.0.1:7891" data-color="#ff922b">
+          <span class="tile" style="--c:#ff922b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="19" height="7.5" rx="2"/><rect x="2.5" y="13.5" width="19" height="7.5" rx="2"/><path d="M6 6.7h.01M6 17.2h.01"/></svg></span>
+          <span class="meta"><b>Karing</b><span>پروفایل پروکسی · 127.0.0.1:7891</span></span>
+          <span class="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+
+        <button class="p-item" data-name="MahsaNG" data-desc="پروفایل پروکسی · 127.0.0.1:20808" data-color="#2f9e44">
+          <span class="tile" style="--c:#2f9e44"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="19" height="7.5" rx="2"/><rect x="2.5" y="13.5" width="19" height="7.5" rx="2"/><path d="M6 6.7h.01M6 17.2h.01"/></svg></span>
+          <span class="meta"><b>MahsaNG</b><span>پروفایل پروکسی · 127.0.0.1:20808</span></span>
+          <span class="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+
+        <button class="p-item" data-name="V2rayN" data-desc="پروفایل پروکسی · 127.0.0.1:10809" data-color="#7048e8">
+          <span class="tile" style="--c:#7048e8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="19" height="7.5" rx="2"/><rect x="2.5" y="13.5" width="19" height="7.5" rx="2"/><path d="M6 6.7h.01M6 17.2h.01"/></svg></span>
+          <span class="meta"><b>V2rayN</b><span>پروفایل پروکسی · 127.0.0.1:10809</span></span>
+          <span class="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+
+        <button class="p-item" data-name="هیدیفای" data-desc="پروفایل پروکسی · 127.0.0.1:12334" data-color="#f59f00">
+          <span class="tile" style="--c:#f59f00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="3" width="19" height="7.5" rx="2"/><rect x="2.5" y="13.5" width="19" height="7.5" rx="2"/><path d="M6 6.7h.01M6 17.2h.01"/></svg></span>
+          <span class="meta"><b>هیدیفای</b><span>پروفایل پروکسی · 127.0.0.1:12334</span></span>
+          <span class="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+
+        <button class="p-item" data-name="auto switch" data-desc="تعویض خودکار بر اساس قوانین" data-color="#37b24d">
+          <span class="tile" style="--c:#37b24d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg></span>
+          <span class="meta"><b>auto switch</b><span>تعویض خودکار بر اساس قوانین</span></span>
+          <span class="radio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+        </button>
+
+        <div class="p-fade"></div>
+      </div>
+      </div>
+
+      <nav class="p-nav" aria-label="ناوبری پاپ‌آپ">
+        <button class="on">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+          پروفایل‌ها
+        </button>
+        <button>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          بازنشانی
+        </button>
+        <button>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></svg>
+          قوانین
+        </button>
+        <button>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          تنظیمات
+        </button>
+      </nav>
+    </div>
+
+    <!-- notes -->
+    <div class="pnotes">
+      <h3>پاپ‌آپ: کارت «پروفایل فعال» بالا، انتخاب با یک کلیک</h3>
+      <p class="lead">فهرست فعلی خوب است؛ فقط سلسله‌مراتب و نشانگر انتخاب را روشن‌تر می‌کنیم و فضای خالی اضافه را می‌گیریم.</p>
+      <ol>
+        <li><div><b>کارت پروفایل فعال</b> <span>— نام، نوع و نشان «فعال» همیشه بالا دیده می‌شود؛ دیگر لازم نیست در فهرست دنبال ردیف رنگی بگردید.</span></div></li>
+        <li><div><b>حذف کروشه&zwnj;های ‎[ ]‎</b> <span>— نام&zwnj;ها همان‌طور که هستند نوشته می‌شوند؛ یک نشانگر دایره&zwnj;ای انتخاب را نشان می‌دهد.</span></div></li>
+        <li><div><b>ردیف&zwnj;های هم&zwnj;ارتفاع با توضیح کوتاه</b> <span>— هر ردیف ۵۲ پیکسل و همه یک شکل&zwnj;اند؛ آیکون&zwnj;ها در قاب نرم رنگی خودشان می‌نشینند.</span></div></li>
+        <li><div><b>محوشدگی پایین فهرست</b> <span>— نشان می‌دهد فهرست ادامه دارد و آیتم آخر زیر نوار ناوبری بریده نمی‌شود.</span></div></li>
+        <li><div><b>ناوبری پایین با نشانگر بالای تب فعال</b> <span>— چهار تب با آیکون خواناتر و خط کوتاه بالای تب فعال.</span></div></li>
+      </ol>
+
+      <div class="pnotes">
+        <h3 style="margin-top:18px; font-size:13px">الگوی پیام&zwnj;ها (مشترک بین پاپ‌آپ و تنظیمات)</h3>
+        <div class="patterns">
+          <div class="callout" style="margin-top:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg><span>پروفایل «x» پیدا نشد؛ به اتصال مستقیم برگشتیم.</span></div>
+          <div class="callout warn" style="margin-top:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 15H3z"/><path d="M12 10v4M12 17h.01"/></svg><span>به‌روزرسانی قوانین از سرور ناموفق بود؛ قوانین قبلی فعال است.</span></div>
+          <div class="callout danger" style="margin-top:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span>پورت 7890 در دسترس نیست. برنامهٔ پروکسی را بررسی کنید.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="compare">
+    <div class="before">
+      <figure>
+        <img src="assets/before-popup.png" alt="وضعیت فعلی پاپ‌آپ" style="max-width:360px">
+        <figcaption><b>وضعیت فعلی:</b> ردیف&zwnj;های ناهم&zwnj;ارتفاع، آیتم آخر بریده زیر نوار ناوبری</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast">تغییرات اعمال شد</div>
+
+<script>
+(function(){
+  'use strict';
+  var root=document.documentElement, body=document.body;
+
+  /* tabs */
+  var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+  tabs.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabs.forEach(function(b){ b.classList.remove('on'); b.setAttribute('aria-selected','false'); });
+      btn.classList.add('on'); btn.setAttribute('aria-selected','true');
+      document.querySelectorAll('.tabpane').forEach(function(p){ p.classList.remove('on'); });
+      document.getElementById('tab-'+btn.dataset.tab).classList.add('on');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+
+  /* theme */
+  var seg=document.getElementById('themeSeg').querySelectorAll('button');
+  function setTheme(t, keepMode){
+    body.dataset.theme=t;
+    seg.forEach(function(b){ b.classList.toggle('on', b.dataset.themeVal===t); });
+    if(!keepMode) document.querySelectorAll('#modes .mode').forEach(function(m){ m.classList.toggle('on', m.dataset.mode===t); });
+  }
+  seg.forEach(function(b){ b.addEventListener('click', function(){ setTheme(b.dataset.themeVal); }); });
+  document.querySelectorAll('#modes .mode').forEach(function(m){
+    m.addEventListener('click', function(){
+      document.querySelectorAll('#modes .mode').forEach(function(x){ x.classList.remove('on'); });
+      m.classList.add('on');
+      if(m.dataset.mode!=='auto'){ setTheme(m.dataset.mode, true); }
+      else { setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', true); }
+    });
+  });
+
+  /* accent */
+  function setAccent(c){
+    root.style.setProperty('--accent', c);
+    document.querySelectorAll('[data-accent]').forEach(function(b){ b.classList.toggle('on', b.dataset.accent===c); });
+  }
+  document.querySelectorAll('[data-accent]').forEach(function(b){
+    b.addEventListener('click', function(){ setAccent(b.dataset.accent); });
+  });
+
+  /* tags toggle */
+  var tags=document.getElementById('showTags');
+  tags.addEventListener('change', function(){ body.classList.toggle('no-tags', !tags.checked); });
+
+  /* sliders */
+  var fa='۰۱۲۳۴۵۶۷۸۹';
+  function faNum(n){ return String(n).replace(/\d/g, function(d){ return fa[+d]; }); }
+  function bindRange(id, out, fmt){
+    var r=document.getElementById(id), o=document.getElementById(out);
+    function upd(){
+      var pct=(r.value-r.min)/(r.max-r.min)*100;
+      r.style.setProperty('--fill', pct+'%');
+      o.textContent=fmt(r.value);
+    }
+    r.addEventListener('input', upd); upd();
+    return r;
+  }
+  var rFont=bindRange('rFont','vFont', function(v){ return faNum(v)+'px'; });
+  bindRange('rScale','vScale', function(v){ return faNum(v)+'٪'; });
+  bindRange('rPop','vPop', function(v){ return faNum(v)+'px'; });
+  bindRange('rOpt','vOpt', function(v){ return faNum(v)+'px'; });
+  rFont.addEventListener('input', function(){ document.getElementById('sample').style.setProperty('--sample-size', rFont.value+'px'); });
+
+  /* search */
+  var search=document.getElementById('sideSearch');
+  search.addEventListener('input', function(){
+    var q=search.value.trim().toLowerCase();
+    document.querySelectorAll('.side .p-row:not(.add)').forEach(function(row){
+      var hit=!q || (row.dataset.name||'').toLowerCase().indexOf(q)>=0 || row.textContent.toLowerCase().indexOf(q)>=0;
+      row.style.display=hit?'':'none';
+    });
+  });
+
+  /* apply / discard + toast */
+  var toast=document.getElementById('toast');
+  var tmr;
+  function showToast(msg){
+    toast.textContent=msg; toast.classList.add('show');
+    clearTimeout(tmr); tmr=setTimeout(function(){ toast.classList.remove('show'); }, 1800);
+  }
+  document.getElementById('applyBtn').addEventListener('click', function(){ showToast('تغییرات اعمال شد'); });
+  document.getElementById('discardBtn').addEventListener('click', function(){ showToast('تغییرات بازگردانده شد'); });
+
+  /* popup selection */
+  var items=[].slice.call(document.querySelectorAll('#popupList .p-item'));
+  var heroName=document.getElementById('heroName'), heroDesc=document.getElementById('heroDesc'), heroTile=document.getElementById('heroTile');
+  items.forEach(function(it){
+    it.addEventListener('click', function(){
+      items.forEach(function(x){ x.classList.remove('on'); });
+      it.classList.add('on');
+      heroName.textContent=it.dataset.name;
+      heroDesc.textContent=it.dataset.desc;
+      heroTile.style.setProperty('--c', it.dataset.color);
+    });
+  });
+
+  /* density (visual: adjust popup rows a little) */
+  var dens=document.querySelectorAll('#densitySeg button');
+  dens.forEach(function(b){
+    b.addEventListener('click', function(){
+      dens.forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1308,3 +1308,522 @@ msgstr ""
 "ZeroOmega <a href='https://www.gnu.org/philosophy/free-sw.en.html'>یک نرم "
 "افزار آزاد </a>، تحت لیسانس<a href='https://www.gnu.org/licenses/gpl.html'>"
 "GNU </a> نسخه ی 3 به بعد میباشد."
+
+msgid "options_changeProfileIcon"
+msgstr "تغییر آیکون..."
+
+msgid "options_customRulesAdd"
+msgstr "افزودن"
+
+msgid "options_customRulesChoose"
+msgstr "انتخاب پروفایل…"
+
+msgid "options_customRulesClear"
+msgstr "فراموشی همه"
+
+msgid "options_customRulesClearConfirm"
+msgstr "همهٔ قوانین سفارشی این پروفایل حذف شود؟"
+
+msgid "options_customRulesClearCurrent"
+msgstr "حذف قانون برای این دامنه"
+
+msgid "options_customRulesDomain"
+msgstr "دامنه"
+
+msgid "options_customRulesDomainPh"
+msgstr "example.com"
+
+msgid "options_customRulesEmpty"
+msgstr "هنوز قانون سفارشی وجود ندارد. از پاپ‌آپ افزونه برای هر سایت قانون بگذارید، یا دامنه‌ای در بالا اضافه کنید."
+
+msgid "options_customRulesHelp"
+msgstr "تصمیم‌هایی که برای هر سایت می‌گیرید وقتی این پروفایل فعال است، اینجا ذخیره و روی این پروفایل اعمال می‌شوند. سایت‌های مطابق به پروفایل انتخابی هدایت می‌شوند و بقیه از همین پروفایل استفاده می‌کنند. اگر پروفایلی که به آن اشاره شده تغییر نام دهد یا حذف شود، این قوانین خودکار به‌روز می‌شوند."
+
+msgid "options_customRulesTarget"
+msgstr "پروفایل"
+
+msgid "options_customRulesTitle"
+msgstr "قوانین سفارشی"
+
+msgid "options_removeProfileIcon"
+msgstr "حذف آیکون سفارشی"
+
+msgid "popup_removeDomainRule"
+msgstr "حذف قانون برای این دامنه"
+
+msgid "options_popupKeepOpen"
+msgstr "بسته نشدن پنجره بازشو پس از انتخاب پروفایل"
+
+msgid "options_popupKeepOpenHelp"
+msgstr "با فعال‌کردن این گزینه، پس از کلیک روی یک پروفایل پنجره بازشو بسته نمی‌شود؛ اما با کلیک خارج از آن یا فشردن Esc بسته خواهد شد."
+
+msgid "options_group_language"
+msgstr "زبان"
+
+msgid "options_selectLanguage"
+msgstr "زبان رابط کاربری"
+
+msgid "options_selectLanguageHelp"
+msgstr "زبانی که افزونه با آن نمایش داده می‌شود را انتخاب کنید. انگلیسی، فارسی و روسی به صورت پیش‌فرض موجود هستند. با دکمه‌های زیر می‌توانید زبان خودتان را اضافه کنید."
+
+msgid "options_languageDefault"
+msgstr "پیش‌فرض (زبان مرورگر)"
+
+msgid "options_downloadLanguageFile"
+msgstr "دانلود فایل زبان"
+
+msgid "options_uploadLanguageFile"
+msgstr "آپلود فایل زبان"
+
+msgid "options_languageFileDownloaded"
+msgstr "فایل زبان دانلود شد. متن بعد از «=» در هر خط را ترجمه کنید و دوباره آن را آپلود کنید."
+
+msgid "options_languageUploadSuccess"
+msgstr "زبان «$1$» با موفقیت اضافه شد! آن را از فهرست بالا انتخاب کنید."
+
+msgid "options_languageUploadError"
+msgstr "بارگذاری فایل زبان ناموفق بود: $1$"
+
+msgid "options_languageChangeRestart"
+msgstr "زبان تغییر کرد. برای اعمال زبان جدید، صفحات افزونه بارگذاری مجدد می‌شوند."
+
+msgid "popup_tab_profiles"
+msgstr "پروفایل‌ها"
+
+msgid "popup_tab_rules"
+msgstr "قوانین"
+
+msgid "popup_tab_settings"
+msgstr "تنظیمات"
+
+msgid "popup_tab_reset"
+msgstr "بازنشانی"
+
+msgid "popup_tab_reset_title"
+msgstr "بازنشانی ترتیب پروفایل‌ها از تنظیمات"
+
+msgid "popup_section_system"
+msgstr "سیستم"
+
+msgid "popup_section_custom"
+msgstr "سفارشی"
+
+msgid "popup_direct_desc"
+msgstr "اتصال مستقیم"
+
+msgid "popup_system_desc"
+msgstr "استفاده از تنظیمات پراکسی سیستم"
+
+msgid "popup_domain_label"
+msgstr "دامنه"
+
+msgid "popup_addTempCondition"
+msgstr "افزودن قانون موقت"
+
+msgid "popup_addTempConditionSuccess"
+msgstr "قانون موقت با موفقیت اضافه شد"
+
+msgid "popup_addConditionSuccess"
+msgstr "قانون با موفقیت اضافه شد"
+
+msgid "popup_network_monitorTitle"
+msgstr "نمایشگر شبکه"
+
+msgid "popup_network_id"
+msgstr "شناسه"
+
+msgid "popup_network_profile"
+msgstr "پروفایل"
+
+msgid "popup_network_url"
+msgstr "URL"
+
+msgid "popup_network_time"
+msgstr "زمان"
+
+msgid "popup_network_remoteIp"
+msgstr "آی‌پی راه دور"
+
+msgid "popup_network_status"
+msgstr "وضعیت"
+
+msgid "popup_network_type"
+msgstr "نوع"
+
+msgid "popup_network_size"
+msgstr "اندازه"
+
+msgid "popup_network_method"
+msgstr "روش"
+
+msgid "popup_network_cache"
+msgstr "حافظه نهان"
+
+msgid "popup_network_tab"
+msgstr "زبانه"
+
+msgid "popup_network_status_all"
+msgstr "همه"
+
+msgid "popup_network_status_ongoing"
+msgstr "در حال انجام"
+
+msgid "popup_network_status_done"
+msgstr "انجام شده"
+
+msgid "popup_network_status_fail"
+msgstr "ناموفق"
+
+msgid "popup_network_req_start"
+msgstr "شروع درخواست"
+
+msgid "popup_network_req_done"
+msgstr "پایان درخواست"
+
+msgid "popup_network_req_timeout"
+msgstr "وقفه درخواست"
+
+msgid "popup_network_req_timeoutAbort"
+msgstr "لغو به دلیل وقفه"
+
+msgid "popup_network_req_error"
+msgstr "خطای درخواست"
+
+msgid "popup_network_req_ongoing"
+msgstr "درخواست در حال انجام"
+
+msgid "popup_network_fromRemote"
+msgstr "از سرور راه دور"
+
+msgid "popup_network_fromCache"
+msgstr "از حافظه نهان محلی"
+
+msgid "popup_network_copySuccess"
+msgstr "کپی شد"
+
+msgid "popup_network_loading"
+msgstr "در حال بارگذاری..."
+
+msgid "popup_network_connectionClosed"
+msgstr "اتصال بسته شده است. برای ادامه نمایشگر شبکه، این صفحه را تازه‌سازی کنید."
+
+msgid "popup_tempRules_title"
+msgstr "مدیریت قوانین موقت"
+
+msgid "popup_tempRules_deleteAll"
+msgstr "حذف همه قوانین موقت"
+
+msgid "popup_tempRules_processing"
+msgstr "در حال پردازش..."
+
+msgid "popup_tempRules_noData"
+msgstr "داده‌ای نیست"
+
+msgid "popup_tempRules_columnDomain"
+msgstr "دامنه"
+
+msgid "popup_tempRules_columnPattern"
+msgstr "الگو"
+
+msgid "popup_tempRules_columnProfile"
+msgstr "پروفایل"
+
+msgid "popup_proxyNotControllableLearnMore"
+msgstr "بیشتر بدانید"
+
+msgid "popup_grantSite"
+msgstr "مجوزهای سایت الزامی است. API مربوط به proxy.onRequest به مجوز سایت نیاز دارد."
+
+msgid "popup_grantSiteBtn"
+msgstr "اعطای مجوز سایت"
+
+msgid "popup_grantIncognito"
+msgstr "دسترسی حالت ناشناس الزامی است. طبق الزامات API فایرفاکس، تغییر تنظیمات پراکسی به دسترسی پنجره خصوصی نیاز دارد."
+
+msgid "popup_grantLoading"
+msgstr "در حال بارگذاری..."
+
+msgid "add_temp_condition"
+msgstr "افزودن شرایط موقت"
+
+msgid "contextMenu_networkMonitor"
+msgstr "مانیتور شبکه"
+
+msgid "contextMenu_tempRulesManager"
+msgstr "مدیریت قوانین موقت"
+
+msgid "options_addHeader"
+msgstr "افزودن هدر"
+
+msgid "options_builtin"
+msgstr "ساخته‌شده"
+
+msgid "options_builtinProfile"
+msgstr "پروفایل‌های ساخته‌شده"
+
+msgid "options_deleteHeader"
+msgstr "حذف هدر"
+
+msgid "options_group_ruleListHeaders"
+msgstr "هدرهای سفارشی"
+
+msgid "options_ruleListHeaderName"
+msgstr "نام هدر"
+
+msgid "options_ruleListHeaderNamePlaceholder"
+msgstr "مثلاً Authorization"
+
+msgid "options_ruleListHeaderValue"
+msgstr "مقدار هدر"
+
+msgid "options_ruleListHeaderValuePlaceholder"
+msgstr "مثلاً Bearer my-token"
+
+msgid "options_ruleListHeadersHelp"
+msgstr "می‌توانید هدرهای HTTP سفارشی را برای ارسال هنگام دانلود فایل لیست قوانین مشخص کنید."
+
+msgid "options_showResultProfileOnActionBadgeText"
+msgstr "نمایش نام پروفایل نتیجه روی متن نشان اکشن"
+
+msgid "options_syncBackend"
+msgstr "پشتیبان همگام‌سازی"
+
+msgid "options_syncBackendGist"
+msgstr "GitHub Gist"
+
+msgid "options_syncBackendWebdav"
+msgstr "WebDAV"
+
+msgid "options_syncUri"
+msgstr "URI همگام‌سازی"
+
+msgid "options_syncUriPlaceholderGist"
+msgstr "شناسه Gist مثلاً https://gist.github.com/{username}/{Gist Id}"
+
+msgid "options_syncUriPlaceholderWebdav"
+msgstr "آدرس WebDAV مثلاً https://dav.example.com/path"
+
+msgid "options_syncWebdavHelp"
+msgstr "آدرس سرویس WebDAV خود را وارد کنید. فایل‌ها در <URI> ذخیره خواهند شد"
+
+msgid "options_syncWebdavPassword"
+msgstr "رمز عبور"
+
+msgid "options_syncWebdavPasswordPlaceholder"
+msgstr "رمز عبور WebDAV"
+
+msgid "options_syncWebdavUsername"
+msgstr "نام کاربری"
+
+msgid "options_syncWebdavUsernamePlaceholder"
+msgstr "نام کاربری WebDAV"
+
+msgid "options_theme"
+msgstr "پوسته"
+
+msgid "options_useBuiltInSyncEnhance"
+msgstr "تجربه همگام‌سازی راه دور خود را با همگام‌سازی داخلی مرورگر تقویت کنید"
+
+msgid "options_useBuiltInSyncEnhanceTip"
+msgstr "<li>پس از ورود کاربر به حساب مرورگر، افزونه تنظیمات خود را به صورت خودکار با دیگر دستگاه‌ها همگام می‌کند.</li>"
+
+msgid "popup_reload"
+msgstr "بارگذاری مجدد"
+
+msgid "profile_direct_badge_text"
+msgstr "مستقیم"
+
+msgid "profile_system_badge_text"
+msgstr "سیستم"
+
+msgid "options_sidebar_search"
+msgstr "جست‌وجوی پروفایل…"
+
+msgid "options_active"
+msgstr "فعال"
+
+msgid "options_unsavedChanges"
+msgstr "تغییر اعمال‌نشده"
+
+msgid "options_themeIntro"
+msgstr "ظاهر ZeroOmega را تنظیم کنید؛ پیش‌نمایش و کل رابط همان لحظه به‌روز می‌شود."
+
+msgid "options_themeMode"
+msgstr "حالت نمایش"
+
+msgid "options_themeAuto"
+msgstr "خودکار"
+
+msgid "options_themeAutoDesc"
+msgstr "هماهنگ با سیستم"
+
+msgid "options_themeLight"
+msgstr "روشن"
+
+msgid "options_themeLightDesc"
+msgstr "روشنایی بالا"
+
+msgid "options_themeDark"
+msgstr "تاریک"
+
+msgid "options_themeDarkDesc"
+msgstr "مناسب شب"
+
+msgid "options_themeFontSizes"
+msgstr "قلم و اندازه"
+
+msgid "options_themeFontFamily"
+msgstr "خانوادهٔ قلم"
+
+msgid "options_themeFontSize"
+msgstr "اندازهٔ متن"
+
+msgid "options_themeUiScale"
+msgstr "مقیاس رابط"
+
+msgid "options_themeIconPopup"
+msgstr "آیکون پاپ‌آپ"
+
+msgid "options_themeIconOptions"
+msgstr "آیکون تنظیمات"
+
+msgid "options_themeSampleName"
+msgstr "Karing"
+
+msgid "options_themeSampleDesc"
+msgstr "پروفایل پروکسی · 127.0.0.1:7890"
+
+msgid "options_themeAccentDensity"
+msgstr "رنگ اصلی و تراکم"
+
+msgid "options_themeAccent"
+msgstr "رنگ اصلی"
+
+msgid "options_themeDensity"
+msgstr "تراکم فهرست‌ها"
+
+msgid "options_themeDensityComfortable"
+msgstr "راحت"
+
+msgid "options_themeDensityStandard"
+msgstr "استاندارد"
+
+msgid "options_themeDensityCompact"
+msgstr "فشرده"
+
+msgid "options_themeResetDefaults"
+msgstr "بازگردانی به پیش‌فرض"
+
+msgid "options_themePresets"
+msgstr "پوسته‌های آماده"
+
+msgid "options_themeClear"
+msgstr "پاک‌کردن پوسته"
+
+msgid "options_themeCustomCss"
+msgstr "CSS سفارشی (پیشرفته)"
+
+msgid "popup_active_label"
+msgstr "فعال"
+
+msgid "options_nav_general"
+msgstr "عمومی"
+
+msgid "options_nav_rules"
+msgstr "قوانین"
+
+msgid "options_nav_appearance"
+msgstr "ظاهر"
+
+msgid "options_nav_advanced"
+msgstr "پیشرفته"
+
+msgid "options_tab_appearance"
+msgstr "ظاهر"
+
+msgid "options_appearanceIntro"
+msgstr "ظاهر و رفتار نمایشی ZeroOmega. تغییرات همان لحظه اعمال می‌شود."
+
+msgid "options_tab_rules"
+msgstr "قوانین"
+
+msgid "options_rulesIntro"
+msgstr "پروفایل‌هایی که ترافیک را با قاعده مسیردهی می‌کنند. برای ویرایش دامنه‌ها، شرط‌ها و ترتیب، یکی را باز کنید."
+
+msgid "options_rulesProfiles"
+msgstr "پروفایل‌های قاعده‌دار"
+
+msgid "options_rulesEmpty"
+msgstr "هنوز پروفایلی قاعده ندارد. یک پروفایل «تعویض خودکار» یا «فهرست قوانین» بسازید یا داخل یک پروفایل قاعدهٔ دامنه‌ای اضافه کنید."
+
+msgid "options_rulesEntries"
+msgstr "قاعده"
+
+msgid "options_tab_diagnostics"
+msgstr "تشخیص"
+
+msgid "options_diagIntro"
+msgstr "نمای زندهٔ آنچه پس‌زمینه درخواست کرده و آنچه مرورگر واقعاً پذیرفته است."
+
+msgid "options_diagAppliedState"
+msgstr "وضعیت اعمال"
+
+msgid "options_diagState"
+msgstr "وضعیت"
+
+msgid "options_diagDesired"
+msgstr "پروفایل درخواستی"
+
+msgid "options_diagApplied"
+msgstr "پروفایل اعمال‌شده"
+
+msgid "options_diagControl"
+msgstr "سطح کنترل"
+
+msgid "options_diagMode"
+msgstr "حالت اعمال‌شده"
+
+msgid "options_diagStarted"
+msgstr "شروع آخرین اعمال"
+
+msgid "options_diagCompleted"
+msgstr "پایان آخرین اعمال"
+
+msgid "options_diagError"
+msgstr "آخرین خطا"
+
+msgid "options_diagReapply"
+msgstr "اعمال دوبارهٔ پروفایل فعلی"
+
+msgid "options_diagReapplyHelp"
+msgstr "از پس‌زمینه می‌خواهد پروفایل فعال را دوباره اعمال کند."
+
+msgid "options_group_popup"
+msgstr "پاپ‌آپ"
+
+msgid "options_popupResetOrder"
+msgstr "بازنشانی ترتیب پروفایل‌های پاپ‌آپ"
+
+msgid "options_popupResetOrderHelp"
+msgstr "پاپ‌آپ ترتیب کشیدن خودش را نگه می‌دارد. با بازنشانی، دوباره از ترتیب همین سایدبار پیروی می‌کند."
+
+msgid "options_popupResetOrderDone"
+msgstr "ترتیب پاپ‌آپ بازنشانی شد."
+
+msgid "popup_status_applying"
+msgstr "در حال اعمال…"
+
+msgid "popup_status_applied"
+msgstr "اعمال شد"
+
+msgid "popup_status_failed"
+msgstr "اعمال نشد"
+
+msgid "popup_status_external"
+msgstr "کنترل توسط برنامهٔ دیگر"
+
+msgid "popup_status_idle"
+msgstr "بی‌کار"
+
+msgid "options_themeNone"
+msgstr "بدون پیش‌نما"

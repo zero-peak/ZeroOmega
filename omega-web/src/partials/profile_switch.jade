@@ -114,10 +114,13 @@ div(ng-controller='SwitchProfileCtrl')
           tr
             td(style='border-right: none;')
             td(style='border-left: none;' colspan='4' ng-attr-colspan='{{showNotes ? 5 : 4}}')
-              button.btn.btn-default.btn-sm(ng-click='addRule()')
-                span.glyphicon.glyphicon-plus
-                = ' '
-                span {{'options_addCondition' | tr}}
+              .add-condition-row
+                select.form-control.add-condition-select(ng-model='newRuleConditionType'
+                  ng-options='type.type as ("condition_" + type.type | tr) group by (type.group | tr) for type in conditionTypes')
+                button.btn.btn-default.btn-sm.add-condition-btn(ng-click='addRule()')
+                  span.glyphicon.glyphicon-plus
+                  = ' '
+                  span {{'options_addCondition' | tr}}
         tbody.switch-attached(ng-if='attached')
           tr
             td(style='border-right: none;')

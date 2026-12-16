@@ -560,3 +560,1070 @@ main {
   -webkit-text-security: initial;
   text-security: initial;
 }
+
+/* ═══ ZeroOmega: Settings page visual harmony — vertical rhythm & spacing ═══ */
+/* Page header */
+main .page-header {
+  margin: 0;
+  padding: 20px 60px 20px 0;
+  position: fixed;
+  top: 0;
+  width: inherit;
+  background-color: rgba(255, 255, 255, 0.6);
+  background-image: linear-gradient(to bottom, #ffffff, rgba(255, 255, 255, 0.6));
+  max-height: 85px;
+  z-index: 3;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+main .page-header h2 {
+  margin: 0;
+  font-size: 1.6em;
+  font-weight: 600;
+  color: var(--zo-text);
+}
+
+/* Main content area */
+main {
+  padding-top: 100px;       /* increased from 85px to clear fixed header */
+  padding-bottom: 40px;     /* more breathing room at bottom */
+}
+
+/* Section (settings-group) — consistent vertical rhythm */
+.settings-group {
+  margin-bottom: 28px;          /* space between sections */
+  padding: 0 4px;               /* slight horizontal padding so content doesn't touch edges */
+}
+.settings-group:last-child {
+  margin-bottom: 40px;          /* extra space at page end */
+}
+.settings-group > h3 {
+  margin: 0 0 16px 0;           /* heading bottom margin */
+  padding-left: 0;
+  font-size: 1.15em;
+  font-weight: 600;
+  color: var(--zo-accent);      /* distinct accent, not grey */
+  border-left: 3px solid #2248d1;
+  padding-left: 10px;
+}
+
+/* Remove the global left-margin hack for settings-group children —
+   we'll handle spacing per element type instead */
+.settings-group > * {
+  margin-left: 0;  /* was 30px — removing to control spacing explicitly */
+}
+
+/* Form groups inside settings */
+.settings-group .form-group {
+  margin-bottom: 18px;          /* consistent gap between form rows */
+}
+.settings-group .form-group:last-child {
+  margin-bottom: 0;
+}
+.settings-group .form-group label {
+  font-weight: 500;
+  color: var(--zo-text);
+  margin-bottom: 6px;
+  display: block;
+}
+.settings-group .form-group .help-block {
+  margin-top: 6px;
+  margin-bottom: 0;
+  font-size: 0.85em;
+  line-height: 1.7;
+  color: var(--zo-text-muted);
+}
+
+/* Checkboxes & radios — better alignment & spacing */
+.settings-group .checkbox,
+.settings-group .radio {
+  margin: 14px 0;               /* more room between rows */
+  padding-left: 10px;           /* aligns with form-group labels */
+}
+.settings-group .checkbox label,
+.settings-group .radio label {
+  font-weight: 400;
+  color: var(--zo-text);        /* theme-aware: near-white in dark mode */
+  cursor: pointer;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 12px;                    /* breathing room between box and text */
+}
+.settings-group .checkbox input[type="checkbox"],
+.settings-group .radio input[type="radio"] {
+  margin-top: 3px;
+  margin-right: 0;
+}
+
+/* Inline help text next to checkboxes/buttons */
+.settings-group .help-inline {
+  margin-left: 10px;
+  color: var(--zo-text-muted);
+  font-size: 0.9em;
+  vertical-align: middle;
+}
+
+/* Buttons inside settings-group — consistent treatment */
+.settings-group .btn {
+  margin: 4px 6px 4px 0;        /* small gap between adjacent buttons */
+}
+.settings-group .btn:first-child {
+  margin-left: 0;
+}
+.settings-group .btn-group .btn,
+.settings-group .input-group-btn .btn {
+  margin: 0;                    /* button groups handle their own spacing */
+}
+
+/* Paragraphs used as button/tool rows */
+.settings-group p {
+  margin: 10px 0;
+}
+.settings-group p + p {
+  margin-top: 6px;
+}
+
+/* Tables — more breathing room */
+.settings-group .table-responsive {
+  margin: 12px -4px;            /* extend to padding edges */
+}
+.settings-group table.table {
+  margin-bottom: 0;
+}
+.settings-group table.table > thead > tr > th {
+  padding: 10px 12px;
+  font-weight: 600;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--zo-text-muted);
+  background-color: var(--zo-surface-2);
+  border-bottom: 2px solid var(--zo-border);
+}
+.settings-group table.table > tbody > tr > td {
+  padding: 10px 12px;
+  vertical-align: middle !important;
+  border-top: 1px solid #f0f1f2;
+}
+.settings-group table.table > tbody > tr:hover > td {
+  background-color: var(--zo-surface-2);
+}
+
+/* Condensed tables (switch-rules, fixed-servers) — slightly tighter but readable */
+.settings-group table.table-condensed > thead > tr > th,
+.settings-group table.table-condensed > tbody > tr > td {
+  padding: 8px 10px;
+}
+
+/* Input groups — consistent height */
+.settings-group .input-group .form-control,
+.settings-group .input-group-addon {
+  border-radius: 0;
+}
+.settings-group .input-group .form-control:first-child,
+.settings-group .input-group-addon:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.settings-group .input-group .form-control:last-child,
+.settings-group .input-group-addon:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+/* Textareas */
+.settings-group textarea.form-control {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* Panel (custom rules panel) */
+.settings-group .panel {
+  margin: 16px -4px;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.settings-group .panel-heading {
+  padding: 12px 16px;
+  background-color: var(--zo-surface-2);
+  border-bottom: 1px solid var(--zo-border);
+  border-radius: 6px 6px 0 0;
+}
+.settings-group .panel-title {
+  margin: 0;
+  font-size: 1em;
+  font-weight: 600;
+  color: #3a3f44;
+}
+.settings-group .panel-body {
+  padding: 16px;
+}
+
+/* Empty state text */
+.settings-group .text-muted {
+  color: var(--zo-text-muted) !important;
+  font-style: italic;
+  padding: 12px 4px;
+}
+
+/* Alert blocks inside settings */
+.settings-group .alert {
+  margin: 12px -4px;
+  border-radius: 0;
+  padding: 12px 16px;
+}
+.settings-group .alert:first-child {
+  margin-top: 0;
+}
+.settings-group .alert:last-child {
+  margin-bottom: 0;
+}
+
+/* Divider — more subtle */
+.divider {
+  height: 1px;
+  margin: 18px 4px;
+  background-color: var(--zo-border);
+}
+
+/* Language switcher section specific tweaks */
+.settings-group .language-select {
+  max-width: 100%;
+}
+.settings-group .om-spinner {
+  margin-left: 10px;
+}
+
+/* Stepper controls */
+.zo-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.zo-stepper .btn {
+  min-width: 36px;
+  height: 34px;
+  padding: 0 8px;
+}
+.zo-stepper-value {
+  min-width: 64px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--zo-text);
+}
+
+/* Profile color editor */
+.profile-color-editor {
+  margin-right: 12px;
+}
+.profile-color-editor .sp-replacer,
+.profile-color-editor .profile-color-editor-fake {
+  height: 34px;
+  width: 34px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+/* Scrollbar for side-nav (webkit) */
+.side-nav::-webkit-scrollbar {
+  width: 8px;
+}
+.side-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+.side-nav::-webkit-scrollbar-thumb {
+  background: #cdd1d6;
+  border-radius: 4px;
+}
+.side-nav::-webkit-scrollbar-thumb:hover {
+  background: #b0b5ba;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767px) {
+  main {
+    padding-top: 0;
+    padding-bottom: 24px;
+  }
+  main .page-header {
+    position: static;
+    max-height: none;
+    padding: 20px 0;
+    background: none;
+    border-bottom: 1px solid #eef0f2;
+  }
+  .settings-group {
+    margin-bottom: 20px;
+    padding: 0;
+  }
+  .settings-group > h3 {
+    font-size: 1.1em;
+    border-left: none;
+    padding-left: 0;
+    margin-bottom: 12px;
+    color: var(--zo-accent);
+  }
+  .settings-group .form-group {
+    margin-bottom: 14px;
+  }
+  .settings-group .checkbox,
+  .settings-group .radio {
+    margin: 10px 0;
+  }
+  .settings-group .panel {
+    margin: 12px 0;
+    border-radius: 4px;
+  }
+  .settings-group .table-responsive {
+    margin: 8px 0;
+  }
+}
+
+/* Apply/Discard buttons in sidebar */
+.side-nav .nav-pills > li:has(a.btn-success) > a,
+.side-nav .nav-pills > li:has(a.btn-default.align-initial) > a {
+  margin-bottom: 8px;
+  display: block;
+}
+.om-discard {
+  margin: 12px 0 32px;
+  border-radius: 4px;
+  transition: background .25s ease, box-shadow .25s ease, transform .15s ease;
+}
+.om-discard:hover {
+  background: rgba(224, 49, 49, 0.10);
+  box-shadow: 0 0 0 3px rgba(224, 49, 49, 0.14), 0 6px 18px -6px rgba(224, 49, 49, 0.35);
+}
+.om-discard:active {
+  transform: scale(0.97);
+}
+/* ZeroOmega: sortable profile list in the sidebar (drag to reorder). */
+.om-profile-sort {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.om-profile-sort > li > a {
+  cursor: grab;
+}
+.om-nav-dragging {
+  cursor: grabbing;
+}
+.om-nav-dragging .nav-profile {
+  cursor: grabbing;
+}
+.om-profile-sort .nav-profile.om-nav-drag-active {
+  background: rgba(34, 72, 209, 0.10);
+  border: 1px solid rgba(34, 72, 209, 0.45);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(20, 24, 40, 0.15);
+}
+.om-nav-dragging .om-profile-sort .nav-profile:not(.om-nav-drag-active) {
+  opacity: 0.55;
+}
+.nav-header {
+  margin-right: -15px !important;
+  margin-left: -15px !important;
+  display: block;
+  padding: 3px 15px;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 20px;
+  color: #999;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+}
+#restore-local-file {
+  position: absolute;
+  visibility: hidden;
+}
+.virtual-profile-icon {
+  border: dotted 1px;
+  margin: -1px;
+}
+.profile-actions {
+  float: right;
+}
+.profile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-color-editor {
+  display: inline-block;
+  float: left;
+  margin-right: 10px;
+}
+.profile-color-editor input[type="color"] {
+  height: 30px;
+  width: 30px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.profile-color-editor input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.profile-color-editor .sp-replacer {
+  padding: 0;
+  border: none;
+}
+.profile-color-editor .sp-preview,
+.profile-color-editor .profile-color-editor-fake {
+  margin-right: 0;
+  height: 30px;
+  width: 30px;
+  border: solid 1px #222;
+}
+.profile-color-editor .sp-dd {
+  display: none;
+}
+@media (min-width: 768px) {
+  .table-responsive {
+    overflow: visible;
+  }
+}
+@media (max-width: 767px) {
+  .table-responsive .dropdown-menu {
+    position: static !important;
+  }
+  .btn {
+    padding: 1px 5px;
+    font-size: 12px;
+    line-height: 1.5;
+    border-radius: 3px;
+  }
+  select.form-control {
+    line-height: 1;
+    padding: 0;
+    height: 25px;
+  }
+  main {
+    border-top: 3px dotted;
+    margin-top: 20px;
+  }
+  main .page-header {
+    padding: 20px 0;
+  }
+  select.form-control.inline-form-control {
+    display: block;
+    height: 25px;
+    margin: 20px 0;
+    width: 100% !important;
+    min-width: 100%;
+  }
+  textarea.width-limit {
+    max-width: 100%;
+  }
+  .settings-group > * {
+    margin-left: 0;
+  }
+  .profile-actions {
+    float: initial;
+    margin: 10px 0;
+  }
+}
+.fixed-servers td,
+.switch-rules td {
+  vertical-align: middle !important;
+}
+.condition-help dl {
+  margin-left: 5px;
+  padding-left: 10px;
+  border-left: solid 1px #ccc;
+}
+.condition-help dt {
+  font-size: 1.2em;
+}
+.condition-help dd {
+  padding-left: 20px;
+}
+.close-condition-help {
+  float: none !important;
+  margin-left: 15px !important;
+  opacity: 1 !important;
+}
+.close-condition-help:hover,
+.close-condition-help:active {
+  color: #444 !important;
+}
+.switch-attached > tr > td {
+  background-color: #f9f9f9;
+}
+.shepherd-active .switch-attached > tr > td {
+  background-color: transparent;
+}
+.switch-attached > tr > td:first-child {
+  text-align: center;
+}
+.fixed-show-advanced td {
+  background-color: transparent !important;
+}
+.fixed-show-advanced .btn-link {
+  padding: 0;
+}
+.proxy-actions {
+  text-align: center;
+  padding: 0 !important;
+}
+.proxy-auth-toggle {
+  padding: 5px 7px !important;
+}
+.host-levels-details input {
+  width: auto !important;
+  width: initial !important;
+  display: inline-block;
+}
+.sort-bar {
+  width: 1em;
+  text-align: center;
+  cursor: move;
+}
+.switch-rule-row td.has-icon > .form-control {
+  display: inline-block;
+  width: calc(100% - 1.5em);
+}
+.switch-rule-row td.has-icon > .icon-wrapper {
+  display: block;
+  float: right;
+  line-height: 34px;
+}
+.cycle-profile-container {
+  list-style-type: none;
+  min-height: 20px;
+  display: inline-block;
+  min-width: 40%;
+  padding: 0;
+  border: solid 1px #abc;
+}
+.cycle-profile-container li {
+  display: block;
+  margin: 10px;
+  padding: 5px;
+  cursor: move;
+  background-color: #ddd;
+}
+.cycle-profile-container.cycle-enabled li {
+  background-color: #e4ffcd;
+}
+.modal-body .well:last-child {
+  margin-bottom: 0;
+}
+.use-built-in-sync-enhance-tip {
+  display: inline-block;
+}
+.settings-group .sync-form .clean-btn {
+  position: absolute;
+}
+.sync-form input.form-control[readonly] {
+  -webkit-text-security: disc;
+  text-security: disc;
+}
+.sync-form input.form-control:focus {
+  -webkit-text-security: initial;
+  text-security: initial;
+}
+
+/* ═══ Auto Switch: Add Condition Row Layout ═══ */
+/* Side-by-side: condition type selector (LEFT) + Add Condition button (RIGHT), equal widths */
+.add-condition-row {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 10px;
+  align-items: center;
+}
+.add-condition-select {
+  width: 220px !important;
+  min-width: 220px !important;
+}
+.add-condition-btn {
+  width: 220px !important;
+  min-width: 220px !important;
+}
+
+/* Condition type dropdown in rule rows - matching width for visual consistency */
+.switch-rule-row td:nth-child(2) select.form-control {
+  width: 220px !important;
+  min-width: 220px !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ZeroOmega redesign: card settings layout, switches, sidebar search,
+   active-profile chip, theme page widgets, neutral callouts.
+   Appended after the earlier harmony block so these rules win.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── intro line under a page title ── */
+.om-lead {
+  margin: 2px 4px 18px;
+  color: var(--zo-text-muted);
+  font-size: 0.92em;
+}
+
+/* ── settings sections become cards ── */
+.settings-group {
+  background: var(--zo-surface);
+  border: 1px solid var(--zo-border);
+  border-radius: var(--zo-radius);
+  padding: 18px 20px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--zo-shadow-sm);
+  max-width: 880px;
+}
+.settings-group:last-child { margin-bottom: 32px; }
+.settings-group > h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 14px;
+  padding: 0;
+  border-left: 0;
+  font-size: 1.02em;
+  font-weight: 600;
+  color: var(--zo-text);
+}
+.settings-group > h3::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--zo-accent);
+  flex: none;
+}
+.settings-group .form-group { margin-bottom: 14px; }
+.settings-group .form-group > label.control-label {
+  font-size: 0.86em;
+  font-weight: 500;
+  color: var(--zo-text-muted);
+  margin-bottom: 6px;
+}
+.settings-group .form-group.zo-slider-row {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 9px 0;
+  margin-bottom: 0;
+  border-top: 1px dashed var(--zo-border);
+}
+.settings-group .form-group.zo-slider-row:first-of-type { border-top: 0; }
+.settings-group .form-group.zo-slider-row > label.control-label { margin: 0; }
+
+/* ── switches instead of raw checkboxes ── */
+.settings-group .checkbox { margin: 12px 0; padding-left: 4px; }
+.settings-group .checkbox input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  /* Bootstrap positions checkboxes absolutely (-20px) for its own labels;
+     inside our flex label that puts the switch on top of the text. */
+  position: static;
+  float: none;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+  border: 1px solid var(--zo-border);
+  border-radius: 999px;
+  background-color: var(--zo-surface-3);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='7' cy='7' r='7' fill='%23ffffff'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 2px center;
+  background-size: 14px 14px;
+  cursor: pointer;
+  transition: background-color .18s ease, background-position .18s ease, border-color .18s ease;
+}
+/* Same Bootstrap absolute-positioning trap for radios inside settings cards */
+.settings-group .radio label { padding-left: 0; }
+.settings-group .radio input[type="radio"] {
+  position: static;
+  float: none;
+  margin: 0;
+  flex: none;
+}
+.settings-group .checkbox input[type="checkbox"]:checked {
+  background-color: var(--zo-accent);
+  border-color: var(--zo-accent);
+  background-position: calc(100% - 2px) center;
+}
+.settings-group .checkbox input[type="checkbox"]:focus-visible {
+  outline: none;
+  box-shadow: var(--zo-ring);
+}
+.settings-group .checkbox label { align-items: center; gap: 10px; }
+.settings-group .checkbox label span { line-height: 1.5; }
+
+/* ── sidebar: search field ── */
+.om-sidebar-search {
+  position: relative;
+  margin: 2px 4px 10px;
+}
+.om-sidebar-search .glyphicon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--zo-text-muted);
+  pointer-events: none;
+}
+.om-sidebar-search input {
+  width: 100%;
+  padding: 7px 10px 7px 30px;
+  border: 1px solid var(--zo-border);
+  border-radius: 10px;
+  background: var(--zo-surface-2);
+  color: var(--zo-text);
+  font-size: 0.86em;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.om-sidebar-search input::placeholder { color: var(--zo-text-muted); opacity: .85; }
+.om-sidebar-search input:focus {
+  border-color: var(--zo-accent);
+  background: var(--zo-surface);
+  box-shadow: var(--zo-ring);
+}
+
+/* ── sidebar: active-profile chip ── */
+.side-nav .nav-pills > li > a .om-nav-chip {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--zo-success) 16%, transparent);
+  color: var(--zo-success);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.6;
+  flex: none;
+}
+.side-nav .nav-pills > li > a .om-nav-chip::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+}
+.side-nav .nav-pills > li > a {
+  display: flex;
+  align-items: center;
+}
+
+/* ── sidebar: unsaved counter + disabled apply ── */
+.om-unsaved-row { padding: 2px 10px 8px; }
+.om-unsaved {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82em;
+  color: var(--zo-text-muted);
+  line-height: 1.5;
+}
+.om-unsaved-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--zo-warning, #f0b429);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--zo-warning, #f0b429) 22%, transparent);
+  flex: none;
+}
+.side-nav .nav-pills > li > a.btn-default.disabled {
+  opacity: .5;
+  pointer-events: none;
+  box-shadow: none;
+}
+
+/* ── theme page: display-mode tiles ── */
+.zo-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.zo-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--zo-border);
+  border-radius: 12px;
+  background: var(--zo-surface-2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.zo-mode:hover { border-color: var(--zo-border-strong, #c6cdd9); }
+.zo-mode.on {
+  border-color: var(--zo-accent);
+  background: color-mix(in srgb, var(--zo-accent) 7%, var(--zo-surface));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--zo-accent) 14%, transparent);
+}
+.zo-mode-thumb {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  height: 54px;
+  border: 1px solid var(--zo-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.zo-mode-thumb i { display: block; }
+.zo-mode-light .zo-thumb-side { background: #eceef3; }
+.zo-mode-light .zo-thumb-main { background: #fafbfd; }
+.zo-mode-dark .zo-thumb-side { background: #1a1c21; }
+.zo-mode-dark .zo-thumb-main { background: #111216; }
+.zo-mode-auto .zo-thumb-side { display: none; }
+.zo-mode-auto .zo-thumb-main { grid-column: 1 / -1; background: linear-gradient(90deg, #1a1c21 50%, #f0f2f6 50%); }
+.zo-mode-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.92em;
+  font-weight: 600;
+  color: var(--zo-text);
+}
+.zo-mode-label em {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.86em;
+  color: var(--zo-text-muted);
+}
+.zo-mode-check {
+  display: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--zo-accent);
+  color: var(--zo-accent-contrast, #fff);
+  font-size: 10px;
+  line-height: 18px;
+  text-align: center;
+}
+.zo-mode { position: relative; }
+.zo-mode.on .zo-mode-check { display: block; }
+
+/* ── theme page: sliders ── */
+.zo-slider { display: flex; align-items: center; gap: 12px; }
+.zo-slider input[type="range"] {
+  flex: 1;
+  min-width: 120px;
+  height: 18px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  --zo-pct: 0%;
+}
+.zo-slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right,
+    var(--zo-accent) 0 var(--zo-pct),
+    var(--zo-surface-3) var(--zo-pct) 100%);
+}
+.zo-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--zo-accent);
+  border: 2px solid var(--zo-surface);
+  box-shadow: 0 0 0 1px var(--zo-accent);
+}
+.zo-slider input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(1.12);
+}
+.zo-slider input[type="range"]:focus-visible {
+  outline: none;
+}
+.zo-slider input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--zo-accent-soft), 0 0 0 1px var(--zo-accent);
+}
+.zo-slider input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--zo-surface-3);
+}
+.zo-slider input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--zo-accent);
+}
+.zo-slider input[type="range"]::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--zo-accent);
+  border: 2px solid var(--zo-surface);
+  box-shadow: 0 0 0 1px var(--zo-accent);
+}
+.zo-slider-val {
+  min-width: 56px;
+  padding: 3px 8px;
+  border: 1px solid var(--zo-border);
+  border-radius: 8px;
+  background: var(--zo-surface-2);
+  color: var(--zo-text);
+  font-size: 0.84em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ── theme page: live sample row ── */
+.zo-sample {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border: 1px dashed var(--zo-border-strong, #c6cdd9);
+  border-radius: 12px;
+  background: var(--zo-surface-2);
+}
+.zo-sample-icon {
+  width: 2.4em;
+  height: 2.4em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--zo-accent) 14%, transparent);
+  color: var(--zo-accent);
+  font-size: 0.9em;
+}
+.zo-sample-icon .glyphicon { font-size: 1.2em; }
+.zo-sample-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.zo-sample-body b { font-size: 0.95em; font-weight: 600; color: var(--zo-text); }
+.zo-sample-body span { font-size: 0.82em; color: var(--zo-text-muted); }
+.zo-sample-badge {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--zo-success) 16%, transparent);
+  color: var(--zo-success);
+  font-size: 0.75em;
+  font-weight: 700;
+}
+
+/* ── theme page: advanced (custom CSS) disclosure ── */
+details.zo-adv {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--zo-border);
+}
+details.zo-adv summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.88em;
+  color: var(--zo-text-muted);
+}
+details.zo-adv summary::-webkit-details-marker { display: none; }
+details.zo-adv summary::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border: 4px solid transparent;
+  border-left-color: var(--zo-text-muted);
+  transition: transform .15s ease;
+}
+details.zo-adv[open] summary::before { transform: rotate(90deg); }
+details.zo-adv textarea { margin-top: 8px; }
+
+/* ── About page: notices become neutral callouts ── */
+main p.text-warning,
+main p.text-success,
+main p.text-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 880px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--zo-border);
+  border-radius: 11px;
+  background: var(--zo-surface);
+  color: var(--zo-text) !important;
+  font-size: 0.92em;
+  line-height: 1.6;
+}
+main p.text-warning { background: color-mix(in srgb, var(--zo-warning, #f0b429) 10%, var(--zo-surface)); }
+main p.text-success { background: color-mix(in srgb, var(--zo-success) 10%, var(--zo-surface)); }
+main p.text-info { background: color-mix(in srgb, var(--zo-accent) 9%, var(--zo-surface)); }
+main p.text-warning > .glyphicon,
+main p.text-success > .glyphicon,
+main p.text-info > .glyphicon {
+  flex: none;
+  margin-top: 2px;
+}
+main p.text-warning > .glyphicon { color: var(--zo-warning, #f0b429); }
+main p.text-success > .glyphicon { color: var(--zo-success); }
+main p.text-info > .glyphicon { color: var(--zo-accent); }
+main p.text-warning a,
+main p.text-success a,
+main p.text-info a { color: var(--zo-accent); }
+
+/* neutral secondary button for the About actions row */
+main .btn-info {
+  background: var(--zo-surface-2);
+  border-color: var(--zo-border);
+  color: var(--zo-text);
+}
+main .btn-info:hover,
+main .btn-info:focus {
+  background: var(--zo-surface-3);
+  border-color: var(--zo-border-strong, #c6cdd9);
+  color: var(--zo-text);
+}
+
+@media (max-width: 767px) {
+  .settings-group .form-group.zo-slider-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .zo-modes { grid-template-columns: 1fr; }
+}
+
+
+/* ── nested (non-card) sub-settings, e.g. the Quick Switch list ── */
+.om-subgroup { margin: 14px 0 0; padding: 0; }
+
+/* ── Rules hub ── */
+.om-rules-list { list-style: none; margin: 0; padding: 0; }
+.om-rules-list li + li { margin-top: 6px; }
+.om-rules-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  border: 1px solid var(--zo-border); border-radius: 10px; background: var(--zo-surface-2);
+  color: var(--zo-text); text-decoration: none;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.om-rules-row:hover, .om-rules-row:focus {
+  border-color: var(--zo-accent); color: var(--zo-text); text-decoration: none;
+  background: color-mix(in srgb, var(--zo-accent) 7%, var(--zo-surface));
+}
+.om-rules-profile { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.om-rules-count { font-size: .86em; color: var(--zo-text-muted); white-space: nowrap; }
+.om-rules-count b { color: var(--zo-text); }
+.om-rules-go { color: var(--zo-text-muted); font-size: 11px; }
+
+/* ── Diagnostics ── */
+.om-diag { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 9px 16px; margin: 0; }
+.om-diag dt { font-weight: 500; color: var(--zo-text-muted); font-size: .88em; }
+.om-diag dd { margin: 0; word-break: break-word; }
+.om-diag dd.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; }
+.om-diag-sub { margin-inline-start: 8px; color: var(--zo-text-muted); font-size: .85em; }
+.om-diag-error { color: var(--zo-danger); }
+.om-diag-badge { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: .85em; font-weight: 600; background: var(--zo-surface-3); }
+.om-diag-applied { background: color-mix(in srgb, var(--zo-success) 18%, transparent); color: var(--zo-success); }
+.om-diag-applying { background: color-mix(in srgb, var(--zo-warning, #f0b429) 22%, transparent); }
+.om-diag-failed { background: var(--zo-danger-soft); color: var(--zo-danger); }
+.om-diag-external { background: color-mix(in srgb, var(--zo-warning, #f0b429) 22%, transparent); }
+@media (max-width: 767px) { .om-diag { grid-template-columns: 1fr; gap: 2px; } .om-diag dd { margin-bottom: 8px; } }

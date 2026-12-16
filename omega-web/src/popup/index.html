@@ -1,58 +1,120 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <title>Z&#8203eroOmega Popup</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>ZeroOmega Popup</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f9f9fe">
   <link rel="stylesheet" href="css/index.css">
+  <style class="om-style"></style>
 </head>
 <body>
-  <ul class="om-nav">
-    <li class="om-nav-item" id="js-profile-tpl">
-      <a href="#" id="js-direct" role="button">
-        <span class="glyphicon glyphicon-transfer" style="color: #aaa;"></span>
-        <span class="om-profile-name"></span>
+
+  <!-- ═══ HEADER — cloud_off icon with badge ═══ -->
+  <header class="om-header" id="js-header">
+    <div class="om-header-left">
+      <img class="om-header-brand-icon" src="../img/icons/omega-action.svg" alt="ZeroOmega"><h1 class="om-header-title">ZeroOmega</h1>
+    </div>
+    <div class="om-header-right">
+      <a id="js-reqinfo" class="om-reqinfo-icon om-reqinfo om-hidden" href="#" role="button" title="">
+        <span class="material-symbols-outlined om-icon-sm" style="font-variation-settings: 'FILL' 1;">cloud_off</span>
+        <span class="om-reqinfo-text">0</span>
       </a>
-    </li>
-    <li class="om-nav-item">
-      <a href="#" id="js-system" role="button">
-        <span class="glyphicon glyphicon-off"></span>
-        <span class="om-profile-name"></span>
+      <button type="button" class="om-header-btn" id="js-nav-rules" role="button" title="Rules" aria-label="Rules" data-i18n="popup_tab_rules" data-i18n-aria="popup_tab_rules" data-i18n-title="popup_tab_rules">
+        <span class="material-symbols-outlined om-icon-sm">rule</span>
+      </button>
+      <button type="button" class="om-header-btn" id="js-nav-settings" role="button" title="Settings" aria-label="Settings" data-i18n="popup_tab_settings" data-i18n-aria="popup_tab_settings" data-i18n-title="popup_tab_settings">
+        <span class="material-symbols-outlined om-icon-sm">settings</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══ ACTIVE PROFILE + APPLIED STATE ═══ -->
+  <div class="om-hero" id="om-hero" aria-live="polite">
+    <span class="om-hero-icon"></span>
+    <span class="om-hero-text">
+      <b class="om-hero-name"></b>
+      <span class="om-hero-desc"></span>
+    </span>
+    <span class="om-hero-status" id="js-proxy-status" data-state="idle">—</span>
+  </div>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="om-nav" id="om-nav">
+
+    <!-- ── SYSTEM PROFILES ── -->
+    <section class="om-section">
+      <div class="om-section-header"><span class="om-section-title" data-i18n="popup_section_system">System</span></div>
+      <div class="om-profile" id="om-direct-wrap">
+        <a href="#" id="js-direct" role="button">
+          <div class="om-profile-icon"><span class="glyphicon glyphicon-transfer"></span></div>
+          <div class="om-profile-body">
+            <span class="om-profile-name"></span>
+            <span class="om-profile-desc" data-i18n="popup_direct_desc">Direct connection</span>
+          </div>
+        </a>
+      </div>
+      <div class="om-profile" id="om-system-wrap">
+        <a href="#" id="js-system" role="button">
+          <div class="om-profile-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#4269e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8.5 20.5h7"/><path d="M12 16.5v4"/><path d="M7 9.5h10" opacity=".35"/></svg></div>
+          <div class="om-profile-body">
+            <span class="om-profile-name"></span>
+            <span class="om-profile-desc" data-i18n="popup_system_desc">Use system proxy settings</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ── CUSTOM PROFILES ── -->
+    <section class="om-section" id="om-custom-section">
+      <div class="om-section-header"><span class="om-section-title" data-i18n="popup_section_custom">Custom</span></div>
+      <div class="om-profiles-container">
+        <div class="om-profile" id="js-profile-tpl">
+          <a href="#" role="button">
+            <div class="om-profile-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></div>
+            <div class="om-profile-body">
+              <span class="om-profile-name"></span>
+              <span class="om-profile-desc"></span>
+            </div>
+            <span class="material-symbols-outlined om-chevron">chevron_right</span>
+          </a>
+        </div>
+        <div id="js-profiles-end"></div>
+      </div>
+    </section>
+
+    <!-- ── ACTIONS BAR ── -->
+    <div class="om-actions-bar">
+      <div class="om-actions-domain">
+        <span class="om-domain-dot"></span>
+        <span class="om-domain-label" data-i18n="popup_domain_label">Domain</span>
+        <span class="om-page-domain"></span>
+      </div>
+      <div class="om-actions-row">
+        <div class="om-temprule-wrap om-has-dropdown om-nav-temprule">
+          <a href="#" id="js-temprule" class="om-action" role="button">
+            <span class="material-symbols-outlined om-icon-sm">schedule</span>
+            <span class="om-page-domain"></span>
+            <span class="om-caret material-symbols-outlined om-icon-xs">expand_more</span>
+          </a>
+        </div>
+        <button type="button" class="om-action om-domain-x om-hidden" id="js-remove-domain-rule" role="button" title="">
+          <span class="material-symbols-outlined om-icon-sm">close</span>
+        </button>
+      </div>
+      <a href="#" id="js-addrule" class="om-action om-action-primary om-nav-addrule" role="button">
+        <span class="material-symbols-outlined om-icon-sm">add</span>
+        <span id="js-addrule-label">Add Rule</span>
       </a>
-    </li>
-    <li class="om-nav-item om-reqinfo om-hidden">
-      <a href="../popup.html#!requestInfo" id="js-reqinfo" role="button">
-        <span class="glyphicon glyphicon-warning-sign"></span>
-        <span class="om-reqinfo-text"></span>
-      </a>
-    </li>
-    <li class="om-divider"></li>
-    <li class="om-divider" id="js-profiles-end"></li>
-    <li class="om-nav-item om-nav-addrule">
-      <a href="../popup.html#!addRule" id="js-addrule" role="button">
-        <span class="glyphicon glyphicon-plus"></span>
-        <span id="js-addrule-label"></span>
-      </a>
-    </li>
-    <li class="om-nav-item om-nav-temprule om-has-dropdown">
-      <a href="#" id="js-temprule" role="button">
-        <span class="glyphicon glyphicon-filter"></span>
-        <span>
-          <span class="om-page-domain"></span>
-          <span class="om-caret"></span>
-        </span>
-      </a>
-    </li>
-    <li class="om-divider"></li>
-    <li class="om-nav-item">
-      <a href="../options.html" target="_blank" id="js-option" role="button">
-        <span class="glyphicon glyphicon-wrench"></span>
-        <span id="js-option-label"></span>
-      </a>
-    </li>
-  </ul>
+    </div>
+
+  </main>
+
   <script src="../../lib/zero-dependencies/iframeResizer/iframeResizer.contentWindow.min.js"></script>
   <script src="../../lib/script.js/script.min.js"></script>
+  <script src="../../js/language.js"></script>
   <script src="js/loader.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/hero.js"></script>
 </body>
 </html>

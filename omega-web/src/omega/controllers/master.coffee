@@ -26,6 +26,69 @@ angular.module('omega').controller 'MasterCtrl', ($scope, $rootScope, $window,
       $rootScope.optionsDirty = false
       showFirstRun()
   
+  # ===== ZeroOmega: keep options page in sync with external changes =====
+  # Per-site rules set from the toolbar popup update the background options.
+  # Refresh this page when it becomes visible/focused again so the latest rules
+  # show up (skipped while the user has unsaved edits).
+  do ->
+    lastSyncRefresh = 0
+    refreshIfClean = ->
+      now = Date.now()
+      return if now - lastSyncRefresh < 800
+      if $rootScope.options? and not $rootScope.optionsDirty
+        lastSyncRefresh = now
+        omegaTarget.refresh()
+    document.addEventListener 'visibilitychange', ->
+      $timeout(refreshIfClean, 200) if document.visibilityState == 'visible'
+    $window.addEventListener 'focus', -> $timeout(refreshIfClean, 200)
+  # ===== end sync patch =====
+
+  # ===== ZeroOmega: user-defined profile order in the sidebar =====
+  # The list is rendered in options['-profileOrder'] when set, otherwise by the
+  # default comparator. Dragging is handled by js/options_profile_order.js which
+  # reorders the <li> live and writes options['-profileOrder']; the order is
+  # persisted only when the user clicks "Apply changes".
+  $scope.sortedProfiles = []
+  updateSortedProfiles = (options) ->
+    # Skip while a sidebar drag is in progress (js/options_profile_order.js sets
+    # window.__omNavDragging) so a mid-gesture digest cannot re-render the list
+    # and undo the live reorder.
+    if options? and not window.__omNavDragging
+      $scope.sortedProfiles = $filter('profiles')(options, 'sorted')
+  $scope.$watch (-> $rootScope.options), updateSortedProfiles, true
+  # ===== end profile order =====
+
+  # ===== ZeroOmega: sidebar search, current-profile marker, unsaved count =====
+  $scope.sidebarQuery = ''
+  $scope.currentProfileName = ''
+  $scope.unsavedCount = 0
+  omegaTarget.state('currentProfileName').then (name) ->
+    $scope.currentProfileName = name or ''
+
+  $scope.sidebarMatchesText = (text) ->
+    q = ($scope.sidebarQuery or '').trim().toLowerCase()
+    return true unless q
+    String(text or '').toLowerCase().indexOf(q) >= 0
+
+  $scope.sidebarMatchesLabel = (key) ->
+    $scope.sidebarMatchesText(tr(key))
+
+  $scope.sidebarMatchesProfile = (profile) ->
+    return true unless profile
+    name = profile.name or ''
+    shown = name
+    try
+      shown = dispNameFilter(profile) or name
+    catch e
+      shown = name
+    $scope.sidebarMatchesText(name) or $scope.sidebarMatchesText(shown)
+
+  $scope.isCurrentProfile = (name) ->
+    current = $scope.currentProfileName or ''
+    current = current.substr(1) if current.charAt(0) == '+'
+    current != '' and current == name
+  # ===== end sidebar helpers =====
+
   $rootScope.revertOptions = ->
     if $rootScope.optionsDirty
       $window.location.reload()
@@ -282,9 +345,19 @@ angular.module('omega').controller 'MasterCtrl', ($scope, $rootScope, $window,
           $scope.updatingProfile = {}
     )
 
+  countOptionChanges = (options, oldOptions) ->
+    n = 0
+    return 0 unless options? and oldOptions?
+    for own k of options
+      n++ unless angular.equals(options[k], oldOptions[k])
+    for own k of oldOptions
+      n++ unless options[k]?
+    n
+
   onOptionChange = (options, oldOptions) ->
     return if options == oldOptions or not oldOptions?
-    $rootScope.optionsDirty = true
+    $scope.unsavedCount = countOptionChanges(options, oldOptions)
+    $rootScope.optionsDirty = $scope.unsavedCount > 0
   $rootScope.$watch 'options', onOptionChange, true
 
   $rootScope.$on '$stateChangeStart', (event, _, __, fromState) ->
@@ -368,8 +441,277 @@ angular.module('omega').controller 'MasterCtrl', ($scope, $rootScope, $window,
   $scope.selectTheme = ->
     themeItem = $scope.selectedItem or {data: {}}
     changeTheme(themeItem.data.key)
+    # A preset marked dark/light (the 🌚/🌞 in its name) also switches the
+    # Display mode so the whole UI follows it instead of half-applying colours.
+    if themeItem.data.dark? and $scope.applyPresetMode
+      $scope.applyPresetMode(themeItem.data.dark)
   $scope.changeTheme = changeTheme
+
+  # ===== ZeroOmega: appearance settings (font / scale / icon sizes) =====
+  do ->
+    STORAGE_KEY = 'zeroOmega.themeSettings'
+    # popupIconSize = main popup list icon size (dropdown ≈ 2/3 of it);
+    # optionsIconSize = sidebar icon size (default matches the built-in look:
+    # glyphs 15px, svg 16px, system 20px inside 18px boxes).
+    DEFAULTS =
+      fontFamily: ''
+      fontSize: 14
+      scale: 100
+      popupIconSize: 36
+      optionsIconSize: 15
+      mode: 'auto'
+
+    # Token sets for forcing a colour mode (the shared theme only ships an
+    # automatic prefers-color-scheme switch, so "Light"/"Dark" need the values
+    # emitted explicitly to override the media query).
+    MODERN_TOKENS =
+      light:
+        '--zo-bg': '#f4f5f7'
+        '--zo-surface': '#ffffff'
+        '--zo-surface-2': '#f1f3f5'
+        '--zo-surface-3': '#e9ecef'
+        '--zo-text': '#1c1e21'
+        '--zo-text-muted': '#6b7280'
+        '--zo-border': '#e2e5e9'
+        '--zo-accent-hover': '#3b5bdb'
+        '--zo-accent-contrast': '#ffffff'
+        '--zo-accent-soft': '#edf2ff'
+        '--zo-success': '#2f9e44'
+        '--zo-success-hover': '#2b8a3e'
+        '--zo-danger': '#e03131'
+        '--zo-danger-soft': '#fff5f5'
+        '--zo-warning-soft': '#fff9db'
+        '--zo-info-soft': '#e7f5ff'
+        '--zo-shadow-sm': '0 1px 2px rgba(15, 23, 42, 0.06)'
+        '--zo-shadow': '0 6px 20px rgba(15, 23, 42, 0.10)'
+        '--zo-ring': '0 0 0 3px rgba(66, 99, 235, 0.20)'
+      dark:
+        '--zo-bg': '#141518'
+        '--zo-surface': '#1e1f24'
+        '--zo-surface-2': '#26272e'
+        '--zo-surface-3': '#2f3138'
+        '--zo-text': '#e7e9ec'
+        '--zo-text-muted': '#9aa0a6'
+        '--zo-border': '#34363e'
+        '--zo-accent-hover': '#748ffc'
+        '--zo-accent-contrast': '#ffffff'
+        '--zo-accent-soft': '#2a3550'
+        '--zo-success': '#51cf66'
+        '--zo-success-hover': '#69db7c'
+        '--zo-danger': '#ff6b6b'
+        '--zo-danger-soft': '#3a2528'
+        '--zo-warning-soft': '#3a3220'
+        '--zo-info-soft': '#1e3a5f'
+        '--zo-shadow-sm': '0 1px 2px rgba(0, 0, 0, 0.4)'
+        '--zo-shadow': '0 8px 24px rgba(0, 0, 0, 0.5)'
+        '--zo-ring': '0 0 0 3px rgba(92, 124, 250, 0.28)'
+
+    $scope.themeSettings = angular.copy(DEFAULTS)
+
+    buildOptionsCss = (s) ->
+      css = ''
+      # Always declare the colour scheme so native controls (scrollbars, range
+      # tracks, selects, date pickers) follow the chosen appearance instead of
+      # the OS setting. "auto" maps to `light dark`.
+      scheme = if s.mode == 'light' or s.mode == 'dark' then s.mode else 'light dark'
+      css += ":root { color-scheme: #{scheme}; }\n"
+      # Legacy base16 presets (lib/themes/base.css + variable.css) restyle
+      # Bootstrap components through their own variables. Redirect those to the
+      # appearance tokens so an old preset can never paint dark controls on a
+      # light page (or light controls on a dark one).
+      LEGACY_VARS =
+        '--defaultBackground': 'var(--zo-surface)'
+        '--lighterBackground': 'var(--zo-surface-2)'
+        '--selectionBackground': 'var(--zo-surface-3)'
+        '--highlightBackground': 'var(--zo-text-muted)'
+        '--darkForeground': 'var(--zo-text-muted)'
+        '--defaultForeground': 'var(--zo-text)'
+        '--lightForeground': 'var(--zo-text)'
+        '--lightBackground': 'var(--zo-surface-2)'
+        '--primaryColor': 'var(--zo-accent)'
+        '--secondaryColor': 'var(--zo-accent-hover)'
+        '--positiveColor': 'var(--zo-success)'
+        '--negativeColor': 'var(--zo-danger)'
+        '--infoColor': 'var(--zo-accent)'
+        '--warningColor': 'var(--zo-warning, #f0b429)'
+        '--whiteColor': 'var(--zo-accent-contrast, #ffffff)'
+      for k, v of LEGACY_VARS
+        css += ":root { #{k}: #{v} !important; }\n"
+      if s.mode == 'light' or s.mode == 'dark'
+        tokens = MODERN_TOKENS[s.mode]
+        for k, v of tokens
+          css += ":root { #{k}: #{v} !important; }\n"
+        # The shared theme hard-codes the frosted page-header background inside
+        # a prefers-color-scheme block, so a forced mode has to restate it.
+        headerBg = if s.mode == 'dark' then 'rgba(20, 21, 24, 0.85)' else 'rgba(244, 245, 247, 0.85)'
+        css += "main .page-header { background-color: #{headerBg} !important; }\n"
+      if s.fontFamily
+        css += "body, input, select, textarea, button, .form-control, .btn { " +
+          "font-family: '#{s.fontFamily}', sans-serif !important; }\n"
+      css += "body { font-size: #{s.fontSize}px !important; }\n"
+      if s.scale != 100
+        # zoom on <html> (not <body>): in Chrome a body-zoom keeps the layout
+        # width unzoomed and overflows; html-zoom scales the whole page inside
+        # the viewport like Ctrl+/-.
+        css += "html { zoom: #{s.scale / 100}; }\n"
+      # Icon size (options): drives BOTH the glyphicons and the SVG icons
+      # (server badge, system monitor) that the sidebar uses now, keeping the
+      # built-in proportions (svg = glyph+1, system = glyph+5, box = glyph+3).
+      X = parseInt(s.optionsIconSize, 10) or 15
+      css += ".side-nav .nav-pills > li > a .glyphicon " +
+        "{ font-size: #{X}px !important; }\n"
+      css += """
+        .side-nav .nav-pills > li > a .glyphicon,
+        .side-nav .om-sidebar-server,
+        .side-nav .om-profile-server-icon,
+        .side-nav .om-profile-switch-icon,
+        .side-nav .om-system-profile-icon,
+        .side-nav .nav-pills > li > a .om-nav-ico,
+        .side-nav .nav-pills > li > a .om-profile-switch-icon {
+          width: #{X + 3}px !important; height: #{X + 3}px !important;
+          flex: 0 0 #{X + 3}px !important;
+        }
+
+        """
+      css += """
+        .side-nav .om-sidebar-server svg,
+        .side-nav .om-profile-server-icon svg,
+        .side-nav .nav-pills > li > a .om-nav-ico svg,
+        .side-nav .nav-pills > li > a .om-nav-ico-tile svg,
+        .side-nav .om-profile-switch-icon svg {
+          width: #{X + 1}px !important; height: #{X + 1}px !important;
+        }
+
+        """
+      css += ".side-nav .om-system-profile-icon svg { " +
+        "width: #{X + 5}px !important; height: #{X + 5}px !important; }\n"
+      css
+
+    applyCss = ->
+      el = document.getElementById('zo-theme-settings')
+      unless el
+        el = document.createElement('style')
+        el.id = 'zo-theme-settings'
+        document.head.appendChild(el)
+      el.textContent = buildOptionsCss($scope.themeSettings)
+
+    # Deep-copy the current settings into a plain object so what is stored is a
+    # stable snapshot (never a live reference), so a later mutation can't
+    # corrupt the stored defaults.
+    snapshotSettings = ->
+      out = {}
+      for k of DEFAULTS
+        out[k] = if $scope.themeSettings[k]?
+          $scope.themeSettings[k]
+        else
+          DEFAULTS[k]
+      out
+
+    save = ->
+      try
+        obj = {}
+        obj[STORAGE_KEY] = snapshotSettings()
+        chrome.storage.local.set(obj)
+      applyCss()
+
+    $scope.adjustThemeSetting = (key, delta, min, max) ->
+      v = ($scope.themeSettings[key] or 0) + delta
+      v = min if v < min
+      v = max if v > max
+      $scope.themeSettings[key] = v
+      save()
+
+    $scope.onThemeFontChange = -> save()
+
+    # Paint the filled part of the appearance sliders: the track gradient reads
+    # --zo-pct, which follows the current value. Without this the native range
+    # track stayed light (#fff) on the dark surface.
+    syncSliderFills = (onlyEl) ->
+      els = if onlyEl then [onlyEl] else document.querySelectorAll('.zo-slider input[type="range"]')
+      for el in els
+        min = parseFloat(el.min or '0')
+        max = parseFloat(el.max or '100')
+        val = parseFloat(el.value or '0')
+        pct = if max > min then Math.round((val - min) * 1000 / (max - min)) / 10 else 0
+        el.style.setProperty('--zo-pct', pct + '%')
+
+    $scope.onThemeSliderChange = (ev) ->
+      save()
+      syncSliderFills(ev.target if ev)
+      setTimeout((-> syncSliderFills()), 0)
+    setTimeout((-> syncSliderFills()), 50)
+    $scope.$watch 'themeSettings', -> setTimeout((-> syncSliderFills()), 0)
+    $scope.$on '$includeContentLoaded', -> setTimeout((-> syncSliderFills()), 0)
+
+    $scope.applyPresetMode = (dark) ->
+      $scope.themeSettings.mode = if dark then 'dark' else 'light'
+      save()
+
+    $scope.setThemeMode = (mode) ->
+      $scope.themeSettings.mode = mode
+      save()
+
+    $scope.resetThemeSettings = ->
+      # Reset EVERY field to the built-in default (not a partial merge), then
+      # persist the clean snapshot so nothing stale from an earlier value can
+      # survive on the options page or in the popup.
+      fresh = {}
+      fresh[k] = DEFAULTS[k] for k of DEFAULTS
+      $scope.themeSettings = fresh
+      save()
+
+    try
+      chrome.storage.local.get STORAGE_KEY, (result) ->
+        if result and result[STORAGE_KEY]
+          angular.extend($scope.themeSettings, result[STORAGE_KEY])
+        applyCss()
+        $scope.$applyAsync()
+    catch e
+      applyCss()
+
+    # Live-sync: if ANY writer updates the theme settings (e.g. Reset from
+    # another place), re-apply immediately.
+    try
+      chrome.storage.onChanged.addListener (changes, area) ->
+        if area == 'local' and changes and changes[STORAGE_KEY]
+          angular.extend($scope.themeSettings,
+            changes[STORAGE_KEY].newValue or {})
+          applyCss()
+          $scope.$applyAsync()
+    catch e
+      null
+  # ===== end appearance settings =====
+
+  # Mirror the "Keep the popup open after selecting a profile" checkbox to a
+  # TOP-LEVEL chrome.storage.local key ('-popupKeepOpen'). The omega options
+  # live inside the options blob and the background's in-memory state mirror
+  # is lost when the Chrome MV3 service worker restarts — so the popup's
+  # direct storage read used to return nothing and the option silently did
+  # nothing in Chrome. This watcher keeps the popup-readable key in sync.
+  popupKeepOpenValue = (v) ->
+    try
+      chrome.storage.local.set {'-popupKeepOpen': !!v}
+    catch e
+      null
+  try
+    $scope.$watch (-> $scope.options and $scope.options['-popupKeepOpen']),
+      popupKeepOpenValue
+  catch e
+    null
+
   $scope.openShortcutConfig = omegaTarget.openShortcutConfig.bind(omegaTarget)
+
+  # Clear the popup's own drag order so it follows the settings sidebar again.
+  $scope.resetPopupOrder = ->
+    order = ($rootScope.options and $rootScope.options['-profileOrder']) or []
+    try
+      if order.length
+        chrome.storage.local.set {popupProfileOrder: order.slice()}
+      else
+        chrome.storage.local.remove 'popupProfileOrder'
+    catch e
+      null
+    $rootScope.showAlert(type: 'success', i18n: 'options_popupResetOrderDone')
 
   showFirstRunOnce = true
   showFirstRun = ->

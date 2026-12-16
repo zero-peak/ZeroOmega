@@ -1,5 +1,3 @@
-.page-header
-  h2 {{'options_tab_ui' | tr}}
 section.settings-group
   h3 {{'options_group_miscOptions' | tr}}
   div.checkbox
@@ -22,6 +20,11 @@ section.settings-group
     label
       input(type='checkbox' ng-model='options["-showResultProfileOnActionBadgeText"]')
       span {{'options_showResultProfileOnActionBadgeText' | tr}}
+  div.checkbox
+    label
+      input(type='checkbox' ng-model='options["-popupKeepOpen"]')
+      span {{'options_popupKeepOpen' | tr}}
+    p.help-block {{'options_popupKeepOpenHelp' | tr}}
 section.settings-group
   h3 {{'options_group_keyboardShortcut' | tr}}
   p
@@ -51,7 +54,7 @@ section.settings-group
     label
       input(type='checkbox' ng-model='options["-enableQuickSwitch"]')
       span {{'options_quickSwitch' | tr}}
-  #quick-switch-settings.settings-group(ng-show='options["-enableQuickSwitch"]' ng-controller='QuickSwitchCtrl')
+  #quick-switch-settings.om-subgroup(ng-show='options["-enableQuickSwitch"]' ng-controller='QuickSwitchCtrl')
     h4 {{'options_cycledProfiles' | tr}}
     p.help-block {{'options_cycledProfilesHelp' | tr}}
     div.has-error(ng-show='options["-quickSwitchProfiles"].length < 2')
@@ -62,5 +65,39 @@ section.settings-group
         span(omega-profile-inline='profileByName(name)' options='options' disp-name='dispNameFilter')
     h4 {{'options_notCycledProfiles' | tr}}
     ul.cycle-profile-container(ui-sortable="sortableOptions" ng-model='notCycledProfiles')
-      li.bg-success(ng-repeat='name in notCycledProfiles')
+      li.bg-success(ng-repeat='name in notCycledProfiles track by $index')
         span(omega-profile-inline='profileByName(name)' options='options' disp-name='dispNameFilter')
+section.settings-group(ng-controller='LanguageCtrl')
+  h3 {{'options_group_language' | tr}}
+  div.form-group
+    label {{'options_selectLanguage' | tr}}
+    select.form-control.language-select(ng-model='selectedLanguage' ng-change='onLanguageChange()'
+      ng-options='lang.code as lang.nativeName for lang in availableLanguages' style='max-width: 320px;')
+    p.help-block {{'options_selectLanguageHelp' | tr}}
+  div.form-group
+    button.btn.btn-default(type='button' ng-click='downloadLanguageFile()' ng-disabled='downloading')
+      span.glyphicon.glyphicon-download-alt
+      = ' '
+      | {{'options_downloadLanguageFile' | tr}}
+    = ' '
+    button.btn.btn-default(type='button' ng-click='triggerUpload()' ng-disabled='uploading')
+      span.glyphicon.glyphicon-upload
+      = ' '
+      | {{'options_uploadLanguageFile' | tr}}
+    input#language-file-input(type='file' accept='.txt,text/plain' style='display: none;')
+    = ' '
+    span.om-spinner(ng-show='downloading || uploading')
+      span.glyphicon.glyphicon-refresh.om-spin
+  div.alert.alert-danger(ng-show='uploadError' role='alert')
+    span.glyphicon.glyphicon-exclamation-sign
+    = ' '
+    | {{uploadError}}
+
+section.settings-group
+  h3 {{'options_group_popup' | tr}}
+  p.help-block {{'options_popupResetOrderHelp' | tr}}
+  p
+    button.btn.btn-default(type='button' ng-click='resetPopupOrder()')
+      span.glyphicon.glyphicon-sort
+      = ' '
+      | {{'options_popupResetOrder' | tr}}

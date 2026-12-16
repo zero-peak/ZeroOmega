@@ -248,6 +248,357 @@ zeroBackground = (zeroStorage, opts) ->
 
   options._actionForUrl = actionForUrl
 
+  # ===== ZeroOmega patch: per-profile custom rules =====
+  # Each profile can carry a `customRules` array of per-site (domain) rules:
+  #   { condition: {conditionType:'HostWildcardCondition', pattern:'*.example.com'},
+  #     profileName: 'TargetProfile' }
+  # The ACTIVE profile's customRules drive the temp profile, so per-site
+  # proxy/direct decisions are remembered per profile and survive restarts.
+  options._syncTempFromCustomRules = (profile) ->
+    rules = (profile and profile.customRules) or []
+    unless rules.length
+      @_tempProfile = null
+      @_tempProfileRules = {}
+      @_tempProfileRulesByProfile = {}
+      @_tempProfileActive = false
+      return
+    @_tempProfile ?= OmegaPac.Profiles.create('', 'SwitchProfile')
+    @_tempProfile.color = profile.color
+    @_tempProfile.defaultProfileName = profile.name
+    @_tempProfile.rules = []
+    @_tempProfileRules = {}
+    @_tempProfileRulesByProfile = {}
+    for r in rules
+      continue unless r and r.profileName
+      rule =
+        condition: r.condition
+        profileName: r.profileName
+        isTempRule: true
+      @_tempProfile.rules.push(rule)
+      domain = if r.condition and r.condition.pattern
+        String(r.condition.pattern).replace(/^\*\./, '')
+      else
+        null
+      @_tempProfileRules[domain] = rule if domain
+      key = OmegaPac.Profiles.nameAsKey(r.profileName)
+      @_tempProfileRulesByProfile[key] ?= []
+      @_tempProfileRulesByProfile[key].push(rule)
+    OmegaPac.Profiles.updateRevision(@_tempProfile)
+
+  # Per-profile addTempRule: store the decision in the ACTIVE profile's
+  # customRules (persisted with the profile), then re-apply.
+  options.addTempRule = (domain, profileName, toggle) ->
+    self = this
+    return Promise.resolve() unless self._currentProfileName
+    target = OmegaPac.Profiles.byName(profileName, self._options)
+    unless target
+      return Promise.reject(new Error('ProfileNotExist: ' + profileName))
+    active = self.currentProfile()
+    return Promise.resolve() unless active
+    active.customRules ?= []
+    rules = active.customRules
+    idx = -1
+    for rule, i in rules
+      pat = rule.condition and rule.condition.pattern
+      if pat == '*.' + domain or pat == domain
+        idx = i
+        break
+    existing = if idx >= 0 then rules[idx] else null
+    if toggle
+      return Promise.resolve() if existing and toggle == 1
+      return Promise.resolve() if not existing and toggle == -1
+    changed = 0
+    if existing
+      if existing.profileName != profileName
+        existing.profileName = profileName
+        changed = 1
+      else
+        rules.splice(idx, 1)
+        changed = -1
+    else
+      rules.push
+        condition:
+          conditionType: 'HostWildcardCondition'
+          pattern: '*.' + domain
+        profileName: profileName
+        isTempRule: true
+      changed = 1
+    return Promise.resolve() unless changed
+    OmegaPac.Profiles.updateRevision(active)
+    changes = {}
+    changes[OmegaPac.Profiles.nameAsKey(active)] = active
+    self._setOptions(changes).then ->
+      self.applyProfile(self._currentProfileName)
+
+  # Cascade: when a profile is removed, drop customRules in other profiles
+  # that reference it. (Rename cascade is handled in _replaceRefChanges.)
+  _origSetOptions = options._setOptions
+  options._setOptions = (changes, args) ->
+    try
+      removedNames = []
+      for own key of changes
+        if key.charAt(0) == '+' and typeof changes[key] == 'undefined'
+          removedNames.push(key.substring(1))
+      if removedNames.length
+        self = this
+        OmegaPac.Profiles.each self._options, (pkey, p) ->
+          return unless p.customRules and p.customRules.length
+          return if removedNames.indexOf(p.name) >= 0
+          before = p.customRules.length
+          p.customRules = p.customRules.filter (r) ->
+            r and removedNames.indexOf(r.profileName) < 0
+          if p.customRules.length != before
+            OmegaPac.Profiles.updateRevision(p)
+            changes[OmegaPac.Profiles.nameAsKey(p)] = p
+    catch e
+      Log.error('customRules delete-cascade failed', e)
+    _origSetOptions.call(this, changes, args)
+
+  # ZeroOmega patch: restore per-profile custom rules on apply. applyProfile (in
+  # omega_target) activates this._tempProfile whenever it is non-null, so
+  # rebuild it from the target profile's persisted customRules right before
+  # applying. Without this hook the persisted per-site rules were never
+  # re-applied after a browser restart.
+  _origApplyProfile = options.applyProfile
+  options.applyProfile = (name, applyOpts) ->
+    try
+      _p = OmegaPac.Profiles.byName(name, this._options)
+      this._syncTempFromCustomRules(_p) if _p
+    catch e
+      Log.error('customRules apply-sync failed', e)
+    _origApplyProfile.call(this, name, applyOpts)
+  # ===== end ZeroOmega patch =====
+
+  # ===== ZeroOmega: deterministic proxy controller =====
+  # Single authority for chrome.proxy.settings mutations: one serialized
+  # queue, a monotonic generation, a persisted desired/applied record, an
+  # applied-state verification step and startup reconciliation. Every other
+  # surface (popup, options, diagnostics) observes PROXY_STATUS_KEY instead of
+  # guessing what is applied.
+  PROXY_STATUS_KEY = 'zeroOmega.proxyStatus'
+
+  proxyController = do ->
+    status =
+      state: 'idle'               # idle | applying | applied | failed | external
+      desiredProfile: ''
+      desiredRevision: 0
+      appliedProfile: ''
+      appliedRevision: 0
+      appliedSig: ''
+      appliedAt: 0
+      appliedMode: ''
+      levelOfControl: ''
+      lastApplyStarted: 0
+      lastApplyCompleted: 0
+      lastApplyError: null
+      pacHash: ''
+      platform: if chrome?.proxy?.settings?.set? then 'chromium' else 'other'
+
+    queue = []
+    seq = 0
+    running = false
+    listeners = []
+
+    snapshot = -> JSON.parse(JSON.stringify(status))
+
+    persist = ->
+      try
+        o = {}
+        o[PROXY_STATUS_KEY] = snapshot()
+        chrome.storage.local.set(o)
+      catch e
+        null
+      for cb in listeners.slice()
+        try cb(status) catch e then null
+
+    # Applied-state carried over from an earlier worker lifetime.
+    ready = new Promise (resolve) ->
+      try
+        chrome.storage.local.get PROXY_STATUS_KEY, (res) ->
+          prev = res and res[PROXY_STATUS_KEY]
+          if prev and prev.appliedProfile
+            status.appliedProfile = prev.appliedProfile or ''
+            status.appliedRevision = prev.appliedRevision or 0
+            status.appliedSig = prev.appliedSig or ''
+            status.appliedAt = prev.appliedAt or 0
+            status.appliedMode = prev.appliedMode or ''
+            status.levelOfControl = prev.levelOfControl or ''
+            status.pacHash = prev.pacHash or ''
+          resolve(status)
+      catch e
+        resolve(status)
+
+    hashString = (str) ->
+      h = 5381
+      i = 0
+      while i < str.length
+        h = ((h << 5) + h + str.charCodeAt(i)) | 0
+        i++
+      (h >>> 0).toString(16)
+
+    # Identity of what is being applied: the user's profile (name + revision)
+    # plus the temporary-rule profile revision when one is active.
+    signatureOf = (profile, meta) ->
+      m = meta or profile
+      s = "#{m.name}@#{m.revision ? 1}"
+      if profile and m and profile isnt m
+        s += "+#{profile.revision ? 1}"
+      s
+
+    origApply = proxyImpl.applyProfile.bind(proxyImpl)
+
+    verify = (profile, meta, opts) ->
+      new Promise (resolve) ->
+        return resolve({ok: false, level: '', mode: '', name: ''}) unless chrome?.proxy?.settings?.get?
+        try
+          chrome.proxy.settings.get {}, (details) ->
+            lastErr = chrome.runtime.lastError
+            if lastErr
+              return resolve({ok: false, level: '', mode: '', name: '', error: lastErr.message})
+            level = (details and details.levelOfControl) or ''
+            mode = (details and details.value and details.value.mode) or ''
+            name = ''
+            try
+              parsed = proxyImpl.parseExternalProfile(details, options._options)
+              name = (parsed and parsed.name) or ''
+            catch e
+              name = ''
+            controlled = level in ['controlled_by_this_extension',
+              'controllable_by_this_extension']
+            want = (meta or profile).name
+            resolve
+              ok: controlled and name == want
+              level: level
+              mode: mode
+              name: name
+        catch e
+          resolve({ok: false, level: '', mode: '', name: ''})
+
+    applyNow = (item) ->
+      Promise.resolve()
+        .then ->
+          # hash the exact PAC the browser is about to receive (the generator
+          # caches per profile+revision, so this is the same string the proxy
+          # implementation sets and costs one lookup).
+          try
+            m = item.meta or item.profile
+            if m.profileType not in ['SystemProfile', 'DirectProfile'] and
+                not (m.profileType == 'PacProfile' and m.pacUrl and not m.pacScript)
+              item.pacHash = hashString(
+                proxyImpl.getProfilePacScript(item.profile, m, item.opts))
+          catch e
+            item.pacHash = ''
+          origApply(item.profile, item.meta, item.opts)
+        .then -> verify(item.profile, item.meta, item.opts)
+        .then (v) ->
+          status.levelOfControl = v.level or ''
+          status.appliedMode = v.mode or ''
+          status.lastApplyCompleted = Date.now()
+          if v.ok
+            status.state = 'applied'
+            status.appliedProfile = (item.meta or item.profile).name
+            status.appliedRevision = item.gen
+            status.appliedSig = item.sig
+            status.appliedAt = status.lastApplyCompleted
+            status.lastApplyError = null
+            status.pacHash = item.pacHash or ''
+          else if v.level and /^controlled_by_/.test(v.level) and
+              v.level != 'controlled_by_this_extension'
+            status.state = 'external'
+            status.lastApplyError = 'proxy is controlled by ' + v.level
+          else
+            status.state = 'failed'
+            status.lastApplyError = v.error or
+              "applied configuration does not match #{status.desiredProfile}"
+          persist()
+          snapshot()
+
+    drain = ->
+      return if running
+      return unless queue.length
+      item = queue[queue.length - 1]
+      dropped = queue.slice(0, queue.length - 1)
+      queue = []
+      for d in dropped
+        try d.resolve(null) catch e then null
+      running = true
+
+      status.desiredProfile = (item.meta or item.profile).name
+      status.desiredRevision = item.gen
+      status.lastApplyStarted = Date.now()
+      status.lastApplyError = null
+      status.state = 'applying'
+      persist()
+
+      ready
+        .then ->
+          # Worker restarted with the same profile that was already applied:
+          # confirm against the browser and skip regeneration when it holds.
+          if item.sig and item.sig == status.appliedSig and
+              status.desiredProfile == status.appliedProfile
+            verify(item.profile, item.meta, item.opts)
+          else
+            {ok: false, unchecked: true}
+        .then (v) ->
+          if v and v.ok and not v.unchecked
+            status.state = 'applied'
+            status.appliedRevision = item.gen
+            status.levelOfControl = v.level or status.levelOfControl
+            status.appliedMode = v.mode or status.appliedMode
+            status.lastApplyCompleted = Date.now()
+            status.appliedAt = status.lastApplyCompleted
+            persist()
+            return {skipped: true, ok: true}
+          applyNow(item)
+        .then (res) ->
+          running = false
+          try item.resolve(res) catch e then null
+          drain()
+        .catch (err) ->
+          running = false
+          status.state = 'failed'
+          status.lastApplyError = (err and err.message) or String(err)
+          status.lastApplyCompleted = Date.now()
+          persist()
+          try item.reject(err) catch e then null
+          drain()
+
+    apply = (profile, meta, opts) ->
+      new Promise (resolve, reject) ->
+        item =
+          profile: profile
+          meta: meta
+          opts: opts
+          gen: ++seq
+          resolve: resolve
+          reject: reject
+          sig: ''
+          pacHash: ''
+        try
+          item.sig = signatureOf(profile, meta)
+        catch e
+          item.sig = ''
+        queue.push(item)
+        drain()
+
+    proxyImpl.applyProfile = (profile, meta, opts) -> apply(profile, meta, opts)
+
+    api =
+      getStatus: snapshot
+      onStatus: (cb) -> listeners.push(cb)
+      noteExternal: (details) ->
+        status.levelOfControl = (details and details.levelOfControl) or ''
+        status.state = 'external'
+        persist()
+      noteApplied: (details) ->
+        status.levelOfControl = (details and details.levelOfControl) or ''
+        if status.state == 'external'
+          status.state = 'applied'
+        persist()
+      ready: ready
+    api
+  # ===== end proxy controller =====
+
   options.initWithOptions(null, startupCheck)
 
   options.externalApi = new OmegaTargetCurrent.ExternalApi(options)
@@ -308,6 +659,38 @@ zeroBackground = (zeroStorage, opts) ->
   tabs = new OmegaTargetCurrent.ChromeTabs(actionForUrl)
   tabs.watch()
 
+  # ZeroOmega: cache active tab URLs for getPageInfo fallback during loading.
+  _lastTabUrlCache = {}
+  _origProcessTab = tabs.processTab.bind(tabs)
+  tabs.processTab = (tab, changeInfo) ->
+    if tab
+      if tab.pendingUrl
+        _lastTabUrlCache[tab.id] = tab.pendingUrl
+      else if tab.url
+        _lastTabUrlCache[tab.id] = tab.url
+    _origProcessTab(tab, changeInfo)
+  # ZeroOmega: drop the cached URL when a tab closes so _lastTabUrlCache does
+  # not grow without bound over a long session.
+  if chrome.tabs and chrome.tabs.onRemoved
+    chrome.tabs.onRemoved.addListener (tabId) ->
+      delete _lastTabUrlCache[tabId]
+  # ZeroOmega: cache the URL the moment a navigation is committed (right after
+  # Enter is pressed), before the page finishes loading or fails (e.g. a blocked
+  # proxy). This lets the popup show the domain immediately even while the page
+  # is still loading.
+  if chrome.webNavigation and chrome.webNavigation.onCommitted
+    chrome.webNavigation.onCommitted.addListener (details) ->
+      if details and details.tabId? and details.url
+        _lastTabUrlCache[details.tabId] = details.url
+  # ZeroOmega: cache the URL the INSTANT the navigation starts (Enter pressed),
+  # before the request is even sent — so the popup can show the new domain while
+  # the site is still loading (or never loads, e.g. a blocked proxy). Main frame
+  # only (frameId 0).
+  if chrome.webNavigation and chrome.webNavigation.onBeforeNavigate
+    chrome.webNavigation.onBeforeNavigate.addListener (details) ->
+      if details and details.tabId? and details.frameId == 0 and details.url
+        _lastTabUrlCache[details.tabId] = details.url
+
   options._inspect = new OmegaTargetCurrent.Inspect (url, tab) ->
     if url == tab.url
       options.clearBadge()
@@ -354,6 +737,14 @@ zeroBackground = (zeroStorage, opts) ->
         noRevert = true
       else
         options.setProxyNotControllable(null)
+
+    try
+      if details['levelOfControl'] in ['controlled_by_other_extensions', 'not_controllable']
+        proxyController.noteExternal(details)
+      else if details['levelOfControl'] == 'controlled_by_this_extension'
+        proxyController.noteApplied(details)
+    catch e
+      null
 
     if details['levelOfControl'] == 'controlled_by_this_extension'
       internal = true
@@ -458,12 +849,51 @@ zeroBackground = (zeroStorage, opts) ->
   chrome.runtime.onMessage.addListener (request, sender, respond) ->
     return unless request and request.method
     options.ready.then ->
+      if request.method == 'getProxyStatus'
+        respond(result: proxyController.getStatus())
+        return
       if request.method == 'resetAllOptions'
         target = globalThis
         method = resetAllOptions
       else if request.method == 'getState'
         target = state
         method = state.get
+        # UI-pref options ('-foo') live in the options object, not in the state
+        # storage. Resolve them straight from the live options map so the popup
+        # gets the CURRENT value even when the Chrome MV3 state mirror
+        # (omega_target's storage.onChanged copy) is stale/missing.
+        _gsKeys = (request.args and request.args[0]) or []
+        _gsDash = _gsKeys.filter (k) ->
+          typeof k == 'string' and k.charAt(0) == '-'
+        if _gsDash.length
+          _gsClean = _gsKeys.filter (k) -> _gsDash.indexOf(k) == -1
+          request.args = [_gsClean]
+          method = (keys) ->
+            state.get(keys).then (results) ->
+              _o = (options and options._options) or {}
+              _gsDash.forEach (k) -> results[k] = _o[k]
+              results
+      else if request.method == 'getPageInfo'
+        target = options
+        method = options.getPageInfo
+        try
+          if request.args and request.args[0] and not request.args[0].url
+            _gi = request.args[0]
+            if _gi.tabId and _lastTabUrlCache[_gi.tabId]
+              _gi.url = _lastTabUrlCache[_gi.tabId]
+            unless _gi.url
+              respondLater = ->
+                _p = Promise.resolve(method.apply(target, request.args))
+                _p.then (_r) -> respond(result: _r)
+              chrome.tabs.query {active: true, lastFocusedWindow: true}, (_qt) ->
+                if _qt and _qt.length
+                  _gi.tabId = _qt[0].id
+                  _gi.url = _qt[0].pendingUrl or _qt[0].url or
+                    (_lastTabUrlCache[_qt[0].id] or '')
+                respondLater()
+              return
+        catch _e
+          Log.error('getPageInfo fallback failed', _e)
       else if request.method == 'setState'
         target = state
         method = state.set

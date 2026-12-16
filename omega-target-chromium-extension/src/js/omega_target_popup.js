@@ -52,19 +52,25 @@ OmegaTargetPopup = {
           props.url = url;
         }
         chrome.tabs.update(tabs[0].id, props);
+        if (cb) cb();
       } else {
         chrome.tabs.create({
           url: options_url
+        }, function () {
+          if (cb) cb();
         });
       }
-      if (cb) return cb();
     });
   },
   getActivePageInfo: function(cb) {
     chrome.tabs.query({active: true, lastFocusedWindow: true}, function (tabs) {
-      if (tabs.length === 0 || !(tabs[0].pendingUrl || tabs[0].url)) return cb();
-      var args = {tabId: tabs[0].id, url: tabs[0].pendingUrl || tabs[0].url};
-      callBackground('getPageInfo', [args], cb)
+      if (tabs.length === 0) { return cb(); }
+      var tab = tabs[0];
+      // Pass only the tabId: the background resolves the current (possibly
+      // in-flight) URL from its own navigation cache, which is updated the
+      // moment a navigation starts — more reliable than a popup-side url that
+      // may still hold the previous page while a new site is loading.
+      callBackground('getPageInfo', [{tabId: tab.id}], cb);
     });
   },
   setDefaultProfile: function(profileName, defaultProfileName, cb) {

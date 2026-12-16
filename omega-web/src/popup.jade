@@ -24,6 +24,7 @@ html(lang='en' ng-app='omegaPopup' ng-controller='PopupCtrl' ng-csp)
     meta(name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')
     link(rel='stylesheet' href='lib/bootstrap/css/bootstrap.min.css')
     link(rel='stylesheet' href='css/popup.css')
+    link(rel='stylesheet' href='css/modern-theme.css')
     style.om-style
       {{customCss}}
   body(ng-class='{"with-condition-form": showConditionForm}')
@@ -166,7 +167,7 @@ html(lang='en' ng-app='omegaPopup' ng-controller='PopupCtrl' ng-csp)
             type='button'
             ng-click='addTempConditionForDomains(domainsForCondition, profileForDomains)'
             ng-show='!!currentProfileCanAddRule')
-              | {{'Add temp condition'}}
+              | {{'popup_addTempCondition' | tr}}
           button.btn.btn-primary(type='submit' ng-show='!!currentProfileCanAddRule') {{'popup_addCondition' | tr}}
           button.btn.btn-default.pull-right(type='button' ng-show='!currentProfileCanAddRule'
             ng-click='openOptions("#!/general")') {{'popup_configureMonitorWebRequests' | tr}}
@@ -177,6 +178,7 @@ html(lang='en' ng-app='omegaPopup' ng-controller='PopupCtrl' ng-csp)
     script(src='lib/angular/angular.min.js')
     script(src='lib/angular-bootstrap/ui-bootstrap-tpls.min.js')
     script(src='lib/angular-ui-utils/validate.min.js')
+    script(src='js/language.js')
     script(src='js/omega_target_web.js')
     script(src='js/omega_decoration.js')
     script(src='js/popup.js')

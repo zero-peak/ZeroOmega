@@ -3,3 +3,6 @@ bower_components
 package-lock.json
 *-release.zip
 *.swp
+Build/
+dist/
+release-assets/

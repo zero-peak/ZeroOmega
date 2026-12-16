@@ -2,8 +2,13 @@ name: Build and Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [master]
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -11,35 +16,68 @@ jobs:
     permissions:
       contents: write
 
+    env:
+      # Controls minification in omega-target-chromium-extension/grunt/browserify.coffee
+      BUILD: release
+      NPM_CONFIG_AUDIT: 'false'
+      NPM_CONFIG_FUND: 'false'
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Install dependencies, build, release
-        working-directory: 'omega-build'
+      - name: Install dependencies
+        working-directory: omega-build
         run: |
           npm run deps
           npm run dev
-          npm run build
-          npm run release
 
-      - name: Generate SHA-256 checksum
+      - name: Build
+        working-directory: omega-build
         run: |
-          sha256sum dist/chromium-release.zip > dist/chromium-release.zip.sha256
-          sha256sum dist/firefox-release.zip > dist/firefox-release.zip.sha256
+          # coffeelint reports pre-existing long lines upstream, so --force is
+          # required; grunt still exits non-zero if a real task fails.
+          node node_modules/grunt-cli/bin/grunt --force 2>&1 | tee ../build.log
+          grep -q "Done, without errors." ../build.log
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
+      - name: Package (valid zip archives)
+        run: |
+          # grunt-contrib-compress (archiver 0.11) writes corrupt CRCs on modern
+          # Node, so the archives are produced with Python's zipfile instead
+          # (same layout, same manifest processing).
+          python3 scripts/package-release.py
+
+      - name: Prepare release assets
+        id: meta
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('omega-target-chromium-extension/overlay/manifest.json',encoding='utf-8-sig'))['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then TAG="${{ github.ref_name }}"; else TAG="v${VERSION}"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          mkdir -p release-assets
+          cp dist/chromium-release.zip "release-assets/ZeroOmega-Chromium-${VERSION}.zip"
+          cp dist/firefox-release.zip  "release-assets/ZeroOmega-Firefox-${VERSION}.xpi"
+          (cd release-assets && sha256sum ZeroOmega-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
         with:
-          files: |
-            dist/chromium-release.zip
-            dist/chromium-release.zip.sha256
-            dist/firefox-release.zip
-            dist/firefox-release.zip.sha256
+          name: ZeroOmega-${{ steps.meta.outputs.version }}
+          path: release-assets/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "ZeroOmega v${VERSION}" --generate-notes
+          gh release upload "$TAG" release-assets/* --clobber
+          echo "Release: ${{ github.server_url }}/${{ github.repository }}/releases/tag/$TAG"

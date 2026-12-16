@@ -2,13 +2,14 @@ doctype html
 html(lang='en' ng-controller='MasterCtrl' ng-csp)
   head
     meta(charset='utf-8')
-    title {{'options_title' | tr}} (Z&#8203er&#8203oOmega)
+    title {{'options_title' | tr}} (Z&#8203;er&#8203;oOmega)
     meta(name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')
     link(rel='stylesheet' href='lib/bootstrap/css/bootstrap.min.css')
     link(rel='stylesheet' href='lib/spectrum/spectrum.css')
     link(rel='stylesheet' href='lib/ladda/ladda-themeless.min.css')
     link(rel='stylesheet' href='lib/shepherd.js/shepherd-theme-arrows.css')
     link(rel='stylesheet' href='css/options.css')
+    link(rel='stylesheet' href='css/modern-theme.css')
     link(rel='icon' href='img/icons/omega-action.svg')
     style.om-style
       {{customCss}}
@@ -16,56 +17,101 @@ html(lang='en' ng-controller='MasterCtrl' ng-csp)
     .container-fluid
       header.col-lg-2.col-sm-3.side-nav
         h1
-          a(ui-sref='about' title='{{"about_title" | tr}}') Zero Omega
+          a.om-brand-link(ui-sref='about' title='{{"about_title" | tr}}')
+            img.om-brand-icon(src='img/icons/omega-action.svg' alt='')
+          span.om-brand-text Zero Omega
           sup.om-experimental.text-danger(ng-show='isExperimental')
             | {{'options_experimental_badge' | tr}}
+        .om-sidebar-search
+          span.glyphicon.glyphicon-search
+          input(type='search' ng-model='sidebarQuery' autocomplete='off'
+            placeholder="{{'options_sidebar_search' | tr}}" aria-label="{{'options_sidebar_search' | tr}}")
         nav.nav.nav-pills.nav-stacked
-          li.nav-header {{'options_navHeader_setting' | tr}}
-          li(ui-sref-active='active'): a(ui-sref='ui')
-            span.glyphicon.glyphicon-wrench
-            = ' '
-            | {{'options_tab_ui' | tr}}
-          li(ui-sref-active='active'): a(ui-sref='general')
-            span.glyphicon.glyphicon-cog
+          li.nav-header(ng-hide='sidebarQuery') {{'options_nav_general' | tr}}
+          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_tab_general")'): a(ui-sref='general')
+            span.om-nav-ico
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><line x1="4" y1="6" x2="6.5" y2="6"/><circle cx="9" cy="6" r="2.5"/><line x1="11.5" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="12.5" y2="12"/><circle cx="15" cy="12" r="2.5"/><line x1="17.5" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="8.5" y2="18"/><circle cx="11" cy="18" r="2.5"/><line x1="13.5" y1="18" x2="20" y2="18"/></svg>
             = ' '
             | {{'options_tab_general' | tr}}
-          li(ui-sref-active='active'): a(ui-sref='io')
-            span.glyphicon.glyphicon-floppy-save
+          li.divider
+          li.nav-header(ng-hide='sidebarQuery') {{'options_navHeader_profiles' | tr}}
+          //- System profile: pinned right under the group title, OUTSIDE .om-profile-sort
+            so it can never be dragged/reordered. It uses its own ui-router state
+            'system' (same page as a profile editor with name=system).
+          li.nav-profile.nav-profile-builtin(ui-sref-active='active' ng-show='sidebarMatchesProfile(systemProfile)')
+            a(ui-sref='system')
+              span(omega-profile-inline='systemProfile' options='options')
+              span.om-nav-chip(ng-if='isCurrentProfile("system")') {{'options_active' | tr}}
+          ul.nav.nav-pills.nav-stacked.om-profile-sort
+            li.nav-profile(ng-repeat='profile in sortedProfiles' ui-sref-active='active'
+              ng-show='sidebarMatchesProfile(profile)'
+              data-profile-type="{{profile.profileType}}" data-profile-name="{{profile.name}}")
+              a(ui-sref='profile({name: profile.name})')
+                span(omega-profile-inline='profile' options='options')
+                span.om-nav-chip(ng-if='isCurrentProfile(profile.name)') {{'options_active' | tr}}
+          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_tab_importExport")'): a(ui-sref='io')
+            span.om-nav-ico
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M9 4v9"/><path d="m6.5 10.5 2.5 2.5 2.5-2.5"/><path d="M15 13V4"/><path d="m12.5 6.5 2.5-2.5 2.5 2.5"/></svg>
             = ' '
             | {{'options_tab_importExport' | tr}}
-          li(ui-sref-active='active'): a(ui-sref='theme')
-            span.glyphicon.glyphicon-adjust
-            = ' '
-            | {{'options_theme' | tr}}
           li.divider
-          li.nav-header {{'options_navHeader_profiles' | tr}}
-          li(ui-sref-active='active'): a(ui-sref='builtin')
-            span.glyphicon.glyphicon-globe
+          li.nav-header(ng-hide='sidebarQuery') {{'options_nav_rules' | tr}}
+          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_tab_rules")'): a(ui-sref='rules')
+            span.om-nav-ico
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><line x1="9" y1="7" x2="20" y2="7"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="17" x2="20" y2="17"/><circle cx="4.6" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17" r="1.1" fill="currentColor" stroke="none"/></svg>
+            = ' '
+            | {{'options_tab_rules' | tr}}
+          li.divider
+          li.nav-header(ng-hide='sidebarQuery') {{'options_nav_appearance' | tr}}
+          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_tab_appearance")'): a(ui-sref='appearance')
+            span.om-nav-ico
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>
+            = ' '
+            | {{'options_tab_appearance' | tr}}
+          li.divider
+          li.nav-header(ng-hide='sidebarQuery') {{'options_nav_advanced' | tr}}
+          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_builtin")'): a(ui-sref='builtin')
+            span.om-sidebar-server
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
             = ' '
             | {{'options_builtin' | tr}}
-          li.nav-profile(ng-repeat='profile in options | profiles:"sorted"' ui-sref-active='active'
-            data-profile-type="{{profile.profileType}}")
-            a(ui-sref='profile({name: profile.name})')
-              span(omega-profile-inline='profile' options='options')
-          li.nav-new-profile
-            a(role='button' ng-click='newProfile()')
-              span.glyphicon.glyphicon-plus
-              = ' '
-              span {{'options_newProfile' | tr}}
-          li.divider
-          li.nav-header {{'options_navHeader_actions' | tr}}
-          li
-            a.btn-default.btn.align-initial(role='button' ng-click='applyOptions()'
-                ng-class='{"btn-success": optionsDirty}')
-              span.glyphicon.glyphicon-ok-circle
-              = ' '
-              | {{'options_apply' | tr}}
-          li(ng-class='{disabled: !optionsDirty}')
-            a.text-danger(role='button' ng-click='revertOptions()')
-              span.glyphicon.glyphicon-remove-circle
-              = ' '
-              | {{'options_discard' | tr}}
-      main.col-lg-10.col-sm-9.col-lg-offset-2.col-sm-offset-3.angular-animate(ui-view)
+          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_tab_diagnostics")'): a(ui-sref='diagnostics')
+            span.om-nav-ico
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12.5h3.5l2.5-7 4.5 13 2.5-6h5"/></svg>
+            = ' '
+            | {{'options_tab_diagnostics' | tr}}
+          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("about_title")'): a(ui-sref='about')
+            span.om-nav-ico
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><line x1="12" y1="11.2" x2="12" y2="16"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg>
+            = ' '
+            | {{'about_title' | tr}}
+        .side-nav-footer
+          ul.nav.nav-pills.nav-stacked
+            li.nav-new-profile
+              a(role='button' ng-click='newProfile()')
+                span.om-nav-ico
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><line x1="12" y1="8.5" x2="12" y2="15.5"/><line x1="8.5" y1="12" x2="15.5" y2="12"/></svg>
+                = ' '
+                span {{'options_newProfile' | tr}}
+            li.divider
+            li.om-unsaved-row(ng-show='optionsDirty')
+              .om-unsaved
+                i.om-unsaved-dot
+                span {{unsavedCount}} {{'options_unsavedChanges' | tr}}
+            li
+              a.btn-default.btn.align-initial(role='button' ng-click='applyOptions()'
+                  ng-class='{"btn-success": optionsDirty, disabled: !optionsDirty}')
+                span.om-nav-ico.om-nav-ico-tile
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="currentColor" stroke="none" opacity=".15"/><g transform="translate(12 12) scale(.68) translate(-12 -12)"><path d="m5.6 12.7 4.3 4.3 8.5-9.4"/></g></svg>
+                = ' '
+                | {{'options_apply' | tr}}
+            li(ng-class='{disabled: !optionsDirty}')
+              a.text-danger.om-discard(role='button' ng-click='revertOptions()')
+                span.om-nav-ico.om-nav-ico-tile
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="currentColor" stroke="none" opacity=".15"/><g transform="translate(12 12) scale(.68) translate(-12 -12)"><path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8"/></g></svg>
+                = ' '
+                | {{'options_discard' | tr}}
+      main.col-lg-10.col-sm-9.angular-animate(ui-view)
 
     //-
       Note: Alert type classes cannot be changed in angular-bootstrap.
@@ -80,7 +126,10 @@ html(lang='en' ng-controller='MasterCtrl' ng-csp)
     script(src='lib/zero-dependencies/moment/moment-with-locales.js')
     script(src='lib/zero-dependencies/idb-keyval/idb-keyval.js')
     script(src='lib/zero-dependencies/jszip/jszip.min.js')
+    script(src='js/language.js')
     script(src='js/omega_debug.js')
     script(src='js/log_error.js')
     script(src='lib/script.js/script.min.js')
     script(src='js/options.js')
+    script(src='js/focus_custom_rules.js')
+    script(src='js/options_profile_order.js')

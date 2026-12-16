@@ -42,10 +42,15 @@ export const copyToClipoard = (data, opts)=>{
 
 export const tr = function(){
   const args = arguments
+  let s = ''
   if (chrome?.i18n?.getMessage){
-    return chrome.i18n.getMessage.apply(null, args)
+    s = chrome.i18n.getMessage.apply(null, args) || ''
   }
-  return args[0] || ''
+  if (!s) { s = args[0] || '' }
+  if (typeof ZeroOmegaLanguage !== 'undefined' && typeof ZeroOmegaLanguage.wrapBidi === 'function') {
+    return ZeroOmegaLanguage.wrapBidi(s)
+  }
+  return s
 }
 
 const orderForType = {

@@ -105,6 +105,10 @@ module.exports = exports =
     profile = key
     if typeof key == 'string'
       profile = exports.builtinProfiles[key] ? options[key]
+      # Tolerate unprefixed builtin names ('system' rather than '+system') so
+      # a rule target such as `byKey('system')` resolves the builtin profile.
+      if not profile? and key.charAt(0) != '+'
+        profile = exports.builtinProfiles['+' + key] ? options['+' + key]
       decorateCustomBuiltinProfiles(profile, options)
     profile
 
@@ -255,7 +259,9 @@ module.exports = exports =
     # coffeelint: disable=missing_fat_arrows
     'SystemProfile':
       compile: (profile) ->
-        throw new Error "SystemProfile cannot be used in PAC scripts"
+        # The system proxy settings are expressed as a regular PAC result so
+        # that domain rules targeting System compile instead of throwing.
+        return new U2.AST_String(value: @pacResult())
     'DirectProfile':
       includable: true
       compile: (profile) ->

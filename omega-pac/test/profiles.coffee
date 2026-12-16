@@ -79,9 +79,9 @@ describe 'Profiles', ->
     it 'should not match request to profiles', ->
       profile = Profiles.byName('system')
       should.not.exist Profiles.match(profile, {})
-    it 'should throw when trying to compile', ->
+    it 'should compile to DIRECT instead of throwing', ->
       profile = Profiles.byName('system')
-      should.throw(-> Profiles.compile(profile))
+      testProfile(profile, {}, null, 'DIRECT')
   describe 'DirectProfile', ->
     it 'should be builtin with the name "direct"', ->
       profile = Profiles.byName('direct')

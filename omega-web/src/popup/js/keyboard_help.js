@@ -5,7 +5,7 @@
     'js-external': 'E',
     'js-addrule': 'A',
     'js-temprule': 'T',
-    'js-option': 'O',
+    'js-nav-settings': 'O',
     'js-reqinfo': 'R'
   }
   Object.keys(keyForId).forEach(function (id) {
@@ -25,8 +25,14 @@
       var span = document.createElement('span');
       span.classList.add('om-keyboard-help');
       span.textContent = key;
-      var reference = element.querySelector('.glyphicon');
-      reference.parentNode.insertBefore(span, reference.nextSibling);
+      // Try to find the profile icon area to insert after
+      var reference = element.querySelector('.glyphicon, .material-symbols-outlined, .om-profile-icon, .om-icon-btn');
+      if (reference) {
+        reference.parentNode.insertBefore(span, reference.nextSibling);
+      } else {
+        // Fallback: prepend to the element
+        element.insertBefore(span, element.firstChild);
+      }
     }
   }
 })();

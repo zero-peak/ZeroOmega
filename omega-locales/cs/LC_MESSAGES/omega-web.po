@@ -1286,3 +1286,237 @@ msgstr "ZeroOmega is made possible by the <a href='https://github.com/FelisCatus
 
 msgid "about_license"
 msgstr "ZeroOmega is <a href='https://www.gnu.org/philosophy/free-sw.en.html'>free software</a> licensed under <a href='https://www.gnu.org/licenses/gpl.html'>GNU General Public License</a> Version 3 or later."
+
+msgid "options_changeProfileIcon"
+msgstr "Change Icon..."
+
+msgid "options_customRulesAdd"
+msgstr "Add"
+
+msgid "options_customRulesChoose"
+msgstr "Choose profileâ€¦"
+
+msgid "options_customRulesClear"
+msgstr "Forget All"
+
+msgid "options_customRulesClearConfirm"
+msgstr "Remove ALL custom rules for this profile?"
+
+msgid "options_customRulesClearCurrent"
+msgstr "Remove rule for this domain"
+
+msgid "options_customRulesDomain"
+msgstr "Domain"
+
+msgid "options_customRulesDomainPh"
+msgstr "example.com"
+
+msgid "options_customRulesEmpty"
+msgstr "No custom rules yet. Set a per-site rule from the toolbar popup, or add a domain above."
+
+msgid "options_customRulesHelp"
+msgstr "Per-site decisions you make while this profile is active are saved here and applied on top of this profile. Matching sites are routed to the chosen profile; everything else uses this profile. If a referenced profile is renamed or deleted, these rules update automatically."
+
+msgid "options_customRulesTarget"
+msgstr "Profile"
+
+msgid "options_customRulesTitle"
+msgstr "Custom Rules"
+
+msgid "options_removeProfileIcon"
+msgstr "Remove Custom Icon"
+
+msgid "popup_removeDomainRule"
+msgstr "Remove rule for this domain"
+
+msgid "options_popupKeepOpen"
+msgstr "Keep the popup open after selecting a profile"
+
+msgid "options_popupKeepOpenHelp"
+msgstr "When enabled, the popup does not close after you click a profile. It still closes when you click outside of it or press Esc."
+
+msgid "options_group_language"
+msgstr "Language"
+
+msgid "options_selectLanguage"
+msgstr "Interface language"
+
+msgid "options_selectLanguageHelp"
+msgstr "Choose the language used by the extension interface. English, Persian and Russian are built in. You can add your own language with the buttons below."
+
+msgid "options_languageDefault"
+msgstr "Default (browser language)"
+
+msgid "options_downloadLanguageFile"
+msgstr "Download Language File"
+
+msgid "options_uploadLanguageFile"
+msgstr "Upload Language File"
+
+msgid "options_languageFileDownloaded"
+msgstr "Language file downloaded. Translate the text after \"=\" in each line, then upload it back."
+
+msgid "options_languageUploadSuccess"
+msgstr "Language \"$1$\" added successfully! Select it from the list above."
+
+msgid "options_languageUploadError"
+msgstr "Failed to load language file: $1$"
+
+msgid "options_languageChangeRestart"
+msgstr "Language changed. The extension pages will reload to apply the new language."
+
+msgid "popup_tab_profiles"
+msgstr "Profiles"
+
+msgid "popup_tab_rules"
+msgstr "Rules"
+
+msgid "popup_tab_settings"
+msgstr "Settings"
+
+msgid "popup_tab_reset"
+msgstr "Reset"
+
+msgid "popup_tab_reset_title"
+msgstr "Reset profile order from settings"
+
+msgid "popup_section_system"
+msgstr "System"
+
+msgid "popup_section_custom"
+msgstr "Custom"
+
+msgid "popup_direct_desc"
+msgstr "Direct connection"
+
+msgid "popup_system_desc"
+msgstr "Use system proxy settings"
+
+msgid "popup_domain_label"
+msgstr "Domain"
+
+msgid "popup_addTempCondition"
+msgstr "Add temp condition"
+
+msgid "popup_addTempConditionSuccess"
+msgstr "Add temp condition success"
+
+msgid "popup_addConditionSuccess"
+msgstr "Add condition success"
+
+msgid "popup_network_monitorTitle"
+msgstr "Network Monitor"
+
+msgid "popup_network_id"
+msgstr "ID"
+
+msgid "popup_network_profile"
+msgstr "Profile"
+
+msgid "popup_network_url"
+msgstr "URL"
+
+msgid "popup_network_time"
+msgstr "Time"
+
+msgid "popup_network_remoteIp"
+msgstr "Remote IP"
+
+msgid "popup_network_status"
+msgstr "Status"
+
+msgid "popup_network_type"
+msgstr "Type"
+
+msgid "popup_network_size"
+msgstr "Size"
+
+msgid "popup_network_method"
+msgstr "Method"
+
+msgid "popup_network_cache"
+msgstr "Cache"
+
+msgid "popup_network_tab"
+msgstr "Tab"
+
+msgid "popup_network_status_all"
+msgstr "All"
+
+msgid "popup_network_status_ongoing"
+msgstr "Ongoing"
+
+msgid "popup_network_status_done"
+msgstr "Done"
+
+msgid "popup_network_status_fail"
+msgstr "Fail"
+
+msgid "popup_network_req_start"
+msgstr "Request start"
+
+msgid "popup_network_req_done"
+msgstr "Request done"
+
+msgid "popup_network_req_timeout"
+msgstr "Request timeout"
+
+msgid "popup_network_req_timeoutAbort"
+msgstr "Request timeout abort"
+
+msgid "popup_network_req_error"
+msgstr "Request error"
+
+msgid "popup_network_req_ongoing"
+msgstr "Request ongoing"
+
+msgid "popup_network_fromRemote"
+msgstr "From remote server"
+
+msgid "popup_network_fromCache"
+msgstr "From local cache"
+
+msgid "popup_network_copySuccess"
+msgstr "Copy success"
+
+msgid "popup_network_loading"
+msgstr "loading..."
+
+msgid "popup_network_connectionClosed"
+msgstr "The connection has been closed. Please try refreshing this page to continue network monitoring."
+
+msgid "popup_tempRules_title"
+msgstr "Temp Rules Manager"
+
+msgid "popup_tempRules_deleteAll"
+msgstr "Delete all temp rules"
+
+msgid "popup_tempRules_processing"
+msgstr "Processing..."
+
+msgid "popup_tempRules_noData"
+msgstr "No Data"
+
+msgid "popup_tempRules_columnDomain"
+msgstr "Domain"
+
+msgid "popup_tempRules_columnPattern"
+msgstr "Pattern"
+
+msgid "popup_tempRules_columnProfile"
+msgstr "Profile"
+
+msgid "popup_proxyNotControllableLearnMore"
+msgstr "Learn More"
+
+msgid "popup_grantSite"
+msgstr "Site permissions is required. The API proxy.onRequest requires site permissions."
+
+msgid "popup_grantSiteBtn"
+msgstr "grant site permissions"
+
+msgid "popup_grantIncognito"
+msgstr "Incognito access is required. According to Firefox API requirements, changing proxy settings requires private browsing window access."
+
+msgid "popup_grantLoading"
+msgstr "loading..."

@@ -46,10 +46,21 @@ $httpProvider, $animateProvider, $compileProvider) ->
       '/about'
   
   $stateProvider
-    .state('ui',
+    .state('appearance',
+      url: '/appearance'
+      templateUrl: 'partials/appearance.html'
+    ).state('rules',
+      url: '/rules'
+      templateUrl: 'partials/rules.html'
+      controller: 'RulesCtrl'
+    ).state('diagnostics',
+      url: '/diagnostics'
+      templateUrl: 'partials/diagnostics.html'
+      controller: 'DiagnosticsCtrl'
+    ).state('ui',
       url: '/ui'
-      templateUrl: 'partials/ui.html'
-      #controller: 'UiCtrl'
+      controller: ($location) -> $location.path('/appearance').replace()
+      template: ''
     ).state('general',
       url: '/general'
       templateUrl: 'partials/general.html'
@@ -62,9 +73,16 @@ $httpProvider, $animateProvider, $compileProvider) ->
       url: '/builtin'
       templateUrl: 'partials/builtin.html'
       controller: 'BuiltinCtrl'
+    ).state('system',
+      url: '/system'
+      params:
+        name: 'system'
+      templateUrl: 'partials/profile.html'
+      controller: 'ProfileCtrl'
     ).state('theme',
       url: '/theme'
-      templateUrl: 'partials/theme.html'
+      controller: ($location) -> $location.path('/appearance').replace()
+      template: ''
     ).state('profile',
       url: '/profile/*name'
       templateUrl: 'partials/profile.html'

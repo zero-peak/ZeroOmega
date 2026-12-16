@@ -7,7 +7,7 @@ let valuesMap = new Map()
 class LocalStorage {
   getItem (key) {
     const stringKey = String(key)
-    if (valuesMap.has(key)) {
+    if (valuesMap.has(stringKey)) {
       return String(valuesMap.get(stringKey))
     }
     return null

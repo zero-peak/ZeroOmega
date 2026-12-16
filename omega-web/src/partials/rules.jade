@@ -1,0 +1,15 @@
+.page-header
+  h2 {{'options_tab_rules' | tr}}
+p.om-lead {{'options_rulesIntro' | tr}}
+
+section.settings-group
+  h3 {{'options_rulesProfiles' | tr}}
+  p.help-block(ng-show='!ruleProfiles.length') {{'options_rulesEmpty' | tr}}
+  ul.om-rules-list(ng-show='ruleProfiles.length')
+    li(ng-repeat='p in ruleProfiles')
+      a.om-rules-row(ui-sref='profile({name: p.name})')
+        span.om-rules-profile(omega-profile-inline='p.profile' options='options')
+        span.om-rules-count
+          b {{p.count}}
+          |  {{'options_rulesEntries' | tr}}
+        span.glyphicon.glyphicon-chevron-right.om-rules-go

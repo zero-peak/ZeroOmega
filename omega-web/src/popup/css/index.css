@@ -1,225 +1,402 @@
 /*!
- * Copyright 2017 The SwitchyOmega Authors. Please see the AUTHORS file
- * for details.
- * Based on Bootstrap v3.3.2 (http://getbootstrap.com)
- * Copyright 2011-2015 Twitter, Inc.
- * Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
-*/
+ * ZeroOmega Popup v3.8 — Icon redesign + dropdown polish
+ */
 
-/* Layout */
+/* ═══════════ LOCAL FONTS (no network) ═══════════ */
+@font-face{font-family:'MiSans';font-style:normal;font-weight:400;font-display:swap;src:url(../../fonts/MiSans-Regular.woff2) format('woff2')}
+@font-face{font-family:'MiSans';font-style:normal;font-weight:500 700;font-display:swap;src:url(../../fonts/MiSans-Medium.woff2) format('woff2')}
+@font-face{font-family:'Material Symbols Outlined';font-style:normal;font-weight:100 700;font-display:block;src:url(../../fonts/MaterialSymbols-outlined.woff2) format('woff2')}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;src:url(../../fonts/Vazirmatn-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;src:url(../../fonts/Vazirmatn-latin.woff2) format('woff2');unicode-range:U+0000-02AF,U+2000-206F,U+20A0-20C0,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
-html, body {
-  font-family: "Helvetica Neue",Helvetica,Arial,sans-serif;
-  font-size: 14px;
-  padding: 0;
-  margin: 0;
+/* ═══════════ THEME ═══════════ */
+:root {
+  color-scheme: light;
+  --om-bg: #f9f9fe;
+  --om-surface: #ffffff;
+  --om-surface-glass: rgba(255,255,255,0.72);
+  --om-surface-glass-hover: rgba(255,255,255,0.92);
+  --om-surface-container: #ededf3;
+  --om-surface-container-low: #f3f3f9;
+  --om-surface-container-high: #e8e8ed;
+  --om-text: #1a1c20;
+  --om-text-secondary: #444654;
+  --om-text-muted: #747686;
+  --om-primary: #2248d1;
+  --om-primary-container: #4263eb;
+  --om-primary-soft: #eef0ff;
+  --om-accent-green: #2e7d32;
+  --om-accent-green-soft: #e8f5e9;
+  --om-warn-text: #a06800;
+  --om-warn-bg: #fff7e0;
+  --om-error: #e03131;
+  --om-border: #e4e6ea;
+  --om-border-subtle: rgba(228,230,234,0.5);
+  --om-shadow-sm: 0 1px 3px rgba(20,24,40,0.06);
+  --om-shadow-md: 0 4px 16px rgba(20,24,40,0.08);
+  --om-shadow-lg: 0 8px 32px rgba(20,24,40,0.12);
+  --om-shadow-glow: 0 0 20px -4px rgba(34,72,209,0.25);
+  --om-shadow-dropdown: 0 8px 32px rgba(20,24,40,0.18);
+  --om-radius-xs: 8px;
+  --om-radius-sm: 12px;
+  --om-radius-md: 16px;
+  --om-target-min: 44px;
+  /* ═══ Motion tokens: fast, soft, fluid ═══ */
+  --om-ease: cubic-bezier(.2,.85,.3,1);
+  --om-ease-out: cubic-bezier(.16,1,.3,1);
+  --om-fast: 140ms;
+  --om-med: 220ms;
+  --om-slow: 340ms;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(96,96,104,.45) transparent;
 }
-
-body {
-  min-width: 12em;
-  padding: 5px 0;
-}
-
-.om-hidden {
-  display: none !important;
-}
-
-#js-system{
-  color: #000;
-}
-
-/* Menu */
-
-.om-nav {
-  list-style: none;
-  padding: 0;
-  margin: 5px;
-}
-
-  .om-nav-item {
-    display: block;
-    margin: 2px 0;
+@media(prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --om-bg:#131318;--om-surface:#1e1e24;
+    --om-surface-glass:rgba(30,30,36,0.78);
+    --om-surface-glass-hover:rgba(30,30,36,0.94);
+    --om-surface-container:#26262d;
+    --om-surface-container-low:#1a1a20;
+    --om-surface-container-high:#2e2e35;
+    --om-text:#e4e6eb;--om-text-secondary:#b0b2be;--om-text-muted:#878996;
+    --om-primary:#5c7cfa;--om-primary-container:#3a55d4;--om-primary-soft:#262f4a;
+    --om-accent-green:#66bb6a;--om-accent-green-soft:#1b3a1e;
+    --om-warn-text:#ffd97a;--om-warn-bg:#3a3220;
+    --om-error:#ff6b6b;
+    --om-border:#36363e;--om-border-subtle:rgba(54,54,62,0.5);
+    --om-shadow-sm:0 1px 3px rgba(0,0,0,0.3);
+    --om-shadow-md:0 4px 16px rgba(0,0,0,0.35);
+    --om-shadow-lg:0 8px 32px rgba(0,0,0,0.45);
+    --om-shadow-glow:0 0 24px -4px rgba(92,124,250,0.2);
+    --om-shadow-dropdown:0 8px 32px rgba(0,0,0,0.5);
+    --om-scrollbar:#4a4a54;
   }
-
-    .om-nav-item > a > .glyphicon {
-      margin-right: 8px;
-    }
-
-    .om-nav-item > a {
-      display: block;
-      padding: 5px 25px 5px 8px;
-      border-radius: 4px;
-      line-height: 1.5em;
-      font-size: 1em;
-      color: #337ab7;
-      text-decoration: none;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .om-nav-item > a:hover {
-      text-decoration: none;
-      background-color: #eee;
-    }
-    .om-nav-item > a:hover {
-      color: #23527c;
-    }
-    .om-nav-item.om-effective > a {
-      background-color: #d9edf7;
-    }
-    .om-nav-item.om-active > a {
-      color: #fff;
-      background-color: #337ab7;
-    }
-
-  .om-divider {
-    height: 1px;
-    overflow: hidden;
-    background-color: #E5E5E5;
-  }
-
-  .om-reqinfo {
-    background-color: #fcf8e3;
-  }
-
-  .glyphicon-warning-sign {
-    color: #8a6d3b;
-  }
-
-/* Dropdown */
-
-.om-dropdown {
-  display: none;
-  list-style: none;
-  padding: 5px 0;
-  margin: 0 5px !important;
-  border: 1px solid rgba(0,0,0,.15);
-  border-radius: 4px;
-  box-shadow: 0 6px 12px rgba(0,0,0,.175);
 }
 
-.om-open .om-dropdown {
-  display: block;
+/* ═══════════ RESET ═══════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{font-family:MiSans,'Vazirmatn',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:0.95em;line-height:1.4;color:var(--om-text);background:var(--om-bg);-webkit-font-smoothing:antialiased}
+body{width:380px;min-height:480px;max-height:600px;overflow-x:hidden;overflow-y:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;display:flex;flex-direction:column;padding:0;animation:om-popIn var(--om-med) var(--om-ease-out)}
+@keyframes om-popIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Windows 11 style overlay scrollbars: thin, rounded, semi-transparent,
+   appear on hover/scroll and stay subtle otherwise. */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(96,96,104,.40);border-radius:999px;border:1.5px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(96,96,104,.70);border:1px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:active{background:rgba(72,72,78,.80);border:1px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-corner{background:transparent}
+
+/* ═══════════ MATERIAL ICONS ═══════════ */
+.material-symbols-outlined{font-family:'Material Symbols Outlined',sans-serif;font-variation-settings:'FILL' 0,'wght' 450,'GRAD' 0,'opsz' 20;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.om-icon-xs{font-size:16px!important;width:16px;height:16px}
+.om-icon-sm{font-size:24px!important;width:24px;height:24px}
+.om-icon-md{font-size:26px!important;width:26px;height:26px}
+
+/* ═══════════ HEADER ═══════════ */
+.om-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--om-surface-glass);backdrop-filter:blur(20px);border-bottom:1px solid var(--om-border-subtle);min-height:48px}
+.om-header-left{display:flex;align-items:center;gap:8px}
+.om-header-title{font-size:17px;font-weight:700;color:var(--om-primary);letter-spacing:-0.01em}
+.om-header-right{display:flex;align-items:center;gap:4px;margin-right:8px}
+.om-icon-btn{width:var(--om-target-min);height:var(--om-target-min);display:flex;align-items:center;justify-content:center;border-radius:999px;color:var(--om-text-secondary);cursor:pointer;text-decoration:none;transition:background .2s,transform .15s}
+.om-icon-btn:hover{background:var(--om-surface-container)}
+.om-icon-btn:active{transform:scale(.92)}
+
+/* ═══ Failed resource icon ═══ */
+.om-reqinfo-icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex-shrink:0;text-decoration:none;border-radius:999px;transition:background .25s}
+.om-reqinfo-icon:hover{background:var(--om-warn-bg)}
+.om-reqinfo-icon .material-symbols-outlined{font-size:20px!important}
+.om-reqinfo-text{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 6px;background:var(--om-error);color:#fff;font-size:10px;font-weight:700;line-height:18px;text-align:center;border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:var(--font-body);white-space:nowrap;border:2px solid var(--om-bg)}
+
+.om-header-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:999px;color:var(--om-text-secondary);cursor:pointer;transition:background .15s,color .15s}
+.om-header-btn:hover{background:var(--om-surface-container);color:var(--om-text)}
+.om-header-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--om-primary)}
+.om-header-btn .material-symbols-outlined{font-size:19px!important;width:19px;height:19px}
+
+/* ═══════════ MAIN NAV ═══════════ */
+.om-nav{flex:1;overflow-y:auto;padding:4px 12px 8px}
+.om-section{margin-bottom:4px}
+.om-section-header{display:flex;align-items:center;padding:6px 6px 4px}
+.om-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--om-text-muted)}
+
+/* ═══════════ PROFILE CARDS (redesigned icon) ═══════════ */
+.om-profile{margin-bottom:6px;border-radius:var(--om-radius-sm);background:var(--om-surface-glass);backdrop-filter:blur(12px);border:1px solid var(--om-border-subtle);box-shadow:var(--om-shadow-sm);transition:transform 90ms var(--om-ease),box-shadow 90ms var(--om-ease),border-color 90ms var(--om-ease),background-color 90ms var(--om-ease),opacity 90ms var(--om-ease);overflow:hidden}
+.om-profiles-container>.om-profile{animation:om-itemIn var(--om-med) var(--om-ease) backwards}
+.om-profile:hover{border-color:var(--om-primary-dim);box-shadow:var(--om-shadow-md);transform:translateY(-1px)}
+.om-profile:active{transform:scale(.985)}
+.om-profile>a{display:flex;align-items:center;gap:14px;padding:10px 14px;text-decoration:none;color:inherit;min-height:var(--om-target-min);cursor:pointer;tap-highlight-color:transparent}
+
+/* ── Icon container — redesigned with subtle gradient ── */
+
+/* ═══ Active profile: blue background + subtle glow (halo effect) ═══ */
+.om-profile>a{transition:background-color 90ms var(--om-ease),box-shadow 90ms var(--om-ease)}
+.om-profile.om-active > a {
+  background: var(--om-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--om-primary);
+  border-radius: var(--om-radius-sm);
+  animation: om-haloIn var(--om-fast) var(--om-ease-out);
+}
+@keyframes om-haloIn{
+  0%{box-shadow:inset 0 0 0 1px var(--om-primary)}
+  100%{box-shadow:inset 0 0 0 1px var(--om-primary)}
+}
+.om-profile.om-active .om-profile-name {
+  color: var(--om-primary);
+  font-weight: 600;
+}
+.om-profile.om-active .om-profile-icon .glyphicon {
+  color: var(--om-primary) !important;
+}
+.om-profile.om-active .om-profile-icon svg {
+  color: var(--om-primary) !important;
 }
 
-.om-dropdown .om-nav-item {
-  margin: 0;
+.om-profile-icon{width:50px;height:50px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:var(--om-radius-xs);background:transparent;color:var(--om-text-muted);transition:color .3s;position:relative}
+/* .om-profile-icon::after removed */
+.om-profile-icon svg{width:var(--om-icon-size,36px);height:var(--om-icon-size,36px);display:block;z-index:1}
+.om-profile-icon .glyphicon{font-size:var(--om-icon-size,36px);line-height:1;position:static;z-index:1}
+.om-profile-icon img.om-custom-icon{width:var(--om-icon-size,36px);height:var(--om-icon-size,36px);object-fit:contain;display:block;z-index:1}
+
+.om-virtual-profile-icon{opacity:.7}
+
+.om-profile-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.om-profile-name{font-size:14px;font-weight:600;color:var(--om-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.om-profile-desc{font-size:12px;font-weight:400;color:var(--om-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.om-chevron{font-size:20px!important;color:var(--om-text-muted);flex-shrink:0;opacity:.5;transition:opacity .2s}
+.om-profile:hover .om-chevron{opacity:.8}
+
+/* ═══════════ PRESS-AND-HOLD DRAG (slot-based reorder) ═══════════ */
+.om-profiles-container{position:relative}
+/* During a reorder the held card stays in its slot and the DOM is rearranged
+   only on release. Neutralize hover lifts and the Firefox
+   transform+backdrop-filter rendering bug for the whole drag. */
+.om-dragging .om-profile,.om-reordering .om-profile{backdrop-filter:none;transform:none}
+.om-reordering .om-profile{
+  transition:transform var(--om-slow) var(--om-ease),box-shadow var(--om-med) var(--om-ease),border-color var(--om-med) var(--om-ease),background-color var(--om-med) var(--om-ease),opacity var(--om-fast) var(--om-ease);
+}
+.om-drag-active{
+  position:relative;z-index:20;
+  background:var(--om-surface)!important;
+  border-color:var(--om-primary)!important;
+  box-shadow:var(--om-shadow-lg),0 0 0 3px rgba(34,72,209,.16)!important;
+  cursor:grabbing;opacity:1;
+}
+.om-drag-active>a{cursor:grabbing}
+.om-dragging{cursor:grabbing}
+.om-dragging .om-profiles-container{touch-action:none}
+.om-dragging .om-profile:not(.om-drag-active){opacity:.72}
+
+/* ═══════════ KEYBOARD HELP ═══════════ */
+.om-keyboard-help{font-family:"SF Mono",Monaco,"Cascadia Code",monospace!important;font-size:10px;font-weight:600;background:var(--om-surface-container);border:1px solid var(--om-border);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:var(--om-text-muted);min-width:18px;height:18px;padding:0 3px;line-height:1;margin-left:auto;flex-shrink:0}
+.om-active .om-keyboard-help{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3);color:var(--om-primary)}
+
+/* ═══════════ DROPDOWN (distinctive, bright) ═══════════ */
+.om-has-dropdown{position:relative}
+
+.om-dropdown{
+  display:none;
+  position:absolute;bottom:calc(100% + 8px);left:-4px;right:-4px;
+  z-index:200;
+  background:var(--om-bg);
+  border:1px solid rgba(20,24,40,.20);
+  border-top:3px solid var(--om-primary);
+  border-radius:var(--om-radius-sm);
+  padding:2px 0 1px;
+  box-shadow:0 10px 28px rgba(34,72,209,.10);
+  transform-origin:center bottom;
+}
+.om-open>.om-dropdown,.om-has-dropdown.om-open>.om-dropdown{display:block;animation:om-dropIn .18s ease-out}
+/* Glow ring around the OPENED dropdown (restored from early versions): a soft
+   blue halo that wraps the whole box while it is open. */
+.om-open>.om-dropdown,.om-has-dropdown.om-open>.om-dropdown{
+  box-shadow:
+    0 0 0 1px rgba(34,72,209,.45),
+    0 0 14px rgba(34,72,209,.38),
+    0 10px 30px rgba(15,23,42,.28);
+}
+/* ZeroOmega: temp-rule dropdown stays anchored at the trigger button (so its
+   on-screen location is unchanged) but grows to fit long proxy names, capped
+   before reaching the popup scrollbar (leaves a gap). */
+.om-temprule-wrap>.om-dropdown{width:max-content;max-width:244px;min-width:180px;left:auto;right:0;transform:none;bottom:calc(100% + 8px);border-top:1px solid var(--om-primary-dim);animation:om-dropIn .18s ease-out;max-height:320px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(34,72,209,.4) transparent}
+.om-temprule-wrap>.om-dropdown::-webkit-scrollbar{width:6px}
+.om-temprule-wrap>.om-dropdown::-webkit-scrollbar-thumb{background:rgba(34,72,209,.4);border-radius:3px}
+.om-temprule-wrap>.om-dropdown .om-profile-name,.om-temprule-wrap>.om-dropdown .om-profile-desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@keyframes om-fadeInX{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes om-dropIn{from{opacity:0}to{opacity:1}}
+@keyframes om-dropInDown{from{opacity:0}to{opacity:1}}
+/* When there is more room BELOW the trigger than above (e.g. a profile card
+   dragged near the top of the popup), the dropdown opens DOWNWARD instead of
+   being crushed into a small slice with an invisible scrollbar. */
+.om-has-dropdown.om-dropdown-down>.om-dropdown,
+.om-temprule-wrap.om-dropdown-down>.om-dropdown{
+  top:calc(100% + 8px);bottom:auto;
+  transform-origin:center top;
+  animation-name:om-dropInDown;
+}
+@keyframes om-dropInDown{from{opacity:0;transform:translateY(-14px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Arrow pointing down — flush with the box bottom edge (no 2px seam), short
+   enough to stay below the box without touching the trigger button.
+   Base default centers it on the box; the temp-rule override below aligns
+   it with the pinned caret. Arrow color matches the box's soft blue halo. */
+/* Dropdown tail triangle — REMOVED entirely (user request). */
+.om-dropdown::before,
+.om-dropdown::after,
+.om-temprule-wrap>.om-dropdown::before,
+.om-temprule-wrap>.om-dropdown::after,
+.om-temprule-wrap.om-open::before,
+.om-temprule-wrap.om-open::after{display:none}
+
+.om-dropdown .om-profile{
+  margin-bottom:2px;border:none;box-shadow:none;
+  background:transparent;backdrop-filter:none;
+  border-radius:var(--om-radius-sm);
+}
+.om-dropdown .om-profile:last-child{margin-bottom:0}
+.om-dropdown .om-profile{animation:om-itemIn .12s ease}
+@keyframes om-itemIn{from{opacity:0}to{opacity:1}}
+.om-dropdown .om-profile>a{padding:6px 12px;min-height:32px;position:relative;transition:background .16s ease,box-shadow .16s ease}
+.om-dropdown .om-profile:hover>a{background:var(--om-primary-soft);box-shadow:inset 0 0 0 1px rgba(34,72,209,.18)}
+.om-dropdown .om-profile.om-active{background:var(--om-primary-soft)}
+.om-dropdown .om-profile-icon{width:34px;height:34px}
+.om-dropdown .om-profile-icon svg{width:var(--om-icon-size-sm,24px);height:var(--om-icon-size-sm,24px)}
+.om-dropdown .om-profile-icon .glyphicon{font-size:var(--om-icon-size-sm,24px)}
+.om-dropdown .om-profile-icon img.om-custom-icon{width:var(--om-icon-size-sm,24px);height:var(--om-icon-size-sm,24px)}
+.om-dropdown .om-profile-name{font-size:13px}
+
+/* ═══════════ EDIT TOGGLE ═══════════ */
+.om-edit-toggle{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;flex-shrink:0;cursor:pointer;transition:background .2s;margin-left:auto}
+.om-edit-toggle:hover{background:var(--om-surface-container-high)}
+.om-edit-toggle .glyphicon{font-size:10px;color:var(--om-text-muted)}
+
+/* ═══════════ ACTIONS BAR (equal-width domain + buttons) ═══════════ */
+.om-actions-bar{
+  display:flex;flex-direction:column;gap:0;margin-top:8px;
+  background:var(--om-surface-glass);backdrop-filter:blur(12px);
+  border:1px solid var(--om-border-subtle);
+  border-radius:var(--om-radius-sm);
+  box-shadow:var(--om-shadow-sm);
+  overflow:visible;position:relative;
+}
+.om-actions-domain{
+  position:relative;
+  display:flex;align-items:center;gap:6px;
+  height:32px;padding:0 14px;font-size:12px;color:var(--om-text-muted);
+}
+.om-actions-domain .om-domain-dot{width:6px;height:6px;border-radius:50%;background:var(--om-accent-green);flex-shrink:0;box-shadow:0 0 4px rgba(46,125,50,.3)}
+.om-actions-domain .om-domain-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--om-text-muted);flex-shrink:0}
+.om-actions-domain .om-page-domain{font-size:12px;font-weight:600;color:var(--om-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left;flex:1}
+.om-actions-row{display:flex;flex-direction:row;gap:8px;padding:8px 14px 0;position:relative}
+.om-actions-bar>.om-nav-addrule{margin:10px 14px 12px}
+.om-action{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;min-height:var(--om-target-min);border-radius:var(--om-radius-sm);background:var(--om-surface-container);border:1px solid var(--om-border-subtle);color:var(--om-text-secondary);text-decoration:none;cursor:pointer;transition:background var(--om-med) var(--om-ease),transform var(--om-fast) var(--om-ease),box-shadow var(--om-med) var(--om-ease);font-size:13px;font-weight:500;font-family:inherit}
+.om-action:hover{background:var(--om-surface-container-high)}
+.om-action:active{transform:scale(.97)}
+.om-action-primary{background:var(--om-primary);color:#fff;border-color:var(--om-primary)}
+.om-action-primary:hover{background:var(--om-primary-container);box-shadow:var(--om-shadow-glow)}
+/* Reset profile order from the settings arrangement (one-way sync). */
+.om-reset-order{
+  color:var(--om-text-muted);
+  border-radius:var(--om-radius-sm);
+  transition:background var(--om-med) var(--om-ease),color var(--om-med) var(--om-ease),transform var(--om-fast) var(--om-ease);
+}
+.om-reset-order:hover{background:var(--om-primary-soft);color:var(--om-primary)}
+.om-reset-order:active{transform:scale(.94)}
+.om-reset-order .material-symbols-outlined{font-size:20px!important}
+/* Domain remove (X) button: square box whose height matches the domain
+   strip above (32px). Defined after .om-action so these win the cascade. */
+.om-domain-x{
+  flex:0 0 auto;align-self:center;width:32px;height:32px;min-height:0;padding:0;background:var(--om-danger-soft, rgba(224,49,49,.10));
+  color:var(--om-danger, #e03131);
+  -webkit-tap-highlight-color:transparent;
+}
+.om-domain-x:hover,.om-domain-x:focus{
+  background:var(--om-danger, #e03131);color:#fff;
+}
+.om-temprule-wrap{flex:1}
+.om-temprule-wrap.om-has-dropdown{position:relative}
+.om-temprule-wrap>.om-caret{margin-left:auto}
+.om-temprule-wrap>.om-page-domain{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.om-caret{font-size:18px!important;transition:transform .2s}
+.om-open>.om-caret,.om-temprule-wrap.om-open .om-caret{transform:rotate(180deg)}
+
+.om-hidden{display:none!important}
+
+/* ═══════════ GLYPHICONS ═══════════ */
+@font-face{font-family:'Glyphicons Halflings';src:url(/lib/bootstrap/fonts/glyphicons-halflings-regular.eot);src:url(/lib/bootstrap/fonts/glyphicons-halflings-regular.eot?#iefix) format('embedded-opentype'),url(/lib/bootstrap/fonts/glyphicons-halflings-regular.woff2) format('woff2'),url(/lib/bootstrap/fonts/glyphicons-halflings-regular.woff) format('woff'),url(/lib/bootstrap/fonts/glyphicons-halflings-regular.ttf) format('truetype'),url(/lib/bootstrap/fonts/glyphicons-halflings-regular.svg#glyphicons_halflingsregular) format('svg')}
+.glyphicon{display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:400;line-height:1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.glyphicon-transfer:before{content:"\e178"}
+.glyphicon-off:before{content:"\e017"}
+.glyphicon-globe:before{content:"\e135"}
+.glyphicon-file:before{content:"\e022"}
+.glyphicon-question-sign:before{content:"\e085"}
+.glyphicon-list:before{content:"\e056"}
+.glyphicon-retweet:before{content:"\e115"}
+.glyphicon-chevron-down:before{content:"\e114"}
+.glyphicon-chevron-right:before{content:"\e113"}
+.glyphicon-plus:before{content:"\e081"}
+.glyphicon-edit:before{content:"\e065"}
+.glyphicon-trash:before{content:"\e020"}
+.glyphicon-download:before{content:"\e025"}
+.glyphicon-picture:before{content:"\e060"}
+.glyphicon-filter:before{content:"\e138"}
+.glyphicon-warning-sign:before{content:"\e107"}
+.glyphicon-info-sign:before{content:"\e086"}
+.glyphicon-wrench:before{content:"\e136"}
+.glyphicon-cog:before{content:"\e019"}
+.glyphicon-floppy-save:before{content:"\e172"}
+.glyphicon-adjust:before{content:"\e033"}
+.glyphicon-heart:before{content:"\e005"}
+.glyphicon-heart-empty:before{content:"\e006"}
+.glyphicon-remove:before{content:"\e014"}
+.glyphicon-eye-open:before{content:"\e105"}
+.glyphicon-eye-close:before{content:"\e106"}
+
+/* ═══════════ RTL ═══════════ */
+html[dir="rtl"] .om-profile.om-active{border-left:1px solid var(--om-border-subtle);border-right:3px solid var(--om-primary)}
+html[dir="rtl"] .om-chevron{transform:scaleX(-1)}
+html[dir="rtl"] .om-header-title{font-family:MiSans,'Vazirmatn',Inter,sans-serif}
+html[dir="rtl"] .om-actions-domain{direction:rtl}
+html[dir="rtl"] .om-actions-domain .om-page-domain{text-align:right;direction:rtl}
+
+/* ═══════════ RESPONSIVE ═══════════ */
+@media(max-width:400px){body{width:100%}.om-actions-row{padding:8px 10px 10px}}
+@media(hover:none)and(pointer:coarse){.om-profile>a{padding:12px 14px}.om-action{padding:12px 10px}}
+
+#js-profile-tpl{display:none!important}
+
+/* ═══════════ REDUCED MOTION ═══════════ */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  body{animation:none!important}
 }
 
-.om-dropdown .om-nav-item > a {
-  padding: 3px 20px;
-  line-height: 1.3em;
-  margin: 0;
-}
+/* ═══════════ ACTIVE PROFILE SUMMARY (hero card) ═══════════ */
+.om-hero{display:flex;align-items:center;gap:10px;margin:10px 12px 4px;padding:9px 12px;border-radius:var(--om-radius-sm);background:color-mix(in srgb,var(--om-primary) 9%,var(--om-surface));border:1px solid color-mix(in srgb,var(--om-primary) 30%,var(--om-border));animation:om-itemIn var(--om-med) var(--om-ease-out)}
+.om-hero-icon{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center}
+.om-hero-icon .om-profile-icon{width:34px!important;height:34px!important;background:transparent!important;border-radius:0}
+.om-hero-icon .om-profile-icon svg{width:24px!important;height:24px!important}
+.om-hero-icon .om-profile-icon .glyphicon{font-size:24px!important}
+.om-hero-icon .om-profile-icon img.om-custom-icon{width:24px!important;height:24px!important}
+.om-hero-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.om-hero-name{font-size:13px;font-weight:600;color:var(--om-text);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.om-hero-desc{font-size:11px;color:var(--om-text-muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.om-hero-status{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;white-space:nowrap;padding:3px 9px;border-radius:999px;background:var(--om-surface-container);color:var(--om-text-secondary);border:1px solid var(--om-border);line-height:1.4}
+.om-hero-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.om-hero-status[data-state="applied"]{color:var(--om-accent-green);background:var(--om-accent-green-soft);border-color:color-mix(in srgb,var(--om-accent-green) 30%,transparent)}
+.om-hero-status[data-state="applying"]{color:var(--om-warn-text);background:var(--om-warn-bg);border-color:color-mix(in srgb,var(--om-warn-text) 30%,transparent)}
+.om-hero-status[data-state="failed"]{color:var(--om-error);background:color-mix(in srgb,var(--om-error) 12%,transparent);border-color:color-mix(in srgb,var(--om-error) 30%,transparent)}
+.om-hero-status[data-state="external"]{color:var(--om-warn-text);background:var(--om-warn-bg);border-color:color-mix(in srgb,var(--om-warn-text) 30%,transparent)}
+.om-hero-status[data-state="applying"]::before{animation:om-pulse 1s ease-in-out infinite}
+@keyframes om-pulse{0%,100%{opacity:1}50%{opacity:.25}}
 
-.om-caret {
-  display: inline-block;
-  width: 0;
-  height: 0;
-  margin-left: 2px;
-  vertical-align: middle;
-  border-top: 4px solid;
-  border-right: 4px solid transparent;
-  border-left: 4px solid transparent;
-}
+/* ═══════════ FAILED-REQUEST COUNTER AS A PILL ═══════════ */
+.om-reqinfo-icon{width:auto!important;min-width:0;height:28px;padding:0 10px;gap:5px;border-radius:999px;border:1px solid var(--om-border);background:var(--om-surface-container);color:var(--om-text-secondary)}
+.om-reqinfo-icon:hover{background:var(--om-warn-bg);border-color:color-mix(in srgb,var(--om-warn-text) 35%,var(--om-border))}
+.om-reqinfo-icon .material-symbols-outlined{font-size:16px!important;width:16px;height:16px}
+.om-reqinfo-text{position:static;top:auto;right:auto;min-width:0;height:auto;padding:0;background:transparent;color:var(--om-error);border:0;border-radius:0;font-size:11px;font-weight:700;line-height:1;display:inline}
 
-.om-virtual-profile-icon {
-  border: dotted 1px;
-  margin: -1px;
-}
-
-/* Default Edit */
-
-.om-has-edit {
-  padding-right: 32px;
-  position: relative;
-}
-
-  .om-edit-toggle {
-    background-color: #fff;
-    border: 1px solid #ccc;
-    color: #337ab7;
-    display: inline-block;
-    margin: -5px 0;
-    text-align: center;
-    padding: 5px 8px 3px;
-    position: absolute;
-    right: 0;
-  }
-
-  .om-edit-toggle:hover {
-    background-color: #e6e6e6;
-    border-color: #adadad;
-  }
-
-/* Keyboard */
-
-.om-keyboard-help {
-  font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
-  border: solid 1px #000;
-  border-radius: 2px;
-  display: inline-block;
-  color: #000;
-  box-shadow: 1px 1px;
-  width: 1em;
-  height: 1em;
-  line-height: 1em;
-  text-align: center;
-  margin-top: -3px;
-}
-
-/* Glyphicons */
-
-@font-face {
-  font-family: 'Glyphicons Halflings';
-  src: url(../../../lib/bootstrap/fonts/glyphicons-halflings-regular.eot);
-  src: url(../../../lib/bootstrap/fonts/glyphicons-halflings-regular.eot?#iefix) format('embedded-opentype'),url(../../../lib/bootstrap/fonts/glyphicons-halflings-regular.woff2) format('woff2'),url(../../../lib/bootstrap/fonts/glyphicons-halflings-regular.woff) format('woff'),url(../../../lib/bootstrap/fonts/glyphicons-halflings-regular.ttf) format('truetype'),url(../../../lib/bootstrap/fonts/glyphicons-halflings-regular.svg#glyphicons_halflingsregular) format('svg')
-}
-
-.glyphicon {
-  position: relative;
-  top: 1px;
-  display: inline-block;
-  font-family: 'Glyphicons Halflings';
-  font-style: normal;
-  font-weight: 400;
-  line-height: 1;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-.glyphicon-transfer:before {
-  content: "\e178";
-}
-.glyphicon-off:before {
-  content: "\e017";
-}
-.glyphicon-warning-sign:before {
-    content: "\e107";
-}
-.glyphicon-file:before {
-    content: "\e022"
-}
-.glyphicon-globe:before {
-    content: "\e135"
-}
-.glyphicon-question-sign:before {
-    content: "\e085"
-}
-.glyphicon-list:before {
-    content: "\e056"
-}
-.glyphicon-retweet:before {
-    content: "\e115"
-}
-.glyphicon-plus:before {
-    content: "\2b"
-}
-.glyphicon-filter:before {
-    content: "\e138"
-}
-.glyphicon-wrench:before {
-  content: "\e136"
-}
-.glyphicon-chevron-down:before {
-    content: "\e114";
-}
+/* ═══════════ LIST BREATHING ROOM (no bottom bar any more) ═══════════ */
+main.om-nav{padding-bottom:14px}

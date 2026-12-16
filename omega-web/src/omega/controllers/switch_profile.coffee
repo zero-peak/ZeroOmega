@@ -180,16 +180,11 @@ angular.module('omega').controller 'SwitchProfileCtrl', ($scope, $rootScope,
     stopWatchingForRules()
     rulesReadyDefer.resolve(rules)
 
+  $scope.newRuleConditionType = 'HostWildcardCondition'
   $scope.addRule = ->
     rule =
-      if $scope.profile.rules.length > 0
-        [..., templ] = $scope.profile.rules
-        angular.copy(templ)
-      else
-        condition: {conditionType: 'HostWildcardCondition', pattern: ''}
-        profileName: $scope.attachedOptions.defaultProfileName
-    if rule.condition.pattern
-      rule.condition.pattern = ''
+      condition: {conditionType: $scope.newRuleConditionType, pattern: ''}
+      profileName: $scope.attachedOptions.defaultProfileName
     $scope.profile.rules.push rule
 
   $scope.validateCondition = (condition, pattern) ->

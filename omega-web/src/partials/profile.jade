@@ -7,17 +7,22 @@
       = ' '
       | {{'options_profileExportRuleList' | tr}}
     = ' '
-    button.btn.btn-default(ng-show='scriptable' ng-click='exportScript($event, profile.name)' title="{{'options_exportPacFileHelp' | tr}}")
+    button.btn.btn-default(ng-show="scriptable && profile.profileType !== 'SystemProfile' && profile.profileType !== 'DirectProfile'" ng-click='exportScript($event, profile.name)' title="{{'options_exportPacFileHelp' | tr}}")
       span.glyphicon.glyphicon-download
       = ' '
       | {{'options_profileExportPac' | tr}}
     = ' '
-    button.btn.btn-default(ng-click='renameProfile(profile.name)')
+    button.btn.btn-default(ng-click='changeProfileIcon(profile.name)')
+      span.glyphicon.glyphicon-picture
+      = ' '
+      | {{'options_changeProfileIcon' | tr}}
+    = ' '
+    button.btn.btn-default(ng-hide="profile.profileType === 'SystemProfile' || profile.profileType === 'DirectProfile'" ng-click='renameProfile(profile.name)')
       span.glyphicon.glyphicon-edit
       = ' '
       | {{'options_renameProfile' | tr}}
     = ' '
-    button.btn.btn-danger(ng-click='deleteProfile(profile.name)')
+    button.btn.btn-danger(ng-hide="profile.profileType === 'SystemProfile' || profile.profileType === 'DirectProfile'" ng-click='deleteProfile(profile.name)')
       span.glyphicon.glyphicon-trash
       = ' '
       | {{'options_deleteProfile' | tr}}
@@ -28,3 +33,46 @@
       ng-if='profile.profileType != "VirtualProfile"')
   h2.profile-name {{'options_profileTabPrefix' | tr}}{{profile.name}}
 div(ng-include='profileTemplate')
+//- ===== ZeroOmega: per-profile custom rules =====
+.panel.panel-default.zo-custom-rules-panel(ng-show='profile.profileType != "VirtualProfile"')
+  .panel-heading.zo-cr-heading
+    h3.panel-title
+      span.glyphicon.glyphicon-filter
+      = ' '
+      | {{'options_customRulesTitle' | tr}}
+    button.btn.btn-danger.btn-sm.zo-cr-clear(type='button' ng-show='profile.customRules.length' ng-click='clearCustomRules()')
+      span.glyphicon.glyphicon-trash
+      = ' '
+      | {{'options_customRulesClear' | tr}}
+  .panel-body
+    p.help-block.zo-cr-help {{'options_customRulesHelp' | tr}}
+    table.table.zo-custom-rules-table(ng-show='profile.customRules.length')
+      thead
+        tr
+          th {{'options_customRulesDomain' | tr}}
+          th {{'options_customRulesTarget' | tr}}
+          th.zo-cr-actions-col
+      tbody
+        tr(ng-repeat='rule in profile.customRules track by $index')
+          td.zo-cr-domain {{customRuleDomain(rule)}}
+          td.zo-cr-target
+            select.form-control(ng-model='rule.profileName'
+              ng-options='p.name as (p.name | dispName) for p in availableProfiles')
+          td.zo-cr-actions-col
+            button.btn.btn-danger.btn-sm.zo-cr-remove(type='button' ng-click='removeCustomRule($index)')
+              span.glyphicon.glyphicon-trash
+    p.text-muted.zo-cr-empty(ng-show='!profile.customRules.length') {{'options_customRulesEmpty' | tr}}
+    form.zo-cr-add(ng-submit='addCustomRule()')
+      .zo-cr-domain-input-wrap(ng-class="{'zo-cr-has-rule': hasCustomRuleForCurrentDomain()}")
+        button.zo-cr-domain-clear(type='button' ng-show='hasCustomRuleForCurrentDomain()' ng-click='clearRuleForCurrentDomain()'
+          title="{{'options_customRulesClearCurrent' | tr}}")
+          span.glyphicon.glyphicon-remove(aria-hidden='true')
+        input.form-control.zo-cr-domain-input(type='text' ng-model='newCustomRuleDomain'
+          placeholder="{{'options_customRulesDomainPh' | tr}}")
+      select.form-control.zo-cr-target-input(ng-model='newCustomRuleProfile'
+        ng-options='p.name as (p.name | dispName) for p in availableProfiles')
+        option(value='') {{'options_customRulesChoose' | tr}}
+      button.btn.btn-primary(type='submit' ng-disabled='!newCustomRuleDomain || !newCustomRuleProfile')
+        span.glyphicon.glyphicon-plus
+        = ' '
+        | {{'options_customRulesAdd' | tr}}

@@ -19,11 +19,11 @@
     65: 'js-addrule', // a
     187: 'js-addrule', // +, =
     84: 'js-temprule', // t
-    79: 'js-option', // o
+    79: 'js-nav-settings', // o
     82: 'js-reqinfo', // r
   };
 
-  for (i = 1; i <= 9; i++) {
+  for (var i = 1; i <= 9; i++) {
     keyHandler[48 + i] = 'js-profile-' + i;
   }
 
@@ -50,7 +50,7 @@
     });
 
     $script.ready('om-profile-items', function() {
-      var activeNavLink = document.querySelector('.om-nav-item.om-active > a');
+      var activeNavLink = document.querySelector('.om-profile.om-active > a');
       if (activeNavLink) activeNavLink.focus();
     });
   }

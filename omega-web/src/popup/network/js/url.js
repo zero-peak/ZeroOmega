@@ -178,7 +178,7 @@ export const initUrlCellDetail = async (cell) => {
   const urlStr = cell.getValue();
   const request = cell.getRow().getData();
   const tabulatorInstance = cell.getTable();
-  tabulatorInstance.alert('loading...')
+  tabulatorInstance.alert(tr('popup_network_loading'))
 
   const state = await getState()
   const {
@@ -300,7 +300,7 @@ export const initUrlCellDetail = async (cell) => {
     OmegaTargetPopup.addTempRule(pattern.substring(2), profileName, 1, ()=>{
       OmegaTargetPopup.setState('lastProfileNameForCondition', profileName, ()=>{
         Toastify({
-          text: "Add temp condition success",
+          text: tr('popup_addTempConditionSuccess'),
           position: "center",
         }).showToast();
       })
@@ -319,7 +319,7 @@ export const initUrlCellDetail = async (cell) => {
     }], profileName, ()=>{
       OmegaTargetPopup.setState('lastProfileNameForCondition', profileName, ()=>{
         Toastify({
-          text: "Add condition success",
+          text: tr('popup_addConditionSuccess'),
           position: "center",
         }).showToast();
       })

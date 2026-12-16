@@ -34,10 +34,15 @@ Tabulator.registerModule([
 
 const tr = function(){
   const args = arguments
+  let s = ''
   if (chrome?.i18n?.getMessage){
-    return chrome.i18n.getMessage.apply(null, args)
+    s = chrome.i18n.getMessage.apply(null, args) || ''
   }
-  return args[0] || ''
+  if (!s) { s = args[0] || '' }
+  if (typeof ZeroOmegaLanguage !== 'undefined' && typeof ZeroOmegaLanguage.wrapBidi === 'function') {
+    return ZeroOmegaLanguage.wrapBidi(s)
+  }
+  return s
 }
 
 const removeTempRule = (rule)=>{
@@ -67,10 +72,10 @@ const createTabulator = () => {
     clearBtnEl.classList.add('btn', 'btn-default', 'btn-sm');
     clearBtnEl.innerHTML = `
       <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
-      Delete all temp rules
+      ${tr('popup_tempRules_deleteAll')}
     `
     clearBtnEl.onclick = async ()=> {
-      tabulatorInstance.alert('Processing...')
+      tabulatorInstance.alert(tr('popup_tempRules_processing'))
       const rules = tabulatorInstance.getData()
       for (let _i=0; _i< rules.length; _i++) {
         await removeTempRule(rules[_i]);
@@ -121,23 +126,23 @@ const createTabulator = () => {
     },
     footerElement: createFooterElement(),
     resizableColumnGuide:true,
-    placeholder: "No Data",
+    placeholder: tr('popup_tempRules_noData'),
     columns: [
       //Define Table Columns
       {title:"#", width: 20, maxWidth: 100, field:"domain", hozAlign: 'center', headerHozAlign: 'center', formatter:"rownum",headerSort:false, frozen: true},
       {
-        title: "Domain",
+        title: tr('popup_tempRules_columnDomain'),
         field: "domain"
       },
       {
-        title: "Pattern",
+        title: tr('popup_tempRules_columnPattern'),
         field: "condition.pattern",
         hozAlign: "center",
         headerHozAlign: "center",
         headerSort: true
       },
       {
-        title: "Profile",
+        title: tr('popup_tempRules_columnProfile'),
         field: "profileName",
         width: 300,
       },
@@ -163,6 +168,7 @@ const createTabulator = () => {
 };
 
 const init = async () => {
+  document.title = tr('popup_tempRules_title')
   const tabulatorInstance = await createTabulator();
 };
 init();

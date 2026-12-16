@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fa" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZeroOmega — پیش‌نمایش آیکون‌های سایدبار</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --surface:#fff; --surface2:#f1f3f5; --surface3:#e9ecef;
+    --text:#1c1e21; --muted:#6b7280; --border:#e2e5e9;
+    --accent:#4263eb; --accent2:#3b5bdb; --accentSoft:#edf2ff;
+    --ok:#2f9e44; --danger:#e03131;
+    --side-bg:#ffffff; --side-active-fg:#fff;
+    --shadow:0 6px 20px rgba(15,23,42,.10);
+  }
+  [data-theme="dark"]{
+    --bg:#141518; --surface:#1e1f24; --surface2:#26272e; --surface3:#2f3138;
+    --text:#e7e9ec; --muted:#9aa0a6; --border:#34363e;
+    --accent:#5c7cfa; --accent2:#748ffc; --accentSoft:#2a3550;
+    --ok:#51cf66; --danger:#ff6b6b;
+    --side-bg:#1b1c21;
+    --shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI","Vazirmatn",Tahoma,system-ui,sans-serif;font-size:14px;line-height:1.6}
+  body{padding:22px 26px 40px}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  h1{margin:0 0 4px;font-size:19px;letter-spacing:-.01em}
+  .sub{margin:0;color:var(--muted);font-size:12.5px;max-width:760px}
+  .themebtn{border:1px solid var(--border);background:var(--surface);color:var(--text);
+    border-radius:9px;padding:7px 14px;font:inherit;font-size:12.5px;cursor:pointer}
+  .themebtn:hover{background:var(--surface2)}
+  .sets{display:flex;flex-direction:column;gap:22px}
+  .set{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px 18px;box-shadow:var(--shadow)}
+  .set-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .set-head h2{margin:0;font-size:15.5px}
+  .tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--accent);background:var(--accentSoft);border-radius:999px;padding:2px 9px}
+  .set-head p{margin:0;color:var(--muted);font-size:12.5px}
+  .body{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+  .grid{display:grid;grid-template-columns:repeat(5,minmax(96px,1fr));gap:10px;flex:1 1 520px;min-width:320px}
+  .cell{border:1px solid var(--border);border-radius:11px;background:var(--surface2);
+    padding:10px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+  .cell .big{width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+  .cell .big svg{width:28px;height:28px;display:block}
+  .cell .name{font-size:11.5px;font-weight:600;line-height:1.25}
+  .cell .en{font-size:10.5px;color:var(--muted);line-height:1.2}
+  .side{width:262px;flex:0 0 262px;background:var(--side-bg);border:1px solid var(--border);
+    border-radius:14px;padding:10px 8px 10px;box-shadow:var(--shadow)}
+  .side .brand{display:flex;align-items:center;gap:8px;padding:4px 8px 8px;font-weight:700;font-size:13.5px}
+  .side .brand i{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#5c7cfa,#2248d1);display:inline-block}
+  .side .nh{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--muted);
+    padding:8px 10px 3px;text-transform:uppercase}
+  .row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:12.5px}
+  .row .ic{width:16px;height:16px;display:flex;align-items:center;justify-content:center;flex:0 0 16px}
+  .row .ic svg{width:16px;height:16px;display:block}
+  .row.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 10px rgba(66,99,235,.25)}
+  .row.active .ic{color:#fff}
+  .row.muted{color:var(--muted)}
+  .chip{margin-inline-start:auto;font-size:10px;font-weight:700;background:rgba(47,158,68,.16);color:var(--ok);
+    border-radius:999px;padding:1px 7px}
+  .row.active .chip{background:rgba(255,255,255,.22);color:#fff}
+  .side .sep{height:1px;background:var(--border);margin:6px 8px}
+  .btnrow{display:flex;flex-direction:column;gap:7px;padding:8px 4px 2px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;padding:8px 10px;
+    font-size:12.5px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+  .btn .ic{width:16px;height:16px;display:flex}
+  .btn .ic svg{width:16px;height:16px}
+  .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .btn.bad{background:transparent;border-color:transparent;color:var(--danger);font-weight:600}
+  .note{margin:10px 2px 0;color:var(--muted);font-size:11.5px}
+  @media (max-width:820px){ .grid{grid-template-columns:repeat(3,1fr)} }
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>طراحی آیکون‌های جدید سایدبار ZeroOmega</h1>
+    <p class="sub">فقط برای ۱۰ موردی که با فلش قرمز مشخص شده‌اند: General، auto switch، Import/Export، Rules، Appearance، Diagnostics، About، New profile، Apply changes، Discard changes. سه طرح پیشنهادی؛ بگویید کدام (یا ترکیبی برای هر مورد) اعمال شود. آیکون «Builtin» و پروفایل‌های عادی دست‌نخورده می‌مانند.</p>
+  </div>
+  <button class="themebtn" id="toggle">تغییر تم پیش‌نمایش</button>
+</div>
+
+<div class="sets" id="sets"></div>
+
+<script>
+const P = attrs => inner => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${attrs}>${inner}</svg>`;
+const lineAttrs = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const A = P(lineAttrs);
+const tile = `<rect x="2.2" y="2.2" width="19.6" height="19.6" rx="6" fill="currentColor" stroke="none" opacity=".15"/>`;
+const B = P('fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"');
+const bi = inner => B(tile + `<g transform="translate(12 12) scale(.68) translate(-12 -12)">${inner}</g>`);
+const S = P('fill="currentColor"');
+
+/* ---------- glyphs (line) ---------- */
+const g = {
+  general: `<line x1="4" y1="6" x2="6.5" y2="6"/><circle cx="9" cy="6" r="2.5"/><line x1="11.5" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="12.5" y2="12"/><circle cx="15" cy="12" r="2.5"/><line x1="17.5" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="8.5" y2="18"/><circle cx="11" cy="18" r="2.5"/><line x1="13.5" y1="18" x2="20" y2="18"/>`,
+  switch: `<path d="m17 3 4 4-4 4"/><path d="M3 12v-1a4 4 0 0 1 4-4h14"/><path d="m7 21-4-4 4-4"/><path d="M21 12v1a4 4 0 0 1-4 4H3"/>`,
+  io: `<path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+       <path d="M9 4v9"/><path d="m6.5 10.5 2.5 2.5 2.5-2.5"/>
+       <path d="M15 13V4"/><path d="m12.5 6.5 2.5-2.5 2.5 2.5"/>`,
+  rules: `<line x1="9" y1="7" x2="20" y2="7"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="17" x2="20" y2="17"/>
+          <circle cx="4.6" cy="7" r="1.1" fill="currentColor" stroke="none"/>
+          <circle cx="4.6" cy="12" r="1.1" fill="currentColor" stroke="none"/>
+          <circle cx="4.6" cy="17" r="1.1" fill="currentColor" stroke="none"/>`,
+  appearance: `<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>`,
+  diagnostics: `<path d="M3 12.5h3.5l2.5-7 4.5 13 2.5-6h5"/>`,
+  about: `<circle cx="12" cy="12" r="8.5"/><line x1="12" y1="11.2" x2="12" y2="16"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/>`,
+  newProfile: `<circle cx="12" cy="12" r="8.5"/><line x1="12" y1="8.5" x2="12" y2="15.5"/><line x1="8.5" y1="12" x2="15.5" y2="12"/>`,
+  apply: `<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.4 2.5 2.5 4.9-5.3"/>`,
+  discard: `<circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6"/><path d="m14.8 9.2-5.6 5.6"/>`
+};
+
+/* ---------- solid glyphs (set C) ---------- */
+const c = {
+  general: `<rect x="3.4" y="4.6" width="3.4" height="2.8" rx="1.4"/><circle cx="9" cy="6" r="2.6"/><rect x="13.9" y="4.6" width="6.7" height="2.8" rx="1.4"/>
+            <rect x="3.4" y="10.6" width="8" height="2.8" rx="1.4"/><circle cx="14" cy="12" r="2.6"/><rect x="19.3" y="10.6" width="1.3" height="2.8" rx=".65"/>
+            <rect x="3.4" y="16.6" width="2.7" height="2.8" rx="1.4"/><circle cx="8.9" cy="18" r="2.6"/><rect x="13.8" y="16.6" width="6.8" height="2.8" rx="1.4"/>`,
+  switch: `<path d="M4 6.1h9.4V3.3L20.4 7.4l-7 4.1V8.7H4z"/>
+           <path d="M20 15h-9.4v2.8l-7-4.1 7-4.1v2.8H20z"/>`,
+  io: `<path d="M4 15.2v2.6a2.2 2.2 0 0 0 2.2 2.2h11.6a2.2 2.2 0 0 0 2.2-2.2v-2.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+       <path d="M9 3.6v9M6.3 10.1 9 12.8l2.7-2.7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+       <path d="M15 12.6V3.4M12.3 5.9 15 3.2l2.7 2.7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  rules: `<circle cx="4.7" cy="7" r="1.7"/><rect x="8.4" y="5.6" width="11.4" height="2.8" rx="1.4"/>
+          <circle cx="4.7" cy="12" r="1.7"/><rect x="8.4" y="10.6" width="11.4" height="2.8" rx="1.4"/>
+          <circle cx="4.7" cy="17" r="1.7"/><rect x="8.4" y="15.6" width="11.4" height="2.8" rx="1.4"/>`,
+  appearance: `<circle cx="12" cy="12" r="8.6" fill="currentColor" opacity=".28"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z"/>`,
+  diagnostics: `<path d="M3 12.5h3.3l2.7-7.2 4.6 13 2.5-5.8H21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  about: `<path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6zm-1.2 3.4h2.4v2.3h-2.4zm0 4h2.4v5.9h-2.4z"/>`,
+  newProfile: `<path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6zm-1.2 4.6h2.4v3h3v2.4h-3v3h-2.4v-3h-3v-2.4h3z"/>`,
+  apply: `<path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6zm4.9 5.3-5.7 6-2.6-2.7-1.5 1.5 4.2 4.3 7.2-7.6z"/>`,
+  discard: `<path fill-rule="evenodd" clip-rule="evenodd" d="M12 3.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6zm3.1 4.7-3.1 3.1-3.1-3.1-1.6 1.6 3.1 3.1-3.1 3.1 1.6 1.6 3.1-3.1 3.1 3.1 1.6-1.6-3.1-3.1 3.1-3.1z"/>`
+};
+
+/* glyphs used inside the soft tile (no outer ring: the tile is the frame) */
+const gB = Object.assign({}, g, {
+  io: `<path d="M8.5 19V5"/><path d="m5.5 8 3-3 3 3"/><path d="M15.5 5v14"/><path d="m12.5 16 3 3 3-3"/>`,
+  about: `<circle cx="12" cy="7.4" r="1.35" fill="currentColor" stroke="none"/><path d="M12 10.6V17.5"/>`,
+  newProfile: `<path d="M12 5.6v12.8M5.6 12h12.8"/>`,
+  apply: `<path d="m5.6 12.7 4.3 4.3 8.5-9.4"/>`,
+  discard: `<path d="m6.2 6.2 11.6 11.6M17.8 6.2 6.2 17.8"/>`
+});
+
+const sets = [
+  { id:'A', title:'طرح A — خطی مینیمال', tag:'Line', desc:'خط ۱٫۸ پیکسل، گوشه‌های گرد، هم‌خانواده با آیکون Builtin فعلی. سبک‌ترین و خواناترین در اندازه ۱۵–۱۶ پیکسل.',
+    icons: Object.fromEntries(Object.keys(g).map(k => [k, A(g[k])])) },
+  { id:'B', title:'طرح B — کاشی نرم (توکن‌دار)', tag:'Soft tile', desc:'خط‌های ساده داخل یک کاشی گرد با ته‌رنگ ملایم از رنگ متن؛ حلقهٔ دور آیکون‌های «درباره/جدید/اعمال/لغو» برداشته شده تا داخل کاشی تک‌لایه بماند. در ردیف فعال، کاشی سفید نیمه‌شفاف می‌شود.',
+    icons: Object.fromEntries(Object.keys(gB).map(k => [k, bi(gB[k])])) },
+  { id:'C', title:'طرح C — توپر مدرن', tag:'Solid', desc:'فرم‌های توپر و ضخیم با جزئیات منفی (برش). کنتراست بیشتر و ظاهر مدرن‌تر؛ مناسب صفحه‌های کوچک و حالت فعال.',
+    icons: Object.fromEntries(Object.keys(c).map(k => [k, S(c[k])])) }
+];
+
+const items = [
+  ['general','General','عمومی'], ['switch','auto switch','تعویض خودکار'], ['io','Import/Export','ورود/خروج'],
+  ['rules','Rules','قوانین'], ['appearance','Appearance','ظاهر'], ['diagnostics','Diagnostics','عیب‌یابی'],
+  ['about','About','درباره'], ['newProfile','New profile','پروفایل جدید'], ['apply','Apply changes','اعمال تغییرات'],
+  ['discard','Discard changes','لغو تغییرات']
+];
+
+const root = document.getElementById('sets');
+for (const s of sets) {
+  const grid = items.map(([k, en, fa]) => `<div class="cell"><div class="big">${s.icons[k]}</div><div class="name">${fa}</div><div class="en">${en}</div></div>`).join('');
+  const side = `
+    <div class="side">
+      <div class="brand"><i></i> Zero Omega</div>
+      <div class="nh">General</div>
+      <div class="row"><span class="ic">${s.icons.general}</span> General</div>
+      <div class="sep"></div>
+      <div class="nh">Profiles</div>
+      <div class="row"><span class="ic"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg></span> system <span class="chip">Active</span></div>
+      <div class="row active"><span class="ic">${s.icons.switch}</span> auto switch</div>
+      <div class="row"><span class="ic">${s.icons.io}</span> Import/Export</div>
+      <div class="sep"></div>
+      <div class="nh">Rules</div>
+      <div class="row"><span class="ic">${s.icons.rules}</span> Rules</div>
+      <div class="sep"></div>
+      <div class="nh">Appearance</div>
+      <div class="row"><span class="ic">${s.icons.appearance}</span> Appearance</div>
+      <div class="sep"></div>
+      <div class="nh">Advanced</div>
+      <div class="row"><span class="ic">${s.icons.diagnostics}</span> Diagnostics</div>
+      <div class="row"><span class="ic">${s.icons.about}</span> About</div>
+      <div class="row"><span class="ic">${s.icons.newProfile}</span> New profile…</div>
+      <div class="btnrow">
+        <div class="btn ok"><span class="ic">${s.icons.apply}</span> Apply changes</div>
+        <div class="btn bad"><span class="ic">${s.icons.discard}</span> Discard changes</div>
+      </div>
+    </div>`;
+  const sec = document.createElement('section');
+  sec.className = 'set';
+  sec.innerHTML = `<div class="set-head"><h2>${s.title}</h2><span class="tag">${s.tag}</span><p>${s.desc}</p></div>
+    <div class="body"><div class="grid">${grid}</div>${side}</div>
+    <p class="note">نمای کنار، همان سایدبار واقعی است با آیکون‌های ۱۶px و یک ردیف فعال تا رفتار آیکون روی پس‌زمینهٔ آبی هم دیده شود.</p>`;
+  root.appendChild(sec);
+}
+document.getElementById('toggle').addEventListener('click', () => {
+  if (document.body.getAttribute('data-theme') === 'dark') document.body.removeAttribute('data-theme');
+  else document.body.setAttribute('data-theme', 'dark');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1245 @@
+/*!
+ * ZeroOmega — modern shared theme for the Options page and the classic popup.
+ * Layered AFTER Bootstrap 3 / options.css / popup.css so it overrides colors,
+ * typography, spacing and touch targets without breaking the existing layout.
+ * Supports automatic dark mode via prefers-color-scheme.
+ */
+
+/* ============================ Local fonts (no network) ============================ */
+@font-face{font-family:'MiSans';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/MiSans-Regular.woff2) format('woff2')}
+@font-face{font-family:'MiSans';font-style:normal;font-weight:500 700;font-display:swap;src:url(../fonts/MiSans-Medium.woff2) format('woff2')}
+@font-face{font-family:'Material Symbols Outlined';font-style:normal;font-weight:100 700;font-display:block;src:url(../fonts/MaterialSymbols-outlined.woff2) format('woff2')}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/Vazirmatn-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/Vazirmatn-latin.woff2) format('woff2');unicode-range:U+0000-02AF,U+2000-206F,U+20A0-20C0,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ============================ Design tokens ============================ */
+:root {
+  --zo-bg: #f4f5f7;
+  --zo-surface: #ffffff;
+  --zo-surface-2: #f1f3f5;
+  --zo-surface-3: #e9ecef;
+  --zo-text: #1c1e21;
+  --zo-text-muted: #6b7280;
+  --zo-border: #e2e5e9;
+  --zo-accent: #4263eb;
+  --zo-accent-hover: #3b5bdb;
+  --zo-accent-contrast: #ffffff;
+  --zo-accent-soft: #edf2ff;
+  --zo-success: #2f9e44;
+  --zo-success-hover: #2b8a3e;
+  --zo-danger: #e03131;
+  --zo-danger-soft: #fff5f5;
+  --zo-warning-soft: #fff9db;
+  --zo-info-soft: #e7f5ff;
+  --zo-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --zo-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+  --zo-radius: 12px;
+  --zo-radius-sm: 8px;
+  --zo-ring: 0 0 0 3px rgba(66, 99, 235, 0.20);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zo-bg: #141518;
+    --zo-surface: #1e1f24;
+    --zo-surface-2: #26272e;
+    --zo-surface-3: #2f3138;
+    --zo-text: #e7e9ec;
+    --zo-text-muted: #9aa0a6;
+    --zo-border: #34363e;
+    --zo-accent: #5c7cfa;
+    --zo-accent-hover: #748ffc;
+    --zo-accent-contrast: #ffffff;
+    --zo-accent-soft: #2a3550;
+    --zo-success: #51cf66;
+    --zo-success-hover: #69db7c;
+    --zo-danger: #ff6b6b;
+    --zo-danger-soft: #3a2528;
+    --zo-warning-soft: #3a3220;
+    --zo-info-soft: #1e3a5f;
+    --zo-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --zo-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --zo-ring: 0 0 0 3px rgba(92, 124, 250, 0.28);
+  }
+}
+
+/* ============================ Base ============================ */
+html, body {
+  background-color: var(--zo-bg) !important;
+  color: var(--zo-text);
+  font-family: MiSans, "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-size: 0.95em;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4 {
+  color: var(--zo-text);
+}
+
+h1 {
+  color: var(--zo-text);
+  font-weight: 700;
+}
+
+a {
+  color: var(--zo-accent);
+}
+a:hover, a:focus {
+  color: var(--zo-accent-hover);
+}
+
+/* ============================ Side navigation ============================ */
+.side-nav {
+  background-color: var(--zo-surface);
+  border-right: 1px solid var(--zo-border);
+}
+
+.side-nav h1 {
+  font-size: 1.5em;
+}
+.side-nav h1 a {
+  color: var(--zo-text);
+  text-decoration: none;
+}
+
+.side-nav .nav-pills > li > a {
+  color: var(--zo-text);
+  border-radius: var(--zo-radius-sm);
+  margin: 2px 6px;
+  padding: 10px 14px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  transition: background-color 0.08s ease, color 0.08s ease;
+}
+
+.side-nav .nav-pills > li > a:hover {
+  background-color: var(--zo-surface-2);
+  color: var(--zo-text);
+}
+
+.side-nav .nav-pills > li.active > a,
+.side-nav .nav-pills > li.active > a:hover,
+.side-nav .nav-pills > li.active > a:focus {
+  background-color: var(--zo-accent);
+  color: var(--zo-accent-contrast);
+}
+
+.side-nav .nav-pills > li > a .glyphicon {
+  margin-right: 10px;
+  font-size: 15px;
+}
+
+/* System profile icon in the options sidebar — crisp blue SVG replacing the
+   low-res glyphicon-off (better quality, matches the accent). */
+.om-system-profile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+.om-system-profile-icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+/* Sidebar nav item icon (e.g. "Builtin") — same server glyph as the profile
+   cards, inherits the link color like the other nav glyphicons. */
+.om-sidebar-server {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+.om-sidebar-server svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+/* Sidebar icon alignment: every icon (font glyphicons AND the SVG icons) lives
+   in a fixed inline-flex box, and the flex row centers the boxes — so the visual
+   center of ALL sidebar icons sits on the same Y axis. */
+.side-nav .nav-pills > li > a .glyphicon,
+.side-nav .om-sidebar-server,
+.side-nav .om-profile-server-icon,
+.side-nav .om-system-profile-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 18px;
+  line-height: 1;
+  vertical-align: middle;
+}
+.side-nav .nav-pills > li > a .glyphicon {
+  font-size: 15px;
+}
+.side-nav .om-sidebar-server svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+/* Omega brand icon before "Zero Omega" in the sidebar header (matches the
+   popup's header icon). Only the ICON is the "about" link; the text is static.
+   Hovering the icon gives a soft, steady glow AROUND it — no scale/rotate
+   "living" animation. */
+.side-nav h1 .om-brand-link {
+  display: inline-block;
+  line-height: 0;
+  margin-right: 8px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.side-nav h1 .om-brand-icon {
+  width: 26px;
+  height: 26px;
+  display: inline-block;
+  filter: drop-shadow(0 1px 2px rgba(66, 105, 232, 0.35));
+  transition: filter 0.2s ease;
+}
+.side-nav h1 .om-brand-text {
+  vertical-align: middle;
+  color: var(--zo-text);
+}
+/* Hover: a soft steady light glow around the icon (no scale/rotate, no pulse). */
+.side-nav h1 a.om-brand-link:hover .om-brand-icon {
+  filter: drop-shadow(0 0 9px rgba(66, 105, 232, 0.7)) drop-shadow(0 0 3px rgba(66, 105, 232, 0.45));
+  transform: none;
+}
+/* No focus outline/blue ring ring when the icon is clicked/focused. */
+.side-nav h1 .om-brand-link:focus,
+.side-nav h1 .om-brand-link:focus-visible,
+.side-nav h1 .om-brand-link:focus .om-brand-icon,
+.side-nav h1 .om-brand-link:focus-visible .om-brand-icon {
+  outline: none;
+  box-shadow: none;
+}
+.side-nav .om-profile-server-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.side-nav .om-system-profile-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+.om-profile-server-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+.om-profile-server-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.side-nav .nav-header {
+  color: var(--zo-text-muted);
+  font-size: 0.78em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 12px 16px 4px;
+}
+
+.side-nav .divider {
+  background-color: var(--zo-border);
+  margin: 8px 12px;
+}
+
+/* ============================ Main content / page header ============================ */
+main .page-header {
+  background-color: rgba(244, 245, 247, 0.85) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--zo-border);
+}
+@media (prefers-color-scheme: dark) {
+  main .page-header {
+    background-color: rgba(20, 21, 24, 0.85) !important;
+  }
+}
+
+/* ============================ Buttons ============================ */
+.btn {
+  border-radius: var(--zo-radius-sm);
+  font-weight: 600;
+  min-height: 40px;
+  padding: 8px 16px;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.05s ease;
+  touch-action: manipulation;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+/* Legacy preset base.css draws a 2px foreground outline on .btn:hover; drop it. */
+.btn:hover {
+  outline: none;
+}
+
+.btn-default {
+  background-color: var(--zo-surface);
+  border-color: var(--zo-border);
+  color: var(--zo-text);
+}
+.btn-default:hover, .btn-default:focus,
+.btn-default:active, .btn-default.active,
+.open > .dropdown-toggle.btn-default,
+.btn-default:active:hover, .btn-default.active:hover,
+.open > .dropdown-toggle.btn-default:hover,
+.btn-default:active:focus, .btn-default.active:focus,
+.open > .dropdown-toggle.btn-default:focus {
+  background-color: var(--zo-surface-2);
+  background-image: none;
+  border-color: var(--zo-border);
+  color: var(--zo-text);
+}
+.btn-default {
+  background-image: none;
+}
+
+.btn-primary {
+  background-color: var(--zo-accent);
+  border-color: var(--zo-accent);
+  color: var(--zo-accent-contrast);
+}
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--zo-accent-hover);
+  border-color: var(--zo-accent-hover);
+}
+
+.btn-success {
+  background-color: var(--zo-success);
+  border-color: var(--zo-success);
+}
+.btn-success:hover, .btn-success:focus {
+  background-color: var(--zo-success-hover);
+  border-color: var(--zo-success-hover);
+}
+
+.btn-danger {
+  background-color: var(--zo-danger);
+  border-color: var(--zo-danger);
+}
+
+.btn:focus, .btn:active:focus {
+  outline: none;
+  box-shadow: var(--zo-ring);
+}
+
+/* ============================ Forms ============================ */
+.form-control {
+  background-color: var(--zo-surface);
+  border: 1px solid var(--zo-border);
+  border-radius: var(--zo-radius-sm);
+  color: var(--zo-text);
+  min-height: 40px;
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.form-control:focus {
+  border-color: var(--zo-accent);
+  box-shadow: var(--zo-ring);
+}
+.form-control::placeholder {
+  color: var(--zo-text-muted);
+}
+
+label {
+  color: var(--zo-text);
+  font-weight: 600;
+}
+.help-block, .help-inline {
+  color: var(--zo-text-muted);
+}
+
+/* ============================ Dropdowns ============================ */
+.dropdown-menu {
+  background-color: var(--zo-surface);
+  border: 1px solid var(--zo-border);
+  border-radius: var(--zo-radius-sm);
+  box-shadow: var(--zo-shadow);
+  padding: 6px;
+}
+.dropdown-menu > li > a {
+  color: var(--zo-text);
+  border-radius: 6px;
+  padding: 9px 12px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+.dropdown-menu > li > a:hover,
+.dropdown-menu > li > a:focus {
+  background-color: var(--zo-surface-2);
+  color: var(--zo-text);
+}
+.dropdown-menu .divider {
+  background-color: var(--zo-border);
+}
+.dropdown-menu > .active > a,
+.dropdown-menu > .active > a:hover,
+.dropdown-menu > .active > a:focus {
+  background-color: var(--zo-accent-soft);
+  color: var(--zo-accent);
+  font-weight: 600;
+}
+
+/* ============================ Panels / wells / tables ============================ */
+.panel {
+  background-color: var(--zo-surface);
+  border: 1px solid var(--zo-border);
+  border-radius: var(--zo-radius);
+  box-shadow: var(--zo-shadow-sm);
+}
+.panel-default > .panel-heading {
+  background-color: var(--zo-surface-2);
+  border-bottom: 1px solid var(--zo-border);
+  color: var(--zo-text);
+  border-top-left-radius: var(--zo-radius);
+  border-top-right-radius: var(--zo-radius);
+}
+.panel-title { color: var(--zo-text); }
+
+.well {
+  background-color: var(--zo-surface-2);
+  border: 1px solid var(--zo-border);
+  border-radius: var(--zo-radius-sm);
+  box-shadow: none;
+  color: var(--zo-text);
+}
+
+.table {
+  color: var(--zo-text);
+}
+.table > thead > tr > th,
+.table > tbody > tr > td,
+.table > thead > tr > th {
+  border-top: 1px solid var(--zo-border);
+}
+.table > thead > tr > th {
+  border-bottom: 2px solid var(--zo-border);
+  color: var(--zo-text);
+}
+.table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: var(--zo-surface-2);
+}
+.table-hover > tbody > tr:hover {
+  background-color: var(--zo-surface-3);
+}
+
+/* switch-rules table (profile rules editor) */
+.switch-rules,
+.switch-rules th,
+.switch-rules td,
+.switch-rules tbody {
+  border-color: var(--zo-border) !important;
+}
+.switch-rules > tbody > tr > td {
+  background-color: var(--zo-surface);
+}
+
+/* ============================ Alerts ============================ */
+.alert {
+  border-radius: var(--zo-radius-sm);
+  border: 1px solid transparent;
+}
+.alert-info { background-color: var(--zo-info-soft); color: var(--zo-text); border-color: var(--zo-border); }
+.alert-warning { background-color: var(--zo-warning-soft); color: var(--zo-text); border-color: var(--zo-border); }
+.alert-danger { background-color: var(--zo-danger-soft); color: var(--zo-text); border-color: var(--zo-border); }
+.alert-success { background-color: var(--zo-accent-soft); color: var(--zo-text); border-color: var(--zo-border); }
+
+/* ============================ Modals ============================ */
+.modal-content {
+  background-color: var(--zo-surface);
+  color: var(--zo-text);
+  border: 1px solid var(--zo-border);
+  border-radius: var(--zo-radius);
+  box-shadow: var(--zo-shadow);
+}
+.modal-header { border-bottom: 1px solid var(--zo-border); }
+.modal-footer { border-top: 1px solid var(--zo-border); }
+.modal-title { color: var(--zo-text); }
+
+/* ============================ List groups / nav pills (generic) ============================ */
+.list-group-item {
+  background-color: var(--zo-surface);
+  border: 1px solid var(--zo-border);
+  color: var(--zo-text);
+}
+.nav-pills > li > a {
+  border-radius: var(--zo-radius-sm);
+}
+.nav-pills > li.active > a,
+.nav-pills > li.active > a:hover,
+.nav-pills > li.active > a:focus {
+  background-color: var(--zo-accent);
+  color: var(--zo-accent-contrast);
+}
+
+/* profile inline chip */
+.profile-inline {
+  background-color: var(--zo-surface-3);
+  color: var(--zo-text);
+  border-radius: 6px;
+  padding: 1px 7px;
+}
+
+/* ============================ Text selection / misc ============================ */
+.text-danger { color: var(--zo-danger) !important; }
+.text-muted { color: var(--zo-text-muted) !important; }
+
+/* Larger, easier-to-tap checkboxes & radios */
+input[type="checkbox"], input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--zo-accent);
+  cursor: pointer;
+}
+
+/* Smooth scrolling for the options page */
+html { scroll-behavior: smooth; }
+
+/* ============================ Touch / small screens ============================ */
+@media (max-width: 767px) {
+  .side-nav .nav-pills > li > a {
+    min-height: 48px;
+    font-size: 1.02em;
+  }
+  .btn { min-height: 44px; }
+  .form-control { min-height: 44px; font-size: 16px; }
+}
+
+/* ============================ Custom Rules (per-profile) ============================ */
+.zo-custom-rules-panel {
+  margin-top: 26px;
+  border: 1px solid var(--zo-border);
+  border-radius: var(--zo-radius);
+  box-shadow: var(--zo-shadow-sm);
+  overflow: hidden;
+}
+.zo-custom-rules-panel > .panel-heading {
+  background-color: var(--zo-accent-soft);
+  border-bottom: 1px solid var(--zo-border);
+  padding: 13px 18px;
+}
+.zo-custom-rules-panel .panel-title {
+  font-size: 1.06em;
+  font-weight: 700;
+  color: var(--zo-text);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.zo-custom-rules-panel .panel-title .glyphicon {
+  color: var(--zo-accent);
+}
+.zo-custom-rules-panel .panel-body {
+  padding: 18px;
+  background-color: var(--zo-surface);
+}
+.zo-cr-help {
+  font-size: 0.9em;
+  line-height: 1.6;
+  margin-bottom: 16px;
+  color: var(--zo-text-muted);
+}
+.zo-custom-rules-table {
+  margin-bottom: 16px;
+}
+.zo-custom-rules-table > thead > tr > th {
+  border-bottom: 2px solid var(--zo-border);
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--zo-text-muted);
+  padding: 8px;
+}
+.zo-custom-rules-table > tbody > tr > td {
+  vertical-align: middle;
+  border-top: 1px solid var(--zo-border);
+  padding: 8px;
+}
+.zo-custom-rules-table > tbody > tr:hover > td {
+  background-color: var(--zo-surface-2);
+}
+.zo-cr-domain {
+  font-family: Menlo, Monaco, Consolas, "Courier New", monospace;
+  color: var(--zo-accent);
+  font-weight: 600;
+  word-break: break-all;
+}
+.zo-cr-target select.form-control {
+  min-width: 170px;
+}
+.zo-cr-actions-col {
+  width: 58px;
+  text-align: center;
+}
+.zo-cr-remove {
+  min-height: 38px;
+  min-width: 44px;
+}
+.zo-cr-empty {
+  padding: 16px;
+  text-align: center;
+  background-color: var(--zo-surface-2);
+  border-radius: var(--zo-radius-sm);
+  margin-bottom: 16px;
+}
+.zo-cr-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.zo-cr-domain-input-wrap {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+.zo-cr-domain-input-wrap .zo-cr-domain-input {
+  width: 100%;
+}
+.zo-cr-domain-input-wrap.zo-cr-has-rule .zo-cr-domain-input {
+  padding-left: 34px;
+}
+.zo-cr-domain-clear {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  border: none;
+  background: transparent;
+  color: var(--zo-danger);
+  font-size: 15px;
+  line-height: 1;
+  padding: 4px 7px;
+  cursor: pointer;
+  border-radius: var(--zo-radius-sm);
+  display: inline-flex;
+  align-items: center;
+}
+.zo-cr-domain-clear:hover,
+.zo-cr-domain-clear:focus {
+  color: var(--zo-accent-contrast);
+  background-color: var(--zo-danger);
+}
+.zo-cr-add .zo-cr-target-input {
+  flex: 0 1 210px;
+  min-width: 170px;
+}
+.zo-cr-add .btn {
+  flex: 0 0 auto;
+}
+@media (max-width: 640px) {
+  .zo-cr-add { flex-direction: column; align-items: stretch; }
+  .zo-cr-add .btn { width: 100%; }
+  .zo-cr-target select.form-control,
+  .zo-cr-add .zo-cr-target-input { width: 100%; }
+}
+
+/* ============================ Premium refinements ============================ */
+/* Sidebar: gradient active item + indicator bar */
+.side-nav .nav-pills > li > a {
+  position: relative;
+}
+.side-nav .nav-pills > li.active > a,
+.side-nav .nav-pills > li.active > a:hover,
+.side-nav .nav-pills > li.active > a:focus {
+  background: linear-gradient(135deg, var(--zo-accent), var(--zo-accent-hover));
+  box-shadow: 0 4px 14px rgba(66, 99, 235, 0.32);
+  color: var(--zo-accent-contrast);
+  border-radius: var(--zo-radius-sm);
+}
+
+.side-nav h1 {
+  letter-spacing: -0.01em;
+}
+
+/* Buttons: subtle gradient + refined shadow */
+.btn-primary {
+  background: linear-gradient(135deg, var(--zo-accent), var(--zo-accent-hover));
+  border: none;
+  box-shadow: 0 2px 8px rgba(66, 99, 235, 0.28);
+}
+.btn-primary:hover, .btn-primary:focus {
+  background: linear-gradient(135deg, var(--zo-accent-hover), var(--zo-accent));
+  box-shadow: 0 5px 14px rgba(66, 99, 235, 0.40);
+}
+.btn-success {
+  background: linear-gradient(135deg, var(--zo-success), var(--zo-success-hover));
+  border: none;
+  box-shadow: 0 2px 8px rgba(47, 158, 68, 0.25);
+}
+.btn-danger {
+  background: linear-gradient(135deg, var(--zo-danger), #c92a2a);
+  border: none;
+}
+@media (prefers-color-scheme: dark) {
+  .btn-danger {
+    background: linear-gradient(135deg, var(--zo-danger), #e03131);
+  }
+}
+
+/* Page header: accent underline */
+main .page-header {
+  box-shadow: inset 0 -2px 0 var(--zo-accent-soft);
+}
+main .page-header h1,
+main .page-header h2 {
+  letter-spacing: -0.015em;
+}
+
+/* Panels: softer, layered shadow */
+.panel {
+  box-shadow: var(--zo-shadow-sm);
+}
+
+/* Nicer focus ring on links/buttons */
+a:focus {
+  outline: none;
+  box-shadow: var(--zo-ring);
+  border-radius: 4px;
+}
+/* Sidebar nav items: NO detached colorless/white focus halo. Besides the focus
+   ring, Bootstrap paints a light-gray bg on `.nav > li > a:focus` and Chrome
+   uses :focus-visible — suppress BOTH so a focused-but-not-active item can never
+   go white/unreadable. Color+background are reset on :focus both variants; the
+   ACTIVE pill is unaffected because its rule has higher specificity. */
+.side-nav .nav-pills a:focus,
+.side-nav .nav-pills a:focus-visible,
+.side-nav .om-profile-sort a:focus,
+.side-nav .om-profile-sort a:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background-color: transparent;
+  background-image: none;
+  color: var(--zo-text);
+}
+
+/* Profile name heading polish */
+.profile-name {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Custom Rules: heading with Forget-All button */
+.zo-cr-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.zo-cr-heading .panel-title {
+  margin: 0;
+}
+.zo-cr-clear {
+  flex: 0 0 auto;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ═══ ZeroOmega: Settings refinement — sidebar buttons, Fixed Servers table, prose spacing ═══
+   Loaded last (after options.css) so these overrides win. Theme-aware via --zo-* tokens. */
+
+/* --- Sidebar Apply / Discard buttons: room between them and off the floor --- */
+.side-nav .nav-pills > li:has(a.btn-success) > a,
+.side-nav .nav-pills > li:has(a.btn-default.align-initial) > a {
+  margin-bottom: 16px;   /* gap between "Apply changes" and "Discard changes" */
+}
+.side-nav .nav-pills > li:has(a.om-discard) > a {
+  margin: 4px 6px 36px;  /* clear bottom margin so Discard isn't glued to the page bottom */
+}
+.side-nav .nav-pills > li:has(a.om-discard) {
+  margin-bottom: 6px;
+}
+
+/* --- Fixed Server table (کارسازهای پیشکار / proxy server editor) --- */
+.settings-group table.fixed-servers {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--zo-shadow-sm);
+}
+/* Header row: light blue + subtle 3D raised look */
+.settings-group table.fixed-servers > thead > tr > th {
+  background-image: linear-gradient(to bottom, #eef2ff, #dde7ff);
+  background-color: var(--zo-accent-soft);
+  color: var(--zo-accent-hover);
+  font-weight: 700;
+  border-bottom: 1px solid rgba(66, 99, 235, 0.30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(66, 99, 235, 0.12);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  padding: 12px 14px;
+}
+@media (prefers-color-scheme: dark) {
+  .settings-group table.fixed-servers > thead > tr > th {
+    background-image: linear-gradient(to bottom, #2f3a58, #232c46);
+    color: #a9b8fd;
+    text-shadow: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.40);
+    border-bottom: 1px solid rgba(92, 124, 250, 0.35);
+  }
+}
+/* Row hover: no blue halo on fixed-servers rows (user requested removal) */
+/* Column widths: Protocol (شیوه‌نامه) box wider, Port (درگاه) box narrower */
+.settings-group table.fixed-servers > tbody > tr > td:nth-child(2) select.form-control {
+  width: 160px !important;
+  min-width: 150px;
+}
+.settings-group table.fixed-servers > tbody > tr > td:nth-child(4) input.form-control {
+  width: 130px !important;
+  min-width: 100px;
+}
+
+/* --- Sidebar proxy-profile list: accent gradient pill (white text, readable in
+   both light & dark). Uses solid --zo-accent/-hover + --zo-accent-contrast instead
+   of the low-contrast accent-soft bg + accent-hover text that made the name blurry. */
+.side-nav .om-profile-sort > li.active > a,
+.side-nav .om-profile-sort > li.active > a:hover,
+.side-nav .om-profile-sort > li.active > a:focus {
+  background-image: linear-gradient(135deg, var(--zo-accent) 0%, var(--zo-accent-hover) 100%);
+  background-color: var(--zo-accent);
+  color: var(--zo-accent-contrast);
+  font-weight: 600;
+  box-shadow: 0 3px 12px rgba(66, 99, 235, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  border-radius: var(--zo-radius-sm);
+}
+.side-nav .om-profile-sort > li > a:hover {
+  background-color: var(--zo-accent-soft);
+  color: var(--zo-text);
+  box-shadow: inset 0 0 0 1px rgba(66, 99, 235, 0.22);
+}
+
+/* --- Prose: generous vertical rhythm so lines don't crowd; chips never collide --- */
+.settings-group p,
+.settings-group .help-text,
+.settings-group .help-block {
+  line-height: 1.75;
+}
+.settings-group p + p {
+  margin-top: 8px;
+}
+.settings-group .help-text {
+  margin: 6px 0;
+  word-spacing: 2px;
+}
+/* Profile chips like [پراکسی سیستم]: inline-block so they sit on their own baseline
+   without overlapping neighbouring words */
+.profile-inline,
+.settings-group .profile-inline {
+  display: inline-block;
+  margin: 0 5px;
+  vertical-align: baseline;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+
+/* ── Round 4 ────────────────────────────────────────────────────────────
+   Settings table headers: center the HEADER texts of the Switch-rules
+   (قوانین سوییچ) and Fixed Servers (کارسازهای پیشکار) tables. */
+
+.settings-group table.switch-rules > thead > tr > th,
+.settings-group table.fixed-servers > thead > tr > th {
+  text-align: center;
+}
+
+/* ── Settings sidebar: Apply / Discard buttons ──
+   Full-width, centred text, colour matched to function:
+   Apply (اعمال تغییرات) = green (success), Discard (دور ریختن) = red. */
+
+.side-nav .nav-pills > li > a.btn-success,
+.side-nav .nav-pills > li > a.align-initial,
+.side-nav .nav-pills > li > a[ng-click="applyOptions()"] {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background-color: #2f9e44;
+  background-image: linear-gradient(180deg, #37b24d 0%, #2b8a3e 100%);
+  border: none;
+  color: #ffffff !important;
+  font-weight: 600;
+  border-radius: var(--zo-radius-sm);
+  box-shadow: 0 2px 6px rgba(47, 158, 68, 0.28);
+}
+
+.side-nav .nav-pills > li > a.om-discard {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background-color: #e03131;
+  background-image: linear-gradient(180deg, #f03e3e 0%, #c92a2a 100%);
+  border: none;
+  color: #ffffff !important;
+  font-weight: 600;
+  border-radius: var(--zo-radius-sm);
+  box-shadow: 0 2px 6px rgba(224, 49, 49, 0.28);
+}
+.side-nav .nav-pills > li > a.om-discard:hover {
+  background-image: linear-gradient(180deg, #c92a2a 0%, #a61e1e 100%);
+}
+
+/* ═══════ Color-picker icon: ONLY the icon (no oval box / color dot) ═══════
+   The palette/eyedropper PNG is the whole color picker — clicking it opens the
+   spectrum picker. There is no pill background and no round color swatch. */
+.profile-color-editor .sp-replacer {
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+  opacity: 0.9;
+}
+.profile-color-editor .sp-replacer:hover {
+  opacity: 1;
+  transform: scale(1.06);
+}
+.profile-color-editor .sp-replacer:active {
+  transform: scale(0.95);
+}
+.profile-color-editor .sp-replacer .sp-preview,
+.profile-color-editor .sp-replacer .sp-preview-inner,
+.profile-color-editor .sp-replacer .sp-preview .sp-preview-inner {
+  display: none;
+}
+.profile-color-editor .sp-replacer .sp-dd {
+  display: none;
+}
+/* The standalone fake swatch (Virtual profile) keeps a neutral round color dot. */
+.profile-color-editor .profile-color-editor-fake {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(16, 24, 40, 0.18);
+}
+/* The wrapper divs on the Builtin/System pages just hold the real picker —
+   neutralize their 30×30 round bordered box so ONLY the icon shows. (The
+   spectrum replacer is a DESCENDANT of the wrapper — inside the custom
+   x-spectrum-colorpicker element — so a plain `:has(.sp-replacer)` is needed;
+   the old `:has(> …)` direct-child version never matched and left the round
+   box around the icon.) */
+.profile-color-editor .profile-color-editor-fake:has(.sp-replacer) {
+  width: auto;
+  height: auto;
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+/* Belt & suspenders: even if :has() cannot match the real rendered DOM (the
+   angular directive uses replace:true with a templateUrl that may 404), the
+   picker wrappers never carry an inline style attribute, so neutralize them
+   unconditionally. The VirtualProfile color dot has an inline background-color
+   (ng-style) and is therefore left intact by :not([style]). */
+.profile-color-editor .profile-color-editor-fake:not([style]) {
+  width: auto;
+  height: auto;
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.profile-color-editor .sp-replacer::after {
+  content: "";
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  background-image: url("../img/icons/color-picker.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+/* Align the color-picker icon with the profile-name text beside it: make the
+   section a centered flex row so the icon and the heading sit on one baseline.
+   The icon gets a little left breathing room (moved right off the section edge)
+   and a comfortable gap from the text on its right. */
+.settings-group:has(.profile-color-editor) {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-left: 10px;
+}
+.settings-group:has(.profile-color-editor) .profile-color-editor {
+  float: none;
+  margin: 0;
+  flex: 0 0 auto;
+}
+.settings-group:has(.profile-color-editor) .profile-name {
+  margin: 0;
+  line-height: 1.2;
+}
+/* Same centered alignment in the page-header (e.g. the profile editor page):
+   icon + name on the left (vertically centered), action buttons pushed to the
+   far right. The DOM order (actions first) is corrected with flex `order`. */
+main .page-header:has(.profile-color-editor) {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+main .page-header:has(.profile-color-editor) .profile-color-editor {
+  order: 1;
+  float: none;
+  margin: 0;
+  flex: 0 0 auto;
+}
+main .page-header:has(.profile-color-editor) .profile-name {
+  order: 2;
+  margin: 0;
+  line-height: 1.2;
+}
+main .page-header:has(.profile-color-editor) .profile-actions {
+  order: 3;
+  float: none;
+  margin-left: auto;
+}
+
+/* ═══════ Sidebar: single scrollable column ═══════
+   The sidebar fills the viewport and is its OWN scroll container; the WHOLE
+   column (brand header, nav/profiles, footer actions) scrolls together — no
+   pinned elements. (No flex on the container — a flex on the Bootstrap grid
+   column is what blanked the page in an earlier attempt.) */
+.side-nav {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.side-nav h1 {
+  margin: 0;
+  padding: 14px 12px 10px;
+}
+.side-nav-footer {
+  border-top: 1px solid var(--zo-border);
+  background: var(--zo-surface);
+  padding: 4px 0 10px;
+}
+
+/* ═══════ Draggable sidebar profiles: custom grab-hand cursor ═══════
+   Hovering a reorderable profile shows the user's drag-hand icon (SVG data
+   URI, rendered small at 24×30, fully white fill, hotspot 12,15) with
+   a `grab` fallback for browsers without SVG-cursor support. */
+.side-nav .om-profile-sort .nav-profile,
+.side-nav .om-profile-sort .nav-profile > a {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 87.5' width='24' height='30'><path d='M39,70a26,26,0,0,1-24.6-17.57l-9-26.12a7.11,7.11,0,0,1,6.72-9.41H16.8V7.22a7.22,7.22,0,0,1,14.44,0V28.78a1,1,0,0,1-2,0V7.22a5.22,5.22,0,1,0-10.44,0V28.78a1,1,0,0,1-2,0V18.9H12.13A5.12,5.12,0,0,0,7.3,25.67l9,26.11A24,24,0,0,0,63,44V21a3.83,3.83,0,1,0-7.65,0v7.8a1,1,0,0,1-2,0V21A5.83,5.83,0,1,1,65,21V44A26,26,0,0,1,39,70Z' fill='#FFFFFF'/><path d='M42.67,29.78a1,1,0,0,1-1-1V13.24a5.22,5.22,0,1,0-10.43,0V28.78a1,1,0,0,1-2,0V13.24a7.22,7.22,0,1,1,14.43,0V28.78A1,1,0,0,1,42.67,29.78Z' fill='#FFFFFF'/><path d='M54.33,29.78a1,1,0,0,1-1-1V16.93a4.83,4.83,0,1,0-9.66,0V28.78a1,1,0,0,1-2,0V16.93a6.83,6.83,0,1,1,13.66,0V28.78A1,1,0,0,1,54.33,29.78Z' fill='#FFFFFF'/></svg>") 12 15, grab;
+}
+.side-nav .om-profile-sort .nav-profile:active,
+.side-nav .om-profile-sort .nav-profile > a:active {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 87.5' width='24' height='30'><path d='M39,70a26,26,0,0,1-24.6-17.57l-9-26.12a7.11,7.11,0,0,1,6.72-9.41H16.8V7.22a7.22,7.22,0,0,1,14.44,0V28.78a1,1,0,0,1-2,0V7.22a5.22,5.22,0,1,0-10.44,0V28.78a1,1,0,0,1-2,0V18.9H12.13A5.12,5.12,0,0,0,7.3,25.67l9,26.11A24,24,0,0,0,63,44V21a3.83,3.83,0,1,0-7.65,0v7.8a1,1,0,0,1-2,0V21A5.83,5.83,0,1,1,65,21V44A26,26,0,0,1,39,70Z' fill='#FFFFFF'/><path d='M42.67,29.78a1,1,0,0,1-1-1V13.24a5.22,5.22,0,1,0-10.43,0V28.78a1,1,0,0,1-2,0V13.24a7.22,7.22,0,1,1,14.43,0V28.78A1,1,0,0,1,42.67,29.78Z' fill='#FFFFFF'/><path d='M54.33,29.78a1,1,0,0,1-1-1V16.93a4.83,4.83,0,1,0-9.66,0V28.78a1,1,0,0,1-2,0V16.93a6.83,6.83,0,1,1,13.66,0V28.78A1,1,0,0,1,54.33,29.78Z' fill='#FFFFFF'/></svg>") 12 15, grabbing;
+}
+
+
+/* ═══════ Main content: no fixed-header clearance gap ═══════
+   The old options.css used `main .page-header{position:fixed;top:0}` +
+   `main{padding-top:100px}` which pushed every section's content far down the
+   page. Here we neutralize the fixed header (it flows in place, like a normal
+   heading) and drop the 100px pad to a small rhythm space, so content starts
+   right under the title. The page scrolls normally (NO overflow:hidden /
+   height:100% chains — those blanked the page in an earlier attempt). */
+main {
+  padding-top: 16px;
+  padding-bottom: 32px;
+}
+main .page-header {
+  position: relative;   /* neutralizes the old position:fixed */
+  width: auto;
+  max-height: none;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--zo-accent-soft);
+  padding: 14px 30px 12px;
+}
+
+/* ═══════ Bootstrap leftovers that broke the dark surface ═══════
+   Found by auditing every options route for light chrome in dark mode. */
+/* 1) Input-group addons ("URI", "TOKEN", ...) stayed Bootstrap #eee */
+.input-group-addon {
+  background-color: var(--zo-surface-2);
+  border-color: var(--zo-border);
+  color: var(--zo-text-muted);
+}
+/* 2) Disabled / read-only fields (e.g. the system profile editor) */
+.form-control[disabled],
+.form-control[readonly],
+fieldset[disabled] .form-control {
+  background-color: var(--zo-surface-2);
+  color: var(--zo-text-muted);
+  border-color: var(--zo-border);
+  opacity: 1;
+  cursor: not-allowed;
+}
+select.form-control[disabled],
+textarea.form-control[disabled] {
+  background-color: var(--zo-surface-2);
+  color: var(--zo-text-muted);
+}
+.form-control[disabled]::placeholder { color: var(--zo-text-muted); }
+/* 3) Shepherd tour target rows in the switch-rule / fixed-server tables
+   were hard-coded white and stayed white after the tour closed. */
+.switch-rules .shepherd-enabled,
+.switch-rules tr.shepherd-enabled,
+.switch-rules .shepherd-enabled td,
+.switch-rules .shepherd-enabled tbody,
+.fixed-servers.shepherd-enabled,
+.fixed-servers .shepherd-enabled {
+  background-color: var(--zo-surface) !important;
+  border-color: var(--zo-border) !important;
+}
+.switch-rules .shepherd-enabled .form-control,
+.switch-rules .shepherd-enabled .btn-default {
+  background-color: var(--zo-surface-2) !important;
+  border-color: var(--zo-border) !important;
+  color: var(--zo-text) !important;
+  opacity: 1;
+}
+.condition-help dl { border-left-color: var(--zo-border); }
+
+/* ═══════ Shepherd guided tour was light Bootstrap ═══════
+   shepher.js v2 theme-arrows hard-codes #fff panels, #eee headers/buttons and
+   a blue primary button; restate them with the theme tokens. */
+.shepherd-element.shepherd-theme-arrows .shepherd-content {
+  background: var(--zo-surface) !important;
+  color: var(--zo-text) !important;
+  border: 1px solid var(--zo-border);
+  border-radius: var(--zo-radius-sm, 10px);
+  box-shadow: var(--zo-shadow);
+}
+.shepherd-element.shepherd-theme-arrows .shepherd-content:before { display: none !important; }
+.shepherd-element.shepherd-theme-arrows .shepherd-content header {
+  background: var(--zo-surface-2) !important;
+  color: var(--zo-text) !important;
+}
+.shepherd-element.shepherd-theme-arrows .shepherd-has-title .shepherd-content header {
+  background: var(--zo-surface-2) !important;
+}
+.shepherd-element.shepherd-theme-arrows .shepherd-content header h3 { color: var(--zo-text) !important; }
+.shepherd-element.shepherd-theme-arrows .shepherd-content .shepherd-text,
+.shepherd-element.shepherd-theme-arrows .shepherd-content .shepherd-text p {
+  color: var(--zo-text-muted) !important;
+}
+.shepherd-element.shepherd-theme-arrows .shepherd-content .shepherd-text a { color: var(--zo-accent) !important; }
+.shepherd-element.shepherd-theme-arrows .shepherd-content footer .shepherd-buttons li .shepherd-button {
+  background: var(--zo-accent) !important;
+  color: var(--zo-accent-contrast, #fff) !important;
+  border-radius: 8px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.shepherd-element.shepherd-theme-arrows .shepherd-content footer .shepherd-buttons li .shepherd-button.shepherd-button-secondary {
+  background: var(--zo-surface-2) !important;
+  color: var(--zo-text) !important;
+  border: 1px solid var(--zo-border) !important;
+}
+.shepherd-element .shepherd-header { background: transparent !important; }
+.shepherd-element .shepherd-title { color: var(--zo-text) !important; font-weight: 600; }
+.shepherd-element .shepherd-text { color: var(--zo-text-muted) !important; }
+.shepherd-element .shepherd-button {
+  background: var(--zo-surface-2) !important;
+  color: var(--zo-text) !important;
+  border: 1px solid var(--zo-border);
+  border-radius: 8px;
+}
+.shepherd-element .shepherd-button:not(:disabled):hover { background: var(--zo-surface-3) !important; }
+.shepherd-modal-overlay-container.shepherd-modal-is-visible { opacity: .55; }
+
+/* Bordered settings tables (fixed/switch servers) kept Bootstrap #ddd and
+   options.css #f0f1f2 gridlines, which glared on the dark surface. */
+.table-bordered,
+.table-bordered > tbody > tr > td,
+.table-bordered > tbody > tr > th,
+.table-bordered > tfoot > tr > td,
+.table-bordered > tfoot > tr > th,
+.table-bordered > thead > tr > td,
+.table-bordered > thead > tr > th,
+.settings-group table.table > tbody > tr > td,
+.settings-group table.table > tbody > tr > th {
+  border-color: var(--zo-border) !important;
+}
+
+/* Remaining light literals from options.less that show up in dark mode:
+   guided-tour highlights, the cycle-profile editor list and the colour swatch. */
+.shepherd-active .condition-help-section { background-color: var(--zo-surface) !important; }
+.shepherd-active .shepherd-enabled > a {
+  background-color: var(--zo-surface-2) !important;
+  color: var(--zo-accent) !important;
+}
+.shepherd-active .sort-bar { background-color: var(--zo-surface-2) !important; }
+.cycle-profile-container li {
+  background-color: var(--zo-surface-2) !important;
+  border: 1px solid var(--zo-border);
+  border-radius: 8px;
+}
+.cycle-profile-container.cycle-enabled li {
+  background-color: color-mix(in srgb, var(--zo-success) 18%, var(--zo-surface)) !important;
+  border-color: color-mix(in srgb, var(--zo-success) 45%, var(--zo-border));
+}
+.profile-color-editor .sp-replacer,
+.profile-color-editor .profile-color-editor-fake { border-color: var(--zo-border); }
+
+/* ═══════ Sidebar nav icons (set A line glyphs; set B soft tile for Apply/Discard) ═══════ */
+.om-nav-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+.om-nav-ico svg { width: 17px; height: 17px; display: block; }
+.side-nav .nav-pills > li > a .om-nav-ico {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+.side-nav .nav-pills > li > a .om-nav-ico svg { width: 16px; height: 16px; }
+.side-nav .nav-pills > li > a .om-nav-ico-tile svg { width: 17px; height: 17px; }
+/* Auto-switch (SwitchProfile) icon — replaces the old glyphicon-retweet */
+.om-profile-switch-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+.om-profile-switch-icon svg { width: 18px; height: 18px; display: block; }
+.side-nav .nav-pills > li > a .om-profile-switch-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+.side-nav .om-profile-switch-icon svg { width: 16px; height: 16px; }

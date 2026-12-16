@@ -1,0 +1,36 @@
+.page-header
+  h2 {{'options_tab_diagnostics' | tr}}
+p.om-lead {{'options_diagIntro' | tr}}
+
+section.settings-group
+  h3 {{'options_diagAppliedState' | tr}}
+  dl.om-diag
+    dt {{'options_diagState' | tr}}
+    dd
+      span.om-diag-badge(ng-class="'om-diag-' + (proxyStatus.state || 'idle')") {{proxyStatus.state || 'idle'}}
+    dt {{'options_diagDesired' | tr}}
+    dd
+      b {{proxyStatus.desiredProfile || '—'}}
+      span.om-diag-sub revision {{proxyStatus.desiredRevision || 0}}
+    dt {{'options_diagApplied' | tr}}
+    dd
+      b {{proxyStatus.appliedProfile || '—'}}
+      span.om-diag-sub revision {{proxyStatus.appliedRevision || 0}}
+    dt {{'options_diagControl' | tr}}
+    dd.mono {{proxyStatus.levelOfControl || '—'}}
+    dt {{'options_diagMode' | tr}}
+    dd.mono {{proxyStatus.appliedMode || '—'}}
+    dt PAC
+    dd.mono {{proxyStatus.pacHash || '—'}}
+    dt {{'options_diagStarted' | tr}}
+    dd {{proxyStatus.lastApplyStarted ? (proxyStatus.lastApplyStarted | date:'mediumTime') : '—'}}
+    dt {{'options_diagCompleted' | tr}}
+    dd {{proxyStatus.lastApplyCompleted ? (proxyStatus.lastApplyCompleted | date:'mediumTime') : '—'}}
+    dt {{'options_diagError' | tr}}
+    dd.om-diag-error {{proxyStatus.lastApplyError || '—'}}
+  p(style='margin-top: 14px')
+    button.btn.btn-default(type='button' ng-click='reapply()' ng-disabled='applyBusy')
+      span.glyphicon.glyphicon-refresh
+      = ' '
+      | {{'options_diagReapply' | tr}}
+    span.help-inline {{'options_diagReapplyHelp' | tr}}

@@ -2,6 +2,7 @@ import zeroLocalStorage from "./localstorage-polyfill.js"
 import ZeroIndexedDBFactory from './indexedDB.js'
 
 import "./lib/zero-dependencies/compare-versions/compare-versions.js"
+import "./js/language.js"
 import "./js/background_preload.js"
 import "./lib/zero-dependencies/idb-keyval/idb-keyval.js"
 import "./lib/zero-dependencies/moment/moment-with-locales.js"
@@ -41,7 +42,7 @@ function detectPrivateMode(cb) {
     // in private mode, localStorage will be erased when browser restart
     tempMode = localStorage.getItem('zeroOmega.isPrivateMode')
     if (tempMode) {
-      tempMode == 'true' ? on() : off()
+      tempMode === 'true' ? on() : off()
     } else {
       db = indexedDB.open("zeroOmega-test"), db.onerror = on, db.onsuccess = off
     }

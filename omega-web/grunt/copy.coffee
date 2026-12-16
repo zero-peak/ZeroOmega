@@ -17,3 +17,18 @@ module.exports =
     cwd: 'src/popup'
     src: ['**/*']
     dest: 'build/popup/'
+  js:
+    expand: true
+    cwd: 'src/js'
+    src: ['**/*']
+    dest: 'build/js/'
+  css:
+    expand: true
+    cwd: 'src/css'
+    src: ['**/*']
+    dest: 'build/css/'
+  fonts:
+    expand: true
+    cwd: 'src/fonts'
+    src: ['**/*']
+    dest: 'build/fonts/'

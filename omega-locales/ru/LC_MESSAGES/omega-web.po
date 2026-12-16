@@ -1415,3 +1415,237 @@ msgstr ""
 "sw.en.html'>свободное программное обеспечение</a>, лицензируемое на "
 "условиях <a href='https://www.gnu.org/licenses/gpl.html'>GNU General Public "
 "License</a> Версии 3 или более поздней."
+
+msgid "options_changeProfileIcon"
+msgstr "Изменить иконку..."
+
+msgid "options_customRulesAdd"
+msgstr "Добавить"
+
+msgid "options_customRulesChoose"
+msgstr "Выбрать профиль…"
+
+msgid "options_customRulesClear"
+msgstr "Забыть всё"
+
+msgid "options_customRulesClearConfirm"
+msgstr "Удалить ВСЕ пользовательские правила для этого профиля?"
+
+msgid "options_customRulesClearCurrent"
+msgstr "Удалить правило для этого домена"
+
+msgid "options_customRulesDomain"
+msgstr "Домен"
+
+msgid "options_customRulesDomainPh"
+msgstr "example.com"
+
+msgid "options_customRulesEmpty"
+msgstr "Пользовательских правил пока нет. Установите правило для сайта из панели инструментов"
+
+msgid "options_customRulesHelp"
+msgstr "Решения для отдельных сайтов, принятые при активном профиле, запоминаются"
+
+msgid "options_customRulesTarget"
+msgstr "Профиль"
+
+msgid "options_customRulesTitle"
+msgstr "Пользовательские правила"
+
+msgid "options_removeProfileIcon"
+msgstr "Удалить пользовательскую иконку"
+
+msgid "popup_removeDomainRule"
+msgstr "Удалить правило для этого домена"
+
+msgid "options_popupKeepOpen"
+msgstr "Не закрывать всплывающее окно после выбора профиля"
+
+msgid "options_popupKeepOpenHelp"
+msgstr "Если включено, всплывающее окно не закрывается после выбора профиля."
+
+msgid "options_group_language"
+msgstr "Язык"
+
+msgid "options_selectLanguage"
+msgstr "Язык интерфейса"
+
+msgid "options_selectLanguageHelp"
+msgstr "Выберите язык интерфейса расширения. Английский, персидский и русский встроены. Вы можете добавить свой язык с помощью кнопок ниже."
+
+msgid "options_languageDefault"
+msgstr "По умолчанию (язык браузера)"
+
+msgid "options_downloadLanguageFile"
+msgstr "Скачать файл языка"
+
+msgid "options_uploadLanguageFile"
+msgstr "Загрузить файл языка"
+
+msgid "options_languageFileDownloaded"
+msgstr "Файл языка скачан. Переведите текст после «=» в каждой строке, затем загрузите его обратно."
+
+msgid "options_languageUploadSuccess"
+msgstr "Язык «$1$» успешно добавлен! Выберите его из списка выше."
+
+msgid "options_languageUploadError"
+msgstr "Не удалось загрузить файл языка: $1$"
+
+msgid "options_languageChangeRestart"
+msgstr "Язык изменён. Страницы расширения будут перезагружены для применения нового языка."
+
+msgid "popup_tab_profiles"
+msgstr "Профили"
+
+msgid "popup_tab_rules"
+msgstr "Правила"
+
+msgid "popup_tab_settings"
+msgstr "Настройки"
+
+msgid "popup_tab_reset"
+msgstr "Сброс"
+
+msgid "popup_tab_reset_title"
+msgstr "Сбросить порядок профилей из настроек"
+
+msgid "popup_section_system"
+msgstr "Система"
+
+msgid "popup_section_custom"
+msgstr "Свои профили"
+
+msgid "popup_direct_desc"
+msgstr "Прямое подключение"
+
+msgid "popup_system_desc"
+msgstr "Использовать системные настройки прокси"
+
+msgid "popup_domain_label"
+msgstr "Домен"
+
+msgid "popup_addTempCondition"
+msgstr "Добавить временное правило"
+
+msgid "popup_addTempConditionSuccess"
+msgstr "Временное правило успешно добавлено"
+
+msgid "popup_addConditionSuccess"
+msgstr "Правило успешно добавлено"
+
+msgid "popup_network_monitorTitle"
+msgstr "Монитор сети"
+
+msgid "popup_network_id"
+msgstr "ID"
+
+msgid "popup_network_profile"
+msgstr "Профиль"
+
+msgid "popup_network_url"
+msgstr "URL"
+
+msgid "popup_network_time"
+msgstr "Время"
+
+msgid "popup_network_remoteIp"
+msgstr "Удалённый IP"
+
+msgid "popup_network_status"
+msgstr "Статус"
+
+msgid "popup_network_type"
+msgstr "Тип"
+
+msgid "popup_network_size"
+msgstr "Размер"
+
+msgid "popup_network_method"
+msgstr "Метод"
+
+msgid "popup_network_cache"
+msgstr "Кэш"
+
+msgid "popup_network_tab"
+msgstr "Вкладка"
+
+msgid "popup_network_status_all"
+msgstr "Все"
+
+msgid "popup_network_status_ongoing"
+msgstr "Выполняется"
+
+msgid "popup_network_status_done"
+msgstr "Завершено"
+
+msgid "popup_network_status_fail"
+msgstr "Сбой"
+
+msgid "popup_network_req_start"
+msgstr "Начало запроса"
+
+msgid "popup_network_req_done"
+msgstr "Запрос завершён"
+
+msgid "popup_network_req_timeout"
+msgstr "Таймаут запроса"
+
+msgid "popup_network_req_timeoutAbort"
+msgstr "Прервано по таймауту"
+
+msgid "popup_network_req_error"
+msgstr "Ошибка запроса"
+
+msgid "popup_network_req_ongoing"
+msgstr "Запрос выполняется"
+
+msgid "popup_network_fromRemote"
+msgstr "С удалённого сервера"
+
+msgid "popup_network_fromCache"
+msgstr "Из локального кэша"
+
+msgid "popup_network_copySuccess"
+msgstr "Скопировано"
+
+msgid "popup_network_loading"
+msgstr "загрузка..."
+
+msgid "popup_network_connectionClosed"
+msgstr "Соединение закрыто. Обновите страницу, чтобы продолжить мониторинг сети."
+
+msgid "popup_tempRules_title"
+msgstr "Менеджер временных правил"
+
+msgid "popup_tempRules_deleteAll"
+msgstr "Удалить все временные правила"
+
+msgid "popup_tempRules_processing"
+msgstr "Обработка..."
+
+msgid "popup_tempRules_noData"
+msgstr "Нет данных"
+
+msgid "popup_tempRules_columnDomain"
+msgstr "Домен"
+
+msgid "popup_tempRules_columnPattern"
+msgstr "Шаблон"
+
+msgid "popup_tempRules_columnProfile"
+msgstr "Профиль"
+
+msgid "popup_proxyNotControllableLearnMore"
+msgstr "Подробнее"
+
+msgid "popup_grantSite"
+msgstr "Требуются разрешения сайта. API proxy.onRequest требует разрешений сайта."
+
+msgid "popup_grantSiteBtn"
+msgstr "предоставить разрешения сайта"
+
+msgid "popup_grantIncognito"
+msgstr "Требуется доступ в режиме инкогнито. По требованиям Firefox API для изменения настроек прокси нужен доступ к приватным окнам."
+
+msgid "popup_grantLoading"
+msgstr "загрузка..."

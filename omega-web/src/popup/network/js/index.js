@@ -1,4 +1,4 @@
-import { waitTimeout, safeTexts, copyToClipoard } from './utils.js'
+import { waitTimeout, safeTexts, copyToClipoard, tr } from './utils.js'
 import { initTabsSelector } from './tab.js'
 import { initUrlCellDetail } from './url.js'
 import Toastify from "../../../lib/zero-dependencies/toastify/toastify-es.js";
@@ -185,7 +185,7 @@ const createTabulator = () => {
     columns: [
       //Define Table Columns
       {
-        title: "ID",
+        title: tr('popup_network_id'),
         width: 100,
         field: "requestId"
       },
@@ -212,10 +212,10 @@ const createTabulator = () => {
         headerFilter:"list",
         headerFilterParams: {
           values: {
-            "all": "",
-            "ongoing": "Ongoing",
-            "done": "Done",
-            "fail": "Fail"
+            "all": tr('popup_network_status_all'),
+            "ongoing": tr('popup_network_status_ongoing'),
+            "done": tr('popup_network_status_done'),
+            "fail": tr('popup_network_status_fail')
           },
           elementAttributes:{
             class: "form-control"
@@ -224,16 +224,16 @@ const createTabulator = () => {
           itemFormatter:function(label, value, item, element){
             switch (value) {
               case "ongoing": {
-                return "<i class='glyphicon glyphicon-circle-arrow-down'/> Ongoing";
+                return `<i class='glyphicon glyphicon-circle-arrow-down'/> ${tr('popup_network_status_ongoing')}`;
               }
               case "done": {
-                return "<i class='glyphicon glyphicon-ok-sign'/> Done";
+                return `<i class='glyphicon glyphicon-ok-sign'/> ${tr('popup_network_status_done')}`;
               }
               case "fail": {
-                return `<i class='glyphicon glyphicon-exclamation-sign'/> Fail`;
+                return `<i class='glyphicon glyphicon-exclamation-sign'/> ${tr('popup_network_status_fail')}`;
               }
               default:{
-                return `<i class='glyphicon glyphicon-info-sign'/> All`;
+                return `<i class='glyphicon glyphicon-info-sign'/> ${tr('popup_network_status_all')}`;
               }
             }
           }
@@ -259,28 +259,28 @@ const createTabulator = () => {
           const request = cell.getRow().getData();
           switch (recentlyStatus) {
             case "start": {
-              return "<i class='glyphicon glyphicon-circle-arrow-down status-start' title='Request start'/>";
+              return `<i class='glyphicon glyphicon-circle-arrow-down status-start' title='${tr('popup_network_req_start')}'/>`;
             }
             case "done": {
-              return "<i class='glyphicon glyphicon-ok-sign status-done' title='Request done'/>";
+              return `<i class='glyphicon glyphicon-ok-sign status-done' title='${tr('popup_network_req_done')}'/>`;
             }
             case "timeout": {
-              return "<i class='glyphicon glyphicon-question-sign status-timeout' title='Request timeout'/>";
+              return `<i class='glyphicon glyphicon-question-sign status-timeout' title='${tr('popup_network_req_timeout')}'/>`;
             }
             case "timeoutAbort": {
-              return "<i class='glyphicon glyphicon-exclamation-sign status-timeout-abort' title='Request timeout abort'/>";
+              return `<i class='glyphicon glyphicon-exclamation-sign status-timeout-abort' title='${tr('popup_network_req_timeoutAbort')}'/>`;
             }
             case "error": {
-              return `<i class='glyphicon glyphicon-exclamation-sign status-error' title='Request error: ${request.error || ''}'/>`;
+              return `<i class='glyphicon glyphicon-exclamation-sign status-error' title='${tr('popup_network_req_error')}: ${request.error || ''}'/>`;
             }
             case "ongoing": {
-              return "<i class='glyphicon glyphicon-circle-arrow-down status-ongoing' title='Request ongoing'/>";
+              return `<i class='glyphicon glyphicon-circle-arrow-down status-ongoing' title='${tr('popup_network_req_ongoing')}'/>`;
             }
           }
         },
       },
       {
-        title: "Profile",
+        title: tr('popup_network_profile'),
         field: "profileName",
         width: 300,
         headerFilter:"input",
@@ -298,7 +298,7 @@ const createTabulator = () => {
           return el;
         },
       },
-      { title: "URL", field: "url", minWidth: 300, tooltip: true,
+      { title: tr('popup_network_url'), field: "url", minWidth: 300, tooltip: true,
         cssClass: 'url-field',
         headerFilter:"input",
         headerFilterParams: {
@@ -316,7 +316,7 @@ const createTabulator = () => {
             if (e.target.classList.contains('copy-btn')) {
               copyToClipoard(cell.getValue()).then(()=>{
                 Toastify({
-                  text: "Copy success",
+                  text: tr('popup_network_copySuccess'),
                   position: "center",
                 }).showToast();
               })
@@ -327,7 +327,7 @@ const createTabulator = () => {
         }
       },
       {
-        title: "Time",
+        title: tr('popup_network_time'),
         field: "recentlyTimestamp",
         headerSort: false,
         width: 100,
@@ -339,9 +339,9 @@ const createTabulator = () => {
           if (recentlyTimestamp && startTimestamp) {
             let  icon = `<span class="glyphicon glyphicon-question-sign request-from-icon"></span>`
             if (recentlyStatus == 'done') {
-              icon = `<span class="glyphicon glyphicon-cloud request-from-icon" title="From remote server"></span>`
+              icon = `<span class="glyphicon glyphicon-cloud request-from-icon" title="${tr('popup_network_fromRemote')}"></span>`
               if (request.fromCache) {
-                icon = `<span class="glyphicon glyphicon-hdd request-from-icon" title="From local cache"></span>`
+                icon = `<span class="glyphicon glyphicon-hdd request-from-icon" title="${tr('popup_network_fromCache')}"></span>`
               }
             }
             const duration = Number.parseFloat(recentlyTimestamp - startTimestamp).toFixed(2)
@@ -350,7 +350,7 @@ const createTabulator = () => {
           return "-";
         },
       },
-      { title: "Remote IP", field: "ip", width: 200,
+      { title: tr('popup_network_remoteIp'), field: "ip", width: 200,
         headerFilter:"input",
         headerFilterParams: {
           elementAttributes:{
@@ -358,9 +358,9 @@ const createTabulator = () => {
           }
         },
       },
-      { title: "MethodType", field: "type", width: 100, visible: false },
-      { title: "Status", field: "statusCode", width: 100 },
-      { title: "Type", field: "contentType", width: 100, tooltip: true,
+      { title: tr('popup_network_method'), field: "type", width: 100, visible: false },
+      { title: tr('popup_network_status'), field: "statusCode", width: 100 },
+      { title: tr('popup_network_type'), field: "contentType", width: 100, tooltip: true,
         headerFilter:"input",
         headerFilterParams: {
           elementAttributes:{
@@ -368,7 +368,7 @@ const createTabulator = () => {
           }
         },
       },
-      { title: "Size", field: "contentLength", width: 100, tooltip: true,
+      { title: tr('popup_network_size'), field: "contentLength", width: 100, tooltip: true,
         formatter: (cell)=>{
           const cellVal = cell.getValue() || 0
           if (cellVal > 0) {
@@ -378,9 +378,9 @@ const createTabulator = () => {
           }
         }
       },
-      { title: "Cache", field: "fromCache", width: 50, visible: false },
-      { title: "Method", field: "method", width: 100, visible: false },
-      { title: "Tab", field: "tabId", width: 50, visible: false },
+      { title: tr('popup_network_cache'), field: "fromCache", width: 50, visible: false },
+      { title: tr('popup_network_method'), field: "method", width: 100, visible: false },
+      { title: tr('popup_network_tab'), field: "tabId", width: 50, visible: false },
     ],
   });
   window.tt = tabulatorInstance;
@@ -401,7 +401,7 @@ const createTabulator = () => {
 
   return new Promise((resolve)=>{
     const onTableBuilt = ()=>{
-      tabulatorInstance.alert('loading...')
+      tabulatorInstance.alert(tr('popup_network_loading'))
       tabulatorInstance.off('tableBuilt', onTableBuilt)
       listenerScrollEvent(tabulatorInstance);
       resolve(tabulatorInstance);
@@ -552,7 +552,7 @@ function createConnectPort(tabulatorInstance, tabsSelectorInstance) {
   const onDisconnect = () => {
     port.onMessage.removeListener(onMessage);
     port.onDisconnect.removeListener(onDisconnect);
-    tabulatorInstance.alert('The connection has been closed. Please try refreshing this page to continue network monitoring.')
+    tabulatorInstance.alert(tr('popup_network_connectionClosed'))
   };
   port.onDisconnect.addListener(onDisconnect);
   port.onMessage.addListener(onMessage);
@@ -560,6 +560,7 @@ function createConnectPort(tabulatorInstance, tabsSelectorInstance) {
 }
 
 const init = async () => {
+  document.title = tr('popup_network_monitorTitle')
   const currentTab = await chrome.tabs.getCurrent();
   await chrome.tabs.update(currentTab.id, {autoDiscardable: false});
   const tabulatorInstance = await createTabulator();

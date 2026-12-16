@@ -28,12 +28,30 @@ angular.module('omegaDecoration', []).value('profileIcons', {
     options?['+' + profile.defaultProfileName]
 ).directive('omegaProfileIcon', (profileIcons, getVirtualTarget) ->
   restrict: 'A'
-  template: '''
-    <span ng-style="{color: color || getColor(profile)}"
-      ng-class="{'virtual-profile-icon': isVirtual(profile)}"
-      class="glyphicon {{icon || getIcon(profile)}}">
-    </span>
-    '''
+  template: '<span ng-if="isSysIcon" class="om-system-profile-icon" ' +
+    'aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#4269e8" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round">' +
+    '<rect x="2.5" y="3.5" width="19" height="13" rx="2"/>' +
+    '<path d="M8.5 20.5h7"/><path d="M12 16.5v4"/>' +
+    '<path d="M7 9.5h10" opacity=".35"/></svg></span>' +
+    '<span ng-if="isSwitchIcon" class="om-profile-switch-icon"' +
+    ' ng-style="{color: color || getColor(profile)}">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="m17 3 4 4-4 4"/><path d="M3 12v-1a4 4 0 0 1 4-4h14"/>' +
+    '<path d="m7 21-4-4 4-4"/><path d="M21 12v1a4 4 0 0 1-4 4H3"/></svg></span>' +
+    '<span ng-if="isGlyphIcon" ng-style="{color: color || getColor(profile)}"' +
+    ' ng-class="{\'virtual-profile-icon\': isVirtual(profile)}"' +
+    ' class="glyphicon {{icon || getIcon(profile)}}">\n</span>' +
+    '<span ng-if="isServerIcon" class="om-profile-server-icon"' +
+    ' ng-style="{color: color || getColor(profile)}">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"' +
+    ' stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    '<rect x="2" y="2" width="20" height="8" rx="2"/>' +
+    '<rect x="2" y="14" width="20" height="8" rx="2"/>' +
+    '<line x1="6" y1="6" x2="6.01" y2="6"/>' +
+    '<line x1="6" y1="18" x2="6.01" y2="18"/></svg></span>'
   scope:
     'profile': '=?omegaProfileIcon'
     'icon': '=?icon'
@@ -41,6 +59,13 @@ angular.module('omegaDecoration', []).value('profileIcons', {
     'options': '=options'
   link: (scope, element, attrs, ngModel) ->
     scope.profileIcons = profileIcons
+    # Custom SVG icons for System (monitor) and server-like profiles, keeping
+    # glyphs for Direct/Switch which have no meaningful server metaphor.
+    scope.isSystem = scope.profile?.profileType == 'SystemProfile'
+    scope.isSysIcon = scope.profile?.profileType == 'SystemProfile'
+    scope.isSwitchIcon = scope.profile?.profileType == 'SwitchProfile'
+    scope.isGlyphIcon = scope.profile?.profileType == 'DirectProfile'
+    scope.isServerIcon = not scope.isSysIcon and not scope.isGlyphIcon and not scope.isSwitchIcon
     scope.isVirtual = (profile) ->
       profile?.profileType == 'VirtualProfile'
     scope.getIcon = (profile) ->

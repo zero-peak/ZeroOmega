@@ -34,13 +34,13 @@
     "ngprogress": "~1.0.4",
     "angular-ui-sortable": "~0.13.3",
     "jsondiffpatch": "~0.1.7",
-    "angular-spectrum-colorpicker": "git://github.com/suziwen/angular-spectrum-colorpicker.git#main",
+    "angular-spectrum-colorpicker": "https://github.com/suziwen/angular-spectrum-colorpicker.git#main",
     "blob": "*",
     "FileSaver": "=1.3.3",
     "angular-ui-utils": "bower-validate",
     "angular-ladda": "~0.2.1",
     "shepherd.js": "~0.5.1",
-    "zero-dependencies": "git://github.com/zero-peak/zero-dependencies.git#main",
+    "zero-dependencies": "https://github.com/zero-peak/zero-dependencies.git#main",
     "jqueryui-touch-punch": "*"
   },
   "exportsOverride": {

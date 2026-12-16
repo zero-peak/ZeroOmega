@@ -492,6 +492,9 @@ class Options
       refresh = changes['-refreshOnProfileChange']
       if refresh?
         @_state.set({'refreshOnProfileChange': refresh})
+      popupKeepOpen = changes['-popupKeepOpen']
+      if popupKeepOpen?
+        @_state.set({'popupKeepOpen': popupKeepOpen})
 
       customCss = changes['-customCss']
       if customCss?

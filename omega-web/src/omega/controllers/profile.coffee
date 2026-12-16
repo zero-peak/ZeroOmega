@@ -1,6 +1,6 @@
 angular.module('omega').controller 'ProfileCtrl', ($scope, $stateParams,
   $location, $rootScope, $timeout, $state, $modal, profileColorPalette,
-  getAttachedName, getParentName, getVirtualTarget) ->
+  getAttachedName, getParentName, getVirtualTarget, $filter) ->
   name = $stateParams.name
   profileTemplates =
     'FixedProfile': 'profile_fixed.html'
@@ -8,6 +8,9 @@ angular.module('omega').controller 'ProfileCtrl', ($scope, $stateParams,
     'VirtualProfile': 'profile_virtual.html'
     'SwitchProfile': 'profile_switch.html'
     'RuleListProfile': 'profile_rule_list.html'
+    # System proxy is shown with the FULL standard editor (Proxy servers,
+    # Bypass list + Custom Rules) — same sections a new Fixed profile has.
+    'SystemProfile': 'profile_fixed.html'
   $scope.spectrumOptions =
     localStorageKey: 'spectrum.profileColor'
     palette: profileColorPalette
@@ -91,11 +94,134 @@ angular.module('omega').controller 'ProfileCtrl', ($scope, $stateParams,
     $scope.exportRuleList = exportRuleList
     $scope.exportRuleListOptions = options
 
+  # ===== ZeroOmega: per-profile custom rules UI =====
+  $scope.newCustomRuleDomain = ''
+  $scope.newCustomRuleProfile = ''
+  $scope.availableProfiles = []
+  $scope.$watchCollection 'options', (options) ->
+    $scope.availableProfiles = $filter('profiles')(options, 'all') if options
+
+  $scope.customRuleDomain = (rule) ->
+    pat = rule?.condition?.pattern
+    if pat then String(pat).replace(/^\*\./, '') else ''
+
+  $scope.customRuleDomainPattern = (domain) ->
+    domain = (domain or '').trim()
+    domain.replace(/^https?:\/\//, '').split('/')[0].replace(/^\*\./, '')
+
+  $scope.hasCustomRuleForCurrentDomain = ->
+    domain = $scope.customRuleDomainPattern($scope.newCustomRuleDomain or '')
+    return false if not domain or not $scope.profile.customRules
+    for rule in $scope.profile.customRules
+      pat = rule?.condition?.pattern
+      return true if pat == '*.' + domain or pat == domain
+    false
+
+  $scope.clearRuleForCurrentDomain = ->
+    domain = $scope.customRuleDomainPattern($scope.newCustomRuleDomain or '')
+    rules = $scope.profile.customRules
+    return if not domain or not rules
+    i = rules.length - 1
+    while i >= 0
+      pat = rules[i]?.condition?.pattern
+      rules.splice(i, 1) if pat == '*.' + domain or pat == domain
+      i--
+    $scope.newCustomRuleDomain = ''
+
+  $scope.addCustomRule = ->
+    domain = ($scope.newCustomRuleDomain or '').trim()
+    domain = domain.replace(/^https?:\/\//, '').split('/')[0]
+      .replace(/^\*\./, '')
+    target = $scope.newCustomRuleProfile
+    return unless domain and target
+    rules = $scope.profile.customRules ?= []
+    for rule in rules
+      pat = rule?.condition?.pattern
+      if pat == '*.' + domain or pat == domain
+        rule.profileName = target
+        $scope.newCustomRuleDomain = ''
+        return
+    rules.push
+      condition:
+        conditionType: 'HostWildcardCondition'
+        pattern: '*.' + domain
+      profileName: target
+      isTempRule: true
+    $scope.newCustomRuleDomain = ''
+
+  $scope.removeCustomRule = (index) ->
+    $scope.profile.customRules?.splice(index, 1)
+
+  $scope.clearCustomRules = ->
+    if $scope.profile.customRules?.length and window.confirm(
+        chrome.i18n.getMessage('options_customRulesClearConfirm'))
+      $scope.profile.customRules = []
+
+  # ===== custom profile icon support =====
+  $scope.changeProfileIcon = (profileName) ->
+    input = document.createElement('input')
+    input.type = 'file'
+    input.accept = 'image/svg+xml,image/x-icon,image/png,.svg,.ico,.png'
+    input.style.display = 'none'
+    document.body.appendChild(input)
+    input.addEventListener 'change', (e) ->
+      file = e.target.files and e.target.files[0]
+      unless file
+        document.body.removeChild(input)
+        return
+      if file.size > 512 * 1024
+        $scope.$apply ->
+          $rootScope.showAlert(
+            type: 'error', message: 'Icon file too large (max 512 KB)')
+        document.body.removeChild(input)
+        return
+      reader = new FileReader()
+      reader.onload = (ev) ->
+        dataUrl = ev.target.result
+        if chrome?.storage?.local
+          chrome.storage.local.get 'customProfileIcons', (result) ->
+            icons = result.customProfileIcons or {}
+            icons[profileName] = dataUrl
+            chrome.storage.local.set {customProfileIcons: icons}, ->
+              document.body.removeChild(input)
+              $scope.$apply ->
+                $rootScope.showAlert(
+                  type: 'success', message: 'Icon updated for ' + profileName)
+        else
+          document.body.removeChild(input)
+      reader.onerror = -> document.body.removeChild(input)
+      reader.readAsDataURL(file)
+    input.click()
+
+  $scope.removeProfileIcon = (profileName) ->
+    if chrome?.storage?.local
+      chrome.storage.local.get 'customProfileIcons', (result) ->
+        icons = result.customProfileIcons or {}
+        if icons[profileName]
+          delete icons[profileName]
+          chrome.storage.local.set {customProfileIcons: icons}, ->
+            $scope.$apply ->
+              $rootScope.showAlert(
+                type: 'info', message: 'Icon removed for ' + profileName)
+  # ===== end custom rules UI =====
+
   unwatch = $scope.$watch (-> $scope.options?['+' + name]), (profile) ->
     if not profile
-      if $scope.options
+      # Built-in profiles (System / Direct) may not have an explicit
+      # `options['+<name>']` entry yet (they live in OmegaPac.builtinProfiles).
+      # Resolve them so the System page renders the full editor instead of
+      # bouncing back to the home route.
+      byName = if $scope.options
+        OmegaPac.Profiles.byName(name, $scope.options)
+      else
+        null
+      if byName and (byName.profileType == 'SystemProfile' or
+          byName.profileType == 'DirectProfile')
+        profile = byName
+      else if $scope.options
         unwatch()
         $location.path '/'
+        return
       else
         unwatch2 = $scope.$watch 'options', ->
           if $scope.options
@@ -103,11 +229,14 @@ angular.module('omega').controller 'ProfileCtrl', ($scope, $stateParams,
             if not $scope.options['+' + name]
               unwatch()
               $location.path '/'
-      return
+      return unless profile
     if OmegaPac.Profiles.formatByType[profile.profileType]
       profile.format = OmegaPac.Profiles.formatByType[profile.profileType]
       profile.profileType = 'RuleListProfile'
     $scope.profile = profile
+    # customRules must always be an array — the custom-rules panel reads
+    # `profile.customRules.length` in ng-show and would throw on undefined.
+    $scope.profile.customRules ?= []
     type = $scope.profile.profileType
     templ = profileTemplates[type] ? 'profile_unsupported.html'
     $scope.profileTemplate = 'partials/' + templ

@@ -1,27 +1,91 @@
-.page-header
-  h2 {{'Theme'}}
 section.settings-group
-  h3 {{'Theme'}}
+  h3 {{'options_themeMode' | tr}}
+  .zo-modes
+    button.zo-mode(type='button' ng-click="setThemeMode('auto')" ng-class="{on: themeSettings.mode == 'auto'}")
+      span.zo-mode-thumb.zo-mode-auto
+        i.zo-thumb-side
+        i.zo-thumb-main
+      span.zo-mode-label
+        | {{'options_themeAuto' | tr}}
+        em {{'options_themeAutoDesc' | tr}}
+      span.zo-mode-check.glyphicon.glyphicon-ok
+    button.zo-mode(type='button' ng-click="setThemeMode('light')" ng-class="{on: themeSettings.mode == 'light'}")
+      span.zo-mode-thumb.zo-mode-light
+        i.zo-thumb-side
+        i.zo-thumb-main
+      span.zo-mode-label
+        | {{'options_themeLight' | tr}}
+        em {{'options_themeLightDesc' | tr}}
+      span.zo-mode-check.glyphicon.glyphicon-ok
+    button.zo-mode(type='button' ng-click="setThemeMode('dark')" ng-class="{on: themeSettings.mode == 'dark'}")
+      span.zo-mode-thumb.zo-mode-dark
+        i.zo-thumb-side
+        i.zo-thumb-main
+      span.zo-mode-label
+        | {{'options_themeDark' | tr}}
+        em {{'options_themeDarkDesc' | tr}}
+      span.zo-mode-check.glyphicon.glyphicon-ok
+
+section.settings-group
+  h3 {{'options_themeFontSizes' | tr}}
+  .form-group
+    label.control-label(for='zo-theme-font') {{'options_themeFontFamily' | tr}}
+    select#zo-theme-font.form-control.width-limit(ng-model='themeSettings.fontFamily' ng-change='onThemeFontChange()')
+      option(value='') MiSans
+      option(value='Vazirmatn') Vazirmatn
+      option(value='Inter') Inter
+      option(value='Segoe UI') Segoe UI
+      option(value='Tahoma') Tahoma
+      option(value='Arial') Arial
+      option(value='Georgia') Georgia
+      option(value='Courier New') Courier New
+  .form-group.zo-slider-row
+    label.control-label {{'options_themeFontSize' | tr}}
+    .zo-slider
+      input(type='range' min='12' max='20' step='1' ng-model='themeSettings.fontSize' ng-change='onThemeSliderChange($event)' aria-label="{{'options_themeFontSize' | tr}}")
+      span.zo-slider-val {{themeSettings.fontSize}}px
+  .form-group.zo-slider-row
+    label.control-label {{'options_themeUiScale' | tr}}
+    .zo-slider
+      input(type='range' min='80' max='130' step='5' ng-model='themeSettings.scale' ng-change='onThemeSliderChange($event)' aria-label="{{'options_themeUiScale' | tr}}")
+      span.zo-slider-val {{themeSettings.scale}}%
+  .form-group.zo-slider-row
+    label.control-label {{'options_themeIconPopup' | tr}}
+    .zo-slider
+      input(type='range' min='16' max='44' step='2' ng-model='themeSettings.popupIconSize' ng-change='onThemeSliderChange($event)' aria-label="{{'options_themeIconPopup' | tr}}")
+      span.zo-slider-val {{themeSettings.popupIconSize}}px
+  .form-group.zo-slider-row
+    label.control-label {{'options_themeIconOptions' | tr}}
+    .zo-slider
+      input(type='range' min='12' max='26' step='1' ng-model='themeSettings.optionsIconSize' ng-change='onThemeSliderChange($event)' aria-label="{{'options_themeIconOptions' | tr}}")
+      span.zo-slider-val {{themeSettings.optionsIconSize}}px
+  .zo-sample(style='font-size: {{themeSettings.fontSize}}px')
+    span.zo-sample-icon
+      span.glyphicon.glyphicon-transfer
+    span.zo-sample-body
+      b {{'options_themeSampleName' | tr}}
+      span {{'options_themeSampleDesc' | tr}}
+    span.zo-sample-badge {{'options_active' | tr}}
+
+section.settings-group
+  h3 {{'options_themePresets' | tr}}
+  .form-group
+    select.form-control.width-limit(ng-model='selectedItem.data'
+      ng-options='item as item.displayName for item in themeItems track by item.key' ng-change='selectTheme()')
+      option(value='') {{'options_themeNone' | tr}}
+    p.help-block
+      a(href='https://en.wikipedia.org/wiki/CSS' target='_blank')
+        | {{'Cascading Style Sheets (CSS) Wiki'}}
   p
-    button.btn.btn-default(type='button' role='button' ng-click='changeTheme("default-dark")')
-      span.glyphicon.glyphicon-heart
-      = ' '
-      | {{'Dark'}}
-    button.btn.btn-default(type='button' role='button' ng-click='changeTheme("default-light")')
-      span.glyphicon.glyphicon-heart-empty
-      = ' '
-      | {{'Light'}}
-    button.btn.btn-default(type='button' role='button' ng-click='changeTheme("default-auto")')
-      span.glyphicon.glyphicon-adjust
-      = ' '
-      | {{'Auto'}}
-    button.btn.btn-default(type='button' role='button' ng-click='changeTheme("")')
+    button.btn.btn-default.btn-sm(type='button' ng-click='changeTheme("")')
       span.glyphicon.glyphicon-remove
       = ' '
-      | {{'Clear'}}
-    select.form-control.inline-form-control(ng-model='selectedItem.data'
-      ng-options='item as item.displayName for item in themeItems track by item.key' ng-change="selectTheme()")
-  p.help-block
-    a(href='https://en.wikipedia.org/wiki/CSS' target='_blank')
-      | {{'Cascading Style Sheets (CSS) Wiki'}}
-  textarea.monospace.form-control.width-limit(rows='30' spellcheck='false' ng-model='options["-customCss"]')
+      | {{'options_themeClear' | tr}}
+  details.zo-adv
+    summary {{'options_themeCustomCss' | tr}}
+    textarea.monospace.form-control.width-limit(rows='18' spellcheck='false' ng-model='options["-customCss"]')
+  p
+    button.btn.btn-default.btn-sm(type='button' ng-click='resetThemeSettings()')
+      span.glyphicon.glyphicon-repeat
+      = ' '
+      | {{'options_themeResetDefaults' | tr}}

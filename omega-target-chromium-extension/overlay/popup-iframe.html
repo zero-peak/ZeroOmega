@@ -8,9 +8,16 @@
     html,body{
       margin: 0;
       padding:0;
+      background: #eef0f3;
     }
+    html { color-scheme: light dark; }
     iframe {
       min-width: 300px;
+      border: 0;
+      display: block;
+    }
+    @media (prefers-color-scheme: dark) {
+      html,body { background: #1e1f23; }
     }
   </style>
 </head>

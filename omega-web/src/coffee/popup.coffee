@@ -1,7 +1,14 @@
 module = angular.module('omegaPopup', ['omegaTarget', 'omegaDecoration',
   'ui.bootstrap', 'ui.validate'])
 
-module.filter 'tr', (omegaTarget) -> omegaTarget.getMessage
+module.filter 'tr', (omegaTarget) ->
+  (key, substitutions) ->
+    s = omegaTarget.getMessage(key, substitutions)
+    if globalThis.ZeroOmegaLanguage and
+        typeof ZeroOmegaLanguage.wrapBidi == 'function'
+      ZeroOmegaLanguage.wrapBidi(s)
+    else
+      s
 module.filter 'dispName', (omegaTarget) ->
   (name) ->
     if typeof name == 'object'
