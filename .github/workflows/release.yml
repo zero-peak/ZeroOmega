@@ -22,9 +22,6 @@ jobs:
       BUILD: release
       NPM_CONFIG_AUDIT: 'false'
       NPM_CONFIG_FUND: 'false'
-      # `npm link` (run by the sub-package `dev` scripts) writes a global
-      # symlink; keep it inside the writable runner temp dir.
-      NPM_CONFIG_PREFIX: ${{ runner.temp }}/npm-global
 
     steps:
       - name: Checkout code
@@ -34,6 +31,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Point npm global prefix at a writable folder
+        # `npm link` (run by the sub-package `dev` scripts) writes a global
+        # symlink; keep it inside the runner temp dir.
+        run: echo "NPM_CONFIG_PREFIX=${RUNNER_TEMP}/npm-global" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         working-directory: omega-build
