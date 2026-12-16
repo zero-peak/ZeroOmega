@@ -157,3 +157,12 @@ Applied only to the ten arrowed sidebar items (preview: `docs/icon-sets-preview.
   `optionsIconSize` rules in `master.coffee` (box `X+3`, svg `X+1`), so the options
   icon-size slider still scales them.
 - Untouched: Builtin, system, Direct, other profile types, search and alert glyphs.
+
+## CI build verified
+
+The `Build and Release` workflow ran successfully on GitHub Actions (run
+49918374145): dependencies installed, grunt build, `scripts/package-release.py`,
+artifact upload and release publication all passed. Release `v3.6.74` ships
+`ZeroOmega-Chromium-3.6.74.zip`, `ZeroOmega-Firefox-3.6.74.xpi` and
+`SHA256SUMS.txt`; the published xpi matches its checksum, has 369 entries,
+`testzip()` clean and version 3.6.74.
