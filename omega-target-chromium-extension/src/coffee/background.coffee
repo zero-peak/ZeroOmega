@@ -449,14 +449,26 @@ zeroBackground = (zeroStorage, opts) ->
 
     verify = (profile, meta, opts) ->
       new Promise (resolve) ->
-        return resolve({ok: false, level: '', mode: '', name: ''}) unless chrome?.proxy?.settings?.get?
+        # Chromium exposes the callback-style chrome.proxy.settings; Firefox
+        # only guarantees the promise-based browser.proxy.settings.
+        readSettings = null
+        if chrome?.proxy?.settings?.get?
+          readSettings = (cb) -> chrome.proxy.settings.get {}, cb
+        else if browser?.proxy?.settings?.get?
+          readSettings = (cb) ->
+            try
+              browser.proxy.settings.get({}).then(cb, -> cb(null))
+            catch e
+              cb(null)
+        return resolve({ok: false, level: '', mode: '', name: ''}) unless readSettings
         try
-          chrome.proxy.settings.get {}, (details) ->
-            lastErr = chrome.runtime.lastError
+          readSettings (details) ->
+            lastErr = chrome?.runtime?.lastError
             if lastErr
               return resolve({ok: false, level: '', mode: '', name: '', error: lastErr.message})
             level = (details and details.levelOfControl) or ''
-            mode = (details and details.value and details.value.mode) or ''
+            value = (details and details.value) or {}
+            mode = value.mode or value.proxyType or ''
             name = ''
             try
               parsed = proxyImpl.parseExternalProfile(details, options._options)
@@ -466,8 +478,14 @@ zeroBackground = (zeroStorage, opts) ->
             controlled = level in ['controlled_by_this_extension',
               'controllable_by_this_extension']
             want = (meta or profile).name
+            # What is applied cannot always be read back: Chromium reports a
+            # FixedProfile as mode 'fixed_servers' with no PAC header to parse,
+            # and Firefox applies the PAC through a blob URL (or proxy.onRequest
+            # only), so the name comes back empty. An empty name while this
+            # extension is in control means the last successful apply still
+            # holds; only a different, readable profile name is a real mismatch.
             resolve
-              ok: controlled and name == want
+              ok: controlled and (name == want or not name)
               level: level
               mode: mode
               name: name
@@ -508,8 +526,13 @@ zeroBackground = (zeroStorage, opts) ->
             status.lastApplyError = 'proxy is controlled by ' + v.level
           else
             status.state = 'failed'
-            status.lastApplyError = v.error or
-              "applied configuration does not match #{status.desiredProfile}"
+            msg = v.error
+            if not msg
+              msg = if v.name
+                "another profile is applied (#{v.name}) instead of #{status.desiredProfile}"
+              else
+                "applied configuration does not match #{status.desiredProfile}"
+            status.lastApplyError = msg
           persist()
           snapshot()
 
