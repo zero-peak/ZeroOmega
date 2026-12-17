@@ -1769,7 +1769,7 @@ msgid "options_diagLogTitle"
 msgstr "Advanced logging"
 
 msgid "options_diagLogHelp"
-msgstr "Records profile applies, verification results, control changes and background errors. A dot appears on the toolbar icon while logging is on."
+msgstr "Records profile applies, verification results, routing decisions, failed requests and background errors. A dot appears on the toolbar icon while logging is on."
 
 msgid "options_diagLogToggle"
 msgstr "Enable advanced logging"

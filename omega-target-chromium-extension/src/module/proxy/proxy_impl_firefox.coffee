@@ -58,6 +58,20 @@ class FirefoxProxyImpl extends ProxyImpl
     @_optionsReadyCallback?()
     @_optionsReadyCallback = null
     return @setProxyAuth(profile, options)
+  _diag: ->
+    try
+      return self.OmegaDiag
+    catch e
+      null
+
+  _logRoute: (url, decision, extra) ->
+    try
+      diag = @_diag()
+      if diag and diag.route
+        diag.route url, decision, extra
+    catch e
+      null
+
   onRequest: (requestDetails) ->
     #return undefined if browser.extension.isAllowedIncognitoAccess()
     # TODO 将来可以在这里实现按标签进行代理控制功能
@@ -71,17 +85,29 @@ class FirefoxProxyImpl extends ProxyImpl
         if not result
           switch profile.profileType
             when 'DirectProfile'
+              @_logRoute(requestDetails.url, 'direct', {profile: profile.name})
               return {type: 'direct'}
             when 'SystemProfile', 'PacProfile'
               # Returning undefined means using the default proxy from previous.
               # https://hg.mozilla.org/mozilla-central/rev/9f0ee2f582a2#l1.337
+              @_logRoute(requestDetails.url, 'system', {profile: profile.name})
               return undefined
             else
+              @_logRoute(requestDetails.url, 'unsupported',
+                {profile: profile.profileType})
               throw new Error('Unsupported profile: ' + profile.profileType)
         if Array.isArray(result)
           proxy = result[2]
           auth = result[3]
-          return @proxyInfo(proxy, auth, profile.proxyDNS) if proxy
+          if proxy
+            info = @proxyInfo(proxy, auth, profile.proxyDNS)
+            @_logRoute(requestDetails.url, 'proxy', {
+              type: info[0].type
+              host: info[0].host
+              port: info[0].port
+              profile: profile.name
+            })
+            return info
           next = result[0]
         else if result.profileName
           next = OmegaPac.Profiles.nameAsKey(result.profileName)
@@ -89,10 +115,18 @@ class FirefoxProxyImpl extends ProxyImpl
           break
         profile = OmegaPac.Profiles.byKey(next, @_options)
 
+      @_logRoute(requestDetails.url, 'missing', {next: next})
       throw new Error('Profile not found: ' + next)
     ))
   onError: (error) ->
     @log.error(error)
+    try
+      diag = @_diag()
+      if diag and diag.log
+        diag.log('error', 'proxy:onError',
+          (error and error.message) or String(error))
+    catch e
+      null
   proxyInfo: (proxy, auth, proxyDNS = true) ->
     proxyInfo =
       type: proxy.scheme

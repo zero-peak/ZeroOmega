@@ -26,10 +26,29 @@ module.exports = class ProxyAuth
       {urls: ['<all_urls>']}
     )
     chrome.webRequest.onErrorOccurred.addListener(
-      @_requestDone.bind(this)
+      @_requestError.bind(this)
       {urls: ['<all_urls>']}
     )
     @listening = true
+
+  _diag: ->
+    try
+      return self.OmegaDiag
+    catch e
+      null
+
+  _requestError: (details) ->
+    try
+      diag = @_diag()
+      if diag and diag.route
+        diag.route details.url, 'error', {
+          error: details.error
+          type: details.type
+          tabId: details.tabId
+        }
+    catch e
+      null
+    @_requestDone(details)
 
   _keyForProxy: (proxy) -> "#{proxy.host.toLowerCase()}:#{proxy.port}"
   setProxies: (profiles) ->
@@ -78,6 +97,15 @@ module.exports = class ProxyAuth
     else
       proxy = @_fallbacks[req.authTries - listLen]
     @log.log('ProxyAuth', key, req.authTries, proxy?.name)
+    try
+      diag = @_diag()
+      if diag and diag.log
+        if proxy
+          diag.log('info', 'auth:use', key, profile: proxy.name)
+        else
+          diag.log('warn', 'auth:missing', key)
+    catch e
+      null
 
     return {} unless proxy?
     req.authTries++

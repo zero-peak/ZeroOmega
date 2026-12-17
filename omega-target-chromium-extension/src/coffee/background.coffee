@@ -9,33 +9,97 @@ Log = OmegaTargetCurrent.Log
 BUILTINSYNCKEY = 'zeroOmegaSync'
 
 # --- Advanced diagnostics log -------------------------------------------
-# Ring buffer of proxy/routing events, kept in chrome.storage.local so the
-# options page can copy or export it. All calls no-op while it is disabled.
+# Ring buffer of proxy/routing events, kept in browser storage so the options
+# page can copy or export it. Everything no-ops while it is disabled.
+# Firefox suspends its background page, so events raised before the stored
+# state has been read are buffered and flushed as soon as it is known.
 DIAG_KEY = 'zeroOmega.diagnostics'
 DIAG_MAX = 500
+DIAG_PENDING_MAX = 100
 diag = {enabled: false, entries: [], startedAt: 0}
+diagLoaded = false
+diagPending = []
+routeSeen = {}
 
-saveDiag = ->
+storageApi = ->
   try
-    o = {}
-    o[DIAG_KEY] = diag
-    chrome.storage.local.set(o)
+    return browser.storage if browser?.storage?.local
+  catch e
+    null
+  try
+    return chrome.storage
   catch e
     null
 
+saveDiag = ->
+  api = storageApi()
+  return null unless api?.local
+  try
+    o = {}
+    o[DIAG_KEY] = diag
+    api.local.set(o)
+  catch e
+    null
+
+pushDiagEntry = (entry) ->
+  diag.entries.push entry
+  if diag.entries.length > DIAG_MAX
+    diag.entries.splice(0, diag.entries.length - DIAG_MAX)
+
 logEvent = (level, code, message, extra) ->
   return unless diag.enabled
-  msg = if message? then String(message) else ''
   entry =
     t: Date.now()
     level: level
     code: code
-    msg: msg
+    msg: if message? then String(message) else ''
   entry.data = extra if extra?
-  diag.entries.push entry
-  if diag.entries.length > DIAG_MAX
-    diag.entries.splice(0, diag.entries.length - DIAG_MAX)
+  unless diagLoaded
+    diagPending.push entry
+    if diagPending.length > DIAG_PENDING_MAX
+      diagPending.splice(0, diagPending.length - DIAG_PENDING_MAX)
+    return
+  pushDiagEntry entry
   saveDiag()
+
+# One line per host per minute, so ordinary browsing cannot flood the buffer.
+logRoute = (url, decision, extra) ->
+  return unless diag.enabled and url
+  host = ''
+  try
+    host = new URL(url).host
+  catch e
+    host = String(url)
+  return unless host
+  now = Date.now()
+  return if routeSeen[host] and now - routeSeen[host] < 60000
+  routeSeen = {} if Object.keys(routeSeen).length > 300
+  routeSeen[host] = now
+  logEvent('info', 'route:' + decision, host, extra)
+
+# Chromium applies a PAC script inside the browser, so there is no onRequest
+# hook. Sample first-seen hosts through webRequest instead, and only register
+# the listener while logging is on (it would otherwise wake the worker for
+# every request).
+requestLogger = null
+updateRequestLogger = ->
+  hasHook = false
+  try
+    hasHook = !!browser?.proxy?.onRequest
+  catch e
+    hasHook = false
+  wr = chrome.webRequest?.onBeforeRequest
+  if diag.enabled and not hasHook and not requestLogger and wr
+    requestLogger = (details) ->
+      logRoute(details.url, 'request',
+        {type: details.type, tabId: details.tabId})
+    try
+      wr.addListener requestLogger, {urls: ['<all_urls>']}
+  else if (not diag.enabled or hasHook) and requestLogger
+    try
+      wr?.removeListener requestLogger
+    requestLogger = null
+  return
 
 envSnapshot = ->
   try
@@ -54,21 +118,52 @@ envSnapshot = ->
     userAgent: (try navigator?.userAgent) or ''
   }
 
-loadDiag = ->
+loadDiag = (cb) ->
+  api = storageApi()
+  done = ->
+    diagLoaded = true
+    if diag.enabled and diagPending.length
+      for entry in diagPending
+        pushDiagEntry entry
+      saveDiag()
+    diagPending = []
+    try
+      cb?(diag)
+    catch e
+      null
+    return
+  unless api?.local
+    done()
+    return
   try
-    chrome.storage.local.get DIAG_KEY, (res) ->
+    api.local.get DIAG_KEY, (res) ->
       d = res and res[DIAG_KEY]
-      return unless d
-      diag.enabled = !!d.enabled
-      diag.entries = if Array.isArray(d.entries) then d.entries else []
-      diag.startedAt = d.startedAt or 0
+      if d
+        diag.enabled = !!d.enabled
+        diag.entries = if Array.isArray(d.entries) then d.entries else []
+        diag.startedAt = d.startedAt or 0
+      done()
   catch e
-    null
+    done()
 
-loadDiag()
+loadDiag (state) ->
+  updateRequestLogger()
+  logEvent('info', 'startup:ready', 'background started',
+    logging: state.enabled
+    env: envSnapshot())
+  return
 
 try
-  chrome.storage.onChanged.addListener (changes, area) ->
+  self.OmegaDiag =
+    log: logEvent
+    route: logRoute
+    state: -> diag
+catch e
+  null
+
+try
+  changed = browser?.storage?.onChanged or chrome.storage.onChanged
+  changed.addListener (changes, area) ->
     return unless area == 'local' and changes and changes[DIAG_KEY]
     prev = diag.enabled
     nv = changes[DIAG_KEY].newValue or {}
@@ -76,8 +171,10 @@ try
     diag.entries = if Array.isArray(nv.entries) then nv.entries else []
     diag.startedAt = nv.startedAt or 0
     try options?.setLogIndicator?(diag.enabled) catch e then null
+    updateRequestLogger()
     if diag.enabled and not prev
-      logEvent('info', 'logging:enabled', 'advanced logging enabled', envSnapshot())
+      logEvent('info', 'logging:resume', 'logging active in background',
+        env: envSnapshot())
 catch e
   null
 
@@ -741,9 +838,6 @@ zeroBackground = (zeroStorage, opts) ->
     options.setLogIndicator?(diag.enabled)
   catch e
     null
-  logEvent('info', 'startup:ready', 'background worker started',
-    logging: diag.enabled
-    env: envSnapshot())
 
   options.externalApi = new OmegaTargetCurrent.ExternalApi(options)
   options.externalApi.listen()

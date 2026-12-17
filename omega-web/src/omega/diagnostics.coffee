@@ -32,7 +32,8 @@ angular.module('omega').controller 'DiagnosticsCtrl', ($scope, $rootScope,
   load()
 
   try
-    chrome.storage.onChanged.addListener (changes, area) ->
+    changed = (try browser?.storage?.onChanged) or chrome.storage.onChanged
+    changed.addListener (changes, area) ->
       return unless area == 'local'
       if changes and changes['zeroOmega.proxyStatus']
         applyStatus(changes['zeroOmega.proxyStatus'].newValue)
@@ -54,10 +55,25 @@ angular.module('omega').controller 'DiagnosticsCtrl', ($scope, $rootScope,
       null
 
   $scope.setLogging = (enabled) ->
+    entries = ($scope.diag.entries or []).slice()
+    if enabled
+      # Record the toggle here as well: the background may still be asleep
+      # (Firefox event pages), and the user should see the session start.
+      last = entries[entries.length - 1]
+      fresh = not (last and last.code == 'logging:enabled' and
+        Date.now() - last.t < 3000)
+      if fresh
+        entries.push
+          t: Date.now()
+          level: 'info'
+          code: 'logging:enabled'
+          msg: 'advanced logging enabled'
+        if entries.length > 500
+          entries.splice(0, entries.length - 500)
     saveDiag
       enabled: !!enabled
-      entries: $scope.diag.entries
-      startedAt: $scope.diag.startedAt
+      entries: entries
+      startedAt: if enabled then ($scope.diag.startedAt or Date.now()) else $scope.diag.startedAt
 
   $scope.clearLog = ->
     saveDiag
