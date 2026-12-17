@@ -8,6 +8,100 @@ Log = OmegaTargetCurrent.Log
 
 BUILTINSYNCKEY = 'zeroOmegaSync'
 
+# --- Advanced diagnostics log -------------------------------------------
+# Ring buffer of proxy/routing events, kept in chrome.storage.local so the
+# options page can copy or export it. All calls no-op while it is disabled.
+DIAG_KEY = 'zeroOmega.diagnostics'
+DIAG_MAX = 500
+diag = {enabled: false, entries: [], startedAt: 0}
+
+saveDiag = ->
+  try
+    o = {}
+    o[DIAG_KEY] = diag
+    chrome.storage.local.set(o)
+  catch e
+    null
+
+logEvent = (level, code, message, extra) ->
+  return unless diag.enabled
+  msg = if message? then String(message) else ''
+  entry =
+    t: Date.now()
+    level: level
+    code: code
+    msg: msg
+  entry.data = extra if extra?
+  diag.entries.push entry
+  if diag.entries.length > DIAG_MAX
+    diag.entries.splice(0, diag.entries.length - DIAG_MAX)
+  saveDiag()
+
+envSnapshot = ->
+  try
+    m = chrome.runtime.getManifest()
+    manifest =
+      version: m.version
+      permissions: m.permissions
+      hostPermissions: m.host_permissions
+  catch e
+    manifest = null
+  {
+    manifest: manifest
+    hasProxyApi: !!chrome?.proxy?.settings
+    hasBrowserProxyApi: !!browser?.proxy?.settings
+    proxyOnRequest: !!browser?.proxy?.onRequest
+    userAgent: (try navigator?.userAgent) or ''
+  }
+
+loadDiag = ->
+  try
+    chrome.storage.local.get DIAG_KEY, (res) ->
+      d = res and res[DIAG_KEY]
+      return unless d
+      diag.enabled = !!d.enabled
+      diag.entries = if Array.isArray(d.entries) then d.entries else []
+      diag.startedAt = d.startedAt or 0
+  catch e
+    null
+
+loadDiag()
+
+try
+  chrome.storage.onChanged.addListener (changes, area) ->
+    return unless area == 'local' and changes and changes[DIAG_KEY]
+    prev = diag.enabled
+    nv = changes[DIAG_KEY].newValue or {}
+    diag.enabled = !!nv.enabled
+    diag.entries = if Array.isArray(nv.entries) then nv.entries else []
+    diag.startedAt = nv.startedAt or 0
+    try options?.setLogIndicator?(diag.enabled) catch e then null
+    if diag.enabled and not prev
+      logEvent('info', 'logging:enabled', 'advanced logging enabled', envSnapshot())
+catch e
+  null
+
+try
+  chrome.proxy?.settings?.onChange?.addListener (details) ->
+    logEvent('info', 'proxy:change', 'browser proxy settings changed',
+      level: (details and details.levelOfControl) or ''
+      mode: (details and details.value and
+        (details.value.mode or details.value.proxyType)) or '')
+catch e
+  null
+
+try
+  self.addEventListener 'error', (ev) ->
+    logEvent('error', 'runtime:error', (ev and ev.message) or 'runtime error',
+      file: (ev and ev.filename) or ''
+      line: (ev and ev.lineno) or 0)
+  self.addEventListener 'unhandledrejection', (ev) ->
+    reason = ev and ev.reason
+    logEvent('error', 'runtime:rejection',
+      (reason and reason.message) or String(reason or 'unhandled rejection'))
+catch e
+  null
+
 globalThis.isBrowserRestart = false
 startupCheck = ->
   setTimeout(->
@@ -512,6 +606,14 @@ zeroBackground = (zeroStorage, opts) ->
           status.levelOfControl = v.level or ''
           status.appliedMode = v.mode or ''
           status.lastApplyCompleted = Date.now()
+          logEvent((if v.ok then 'info' else 'warn'), 'apply:verify',
+            "#{(item.meta or item.profile).name}: " +
+              (if v.ok then 'configuration applied' else 'configuration not confirmed'),
+            ok: !!v.ok
+            level: v.level or ''
+            mode: v.mode or ''
+            name: v.name or ''
+            error: v.error or '')
           if v.ok
             status.state = 'applied'
             status.appliedProfile = (item.meta or item.profile).name
@@ -524,6 +626,8 @@ zeroBackground = (zeroStorage, opts) ->
               v.level != 'controlled_by_this_extension'
             status.state = 'external'
             status.lastApplyError = 'proxy is controlled by ' + v.level
+            logEvent('warn', 'apply:external', status.lastApplyError,
+              level: v.level)
           else
             status.state = 'failed'
             msg = v.error
@@ -533,6 +637,10 @@ zeroBackground = (zeroStorage, opts) ->
               else
                 "applied configuration does not match #{status.desiredProfile}"
             status.lastApplyError = msg
+            logEvent('error', 'apply:failed', msg,
+              level: v.level or ''
+              mode: v.mode or ''
+              name: v.name or '')
           persist()
           snapshot()
 
@@ -551,6 +659,9 @@ zeroBackground = (zeroStorage, opts) ->
       status.lastApplyStarted = Date.now()
       status.lastApplyError = null
       status.state = 'applying'
+      logEvent('info', 'apply:request', status.desiredProfile,
+        revision: status.desiredRevision
+        sig: item.sig or '')
       persist()
 
       ready
@@ -582,6 +693,8 @@ zeroBackground = (zeroStorage, opts) ->
           status.state = 'failed'
           status.lastApplyError = (err and err.message) or String(err)
           status.lastApplyCompleted = Date.now()
+          logEvent('error', 'apply:exception', status.lastApplyError,
+            stack: (err and err.stack) or '')
           persist()
           try item.reject(err) catch e then null
           drain()
@@ -623,6 +736,14 @@ zeroBackground = (zeroStorage, opts) ->
   # ===== end proxy controller =====
 
   options.initWithOptions(null, startupCheck)
+
+  try
+    options.setLogIndicator?(diag.enabled)
+  catch e
+    null
+  logEvent('info', 'startup:ready', 'background worker started',
+    logging: diag.enabled
+    env: envSnapshot())
 
   options.externalApi = new OmegaTargetCurrent.ExternalApi(options)
   options.externalApi.listen()

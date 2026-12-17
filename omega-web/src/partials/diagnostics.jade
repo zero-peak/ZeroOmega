@@ -28,6 +28,37 @@ section.settings-group
     dd {{proxyStatus.lastApplyCompleted ? (proxyStatus.lastApplyCompleted | date:'mediumTime') : '—'}}
     dt {{'options_diagError' | tr}}
     dd.om-diag-error {{proxyStatus.lastApplyError || '—'}}
+section.settings-group.om-diag-log
+  h3 {{'options_diagLogTitle' | tr}}
+  p.help-block {{'options_diagLogHelp' | tr}}
+  .checkbox
+    label
+      input(type='checkbox' ng-model='diag.enabled' ng-change='setLogging(diag.enabled)')
+      | {{'options_diagLogToggle' | tr}}
+  p.om-diag-sub(ng-show='diag.enabled')
+    span.om-diag-badge.om-diag-applied {{'options_diagLogOn' | tr}}
+    |  · {{diag.entries.length}} {{'options_diagLogCount' | tr}}
+  p.om-log-actions
+    button.btn.btn-default(type='button' ng-click='copyReport()' ng-disabled='!diag.entries.length')
+      span.glyphicon.glyphicon-duplicate
+      = ' '
+      | {{'options_diagLogCopy' | tr}}
+    button.btn.btn-default(type='button' ng-click='exportReport()')
+      span.glyphicon.glyphicon-download-alt
+      = ' '
+      | {{'options_diagLogExport' | tr}}
+    button.btn.btn-default(type='button' ng-click='clearLog()' ng-disabled='!diag.entries.length')
+      span.glyphicon.glyphicon-trash
+      = ' '
+      | {{'options_diagLogClear' | tr}}
+  p.text-success(ng-show='copied') {{'options_diagLogCopied' | tr}}
+  ul.om-log(ng-show='recent.length')
+    li(ng-repeat='entry in recent track by $index')
+      span.om-log-time {{entry.t | date:'HH:mm:ss'}}
+      span.om-log-level(ng-class="'om-log-' + entry.level") {{entry.level}}
+      span.om-log-code {{entry.code}}
+      span.om-log-msg {{entry.msg}}
+
   p(style='margin-top: 14px')
     button.btn.btn-default(type='button' ng-click='reapply()' ng-disabled='applyBusy')
       span.glyphicon.glyphicon-refresh

@@ -1798,6 +1798,34 @@ msgstr "اعمال دوبارهٔ پروفایل فعلی"
 msgid "options_diagReapplyHelp"
 msgstr "از پس‌زمینه می‌خواهد پروفایل فعال را دوباره اعمال کند."
 
+msgid "options_diagLogTitle"
+msgstr "لاگ پیشرفته"
+
+msgid "options_diagLogHelp"
+msgstr "اعمال پروفایل، نتیجهٔ بررسی، تغییر سطح کنترل و خطاهای پس‌زمینه را ثبت می‌کند. تا وقتی لاگ روشن است روی آیکون افزونه یک نقطه دیده می‌شود."
+
+msgid "options_diagLogToggle"
+msgstr "فعال کردن لاگ پیشرفته"
+
+msgid "options_diagLogOn"
+msgstr "لاگ روشن"
+
+msgid "options_diagLogCount"
+msgstr "رکورد ثبت‌شده"
+
+msgid "options_diagLogCopy"
+msgstr "کپی گزارش"
+
+msgid "options_diagLogExport"
+msgstr "خروجی گزارش"
+
+msgid "options_diagLogClear"
+msgstr "پاک کردن لاگ"
+
+msgid "options_diagLogCopied"
+msgstr "گزارش در کلیپ‌بورد کپی شد."
+
+
 msgid "options_group_popup"
 msgstr "پاپ‌آپ"
 

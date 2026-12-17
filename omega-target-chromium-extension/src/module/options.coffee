@@ -168,6 +168,7 @@ class ChromeOptions extends OmegaTarget.Options
       @clearBadge()
 
   _badgeTitle: null
+  logIndicator: false
   setBadge: (options) ->
     if not options
       options =
@@ -177,6 +178,14 @@ class ChromeOptions extends OmegaTarget.Options
         else
           text: '?'
           color: '#49afcd'
+    if @logIndicator
+      # A trailing dot marks that advanced logging is recording, while keeping
+      # whatever badge the profile/state logic already put on the icon.
+      base = options.text or ''
+      options =
+        text: base + '•'
+        color: if base then options.color else '#e8710a'
+        title: options.title
     chrome.action.setBadgeText(text: options.text)
     chrome.action.setBadgeBackgroundColor(color: options.color)
     if options.title
@@ -186,12 +195,35 @@ class ChromeOptions extends OmegaTarget.Options
       @_badgeTitle = null
   clearBadge: ->
     return if @externalApi.disabled
+    if @logIndicator
+      # Keep only the recording dot when there is nothing else to show.
+      @setBadge({text: '', color: '#e8710a'})
+      return
     if @_badgeTitle
       @currentProfileChanged('clearBadge')
     if @_proxyNotControllable
       @setBadge()
     else
       chrome.action.setBadgeText?(text: '')
+    return
+
+  setLogIndicator: (enabled) ->
+    enabled = !!enabled
+    return if enabled == @logIndicator
+    @logIndicator = enabled
+    try
+      chrome.action.getBadgeText {}, (text) =>
+        base = (text or '').replace(/•+$/, '')
+        if enabled
+          if base
+            chrome.action.setBadgeText(text: base + '•')
+          else
+            chrome.action.setBadgeText(text: '•')
+            chrome.action.setBadgeBackgroundColor(color: '#e8710a')
+        else
+          chrome.action.setBadgeText(text: base)
+    catch e
+      null
     return
 
   _quickSwitchCanEnable: false
@@ -249,7 +281,7 @@ class ChromeOptions extends OmegaTarget.Options
         if info.errorCount > 0
           info.badgeSet = true
           badge = {text: info.errorCount.toString(), color: '#f0ad4e'}
-          chrome.action.setBadgeText(text: badge.text, tabId: tabId)
+          chrome.action.setBadgeText(text: badge.text + (if @logIndicator then '•' else ''), tabId: tabId)
           .catch((e) ->
             console.log('error:',e)
           )

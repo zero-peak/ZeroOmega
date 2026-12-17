@@ -1627,3 +1627,18 @@ main .btn-info:focus {
 .om-diag-failed { background: var(--zo-danger-soft); color: var(--zo-danger); }
 .om-diag-external { background: color-mix(in srgb, var(--zo-warning, #f0b429) 22%, transparent); }
 @media (max-width: 767px) { .om-diag { grid-template-columns: 1fr; gap: 2px; } .om-diag dd { margin-bottom: 8px; } }
+
+/* ── Advanced log ── */
+.om-log-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+.om-log-actions .btn { margin: 0; }
+.om-log { list-style: none; margin: 10px 0 0; padding: 8px 10px; max-height: 260px; overflow: auto;
+  border: 1px solid var(--zo-border, #d9dbe1); border-radius: 8px; background: var(--zo-surface-2, #f7f8fa);
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.65; }
+.om-log li { display: flex; gap: 8px; padding: 1px 0; }
+.om-log-time { color: var(--zo-text-muted, #6b7280); flex: 0 0 auto; }
+.om-log-level { min-width: 44px; flex: 0 0 auto; text-transform: uppercase; font-weight: 600; }
+.om-log-info { color: var(--zo-text-muted, #6b7280); }
+.om-log-warn { color: #b7791f; }
+.om-log-error { color: var(--zo-danger, #d1495b); }
+.om-log-code { color: var(--zo-accent, #4263eb); flex: 0 0 auto; }
+.om-log-msg { white-space: normal; word-break: break-word; }
