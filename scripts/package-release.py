@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Package the built extension into dist/ chromium + firefox .xpi archives.
+"""Package the built extension into dist/ chromium (.zip) + firefox (.xpi) archives.
 
-Both targets are emitted as .xpi (a zip container by another name): Firefox installs
-the file as-is, and the Chromium package unzips to the same load-unpacked folder.
+Firefox installs an .xpi directly; Chromium only accepts .zip (load unpacked) or
+.crx, never .xpi, so the two targets keep their own extension.
 
 The bundled grunt-contrib-compress/archiver (0.11) writes corrupt entries for
 files larger than 64 KiB on modern Node, so packaging is done here with the
@@ -27,7 +27,7 @@ BUILD = os.path.join(EXT, "build")
 DIST = os.path.join(ROOT, "dist")
 
 TARGETS = [
-    ("chromium", os.path.join(EXT, "overlay", "manifest.json"), "chromium-release.xpi"),
+    ("chromium", os.path.join(EXT, "overlay", "manifest.json"), "chromium-release.zip"),
     ("firefox", os.path.join(EXT, "overlay", "manifest-firefox.json"), "firefox-release.xpi"),
 ]
 

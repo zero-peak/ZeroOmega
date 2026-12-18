@@ -66,7 +66,7 @@ jobs:
           if [[ "${{ github.ref_type }}" == "tag" ]]; then TAG="${{ github.ref_name }}"; else TAG="v${VERSION}"; fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           mkdir -p release-assets
-          cp dist/chromium-release.xpi "release-assets/ZeroOmega-Chromium-${VERSION}.zip"
+          cp dist/chromium-release.zip "release-assets/ZeroOmega-Chromium-${VERSION}.zip"
           cp dist/firefox-release.xpi  "release-assets/ZeroOmega-Firefox-${VERSION}.xpi"
           (cd release-assets && sha256sum ZeroOmega-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
