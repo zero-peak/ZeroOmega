@@ -16,6 +16,10 @@ window.OmegaPopup = {};
     }
     sessionStorage.setItem('om-build', OM_BUILD);
   } catch (e) {}
+  // Staged loading: $script pulls the stages in order and fires the ready gates that
+  // index.js/profiles.js/nav.js/hero.js wait on. Loading them as static <script defer>
+  // tags instead leaves those $script.ready gates hanging, so the profile list renders
+  // its static skeleton and never fills in.
   $script(['js/index.js', 'js/profiles.js', 'js/keyboard.js'], 'om-main');
   $script(['js/i18n.js']);
   $script('../js/omega_target_popup.js', 'om-target', function() {

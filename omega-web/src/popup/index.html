@@ -7,6 +7,14 @@
   <meta name="theme-color" content="#f9f9fe">
   <link rel="stylesheet" href="css/index.css">
   <style class="om-style"></style>
+  <!-- Start the popup scripts downloading while the HTML is still parsing: loader.js
+       pulls them one stage after another, so without this they only start after it runs. -->
+  <link rel="preload" as="script" href="js/index.js">
+  <link rel="preload" as="script" href="js/profiles.js">
+  <link rel="preload" as="script" href="js/keyboard.js">
+  <link rel="preload" as="script" href="js/i18n.js">
+  <link rel="preload" as="script" href="../js/omega_target_popup.js">
+  <link rel="preload" as="script" href="js/style.js">
 </head>
 <body>
 
