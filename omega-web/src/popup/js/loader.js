@@ -164,7 +164,12 @@ window.OmegaPopup = {};
       }
       $script.done('om-page-info');
     });
-    OmegaTargetPopup.getState([
+    // The background page is usually asleep when the popup opens, and answering this
+    // costs real time (measured: ~290 ms of waiting in Firefox between the scripts
+    // finishing and the state arriving). A snapshot of the last known state is kept in
+    // storage.local - which the popup can read without waking the background - so the
+    // list and the hero paint immediately; the authoritative answer replaces it later.
+    var stateFields = [
       'availableProfiles',
       'currentProfileName',
       'validResultProfiles',
@@ -176,9 +181,33 @@ window.OmegaPopup = {};
       'customCss',
       'popupKeepOpen',
       '-popupKeepOpen',
-    ], function(err, state) {
+    ];
+    // NOT a leading-dash key: those are option names the background enumerates.
+    var cacheKey = 'zeroOmega.popupStateCache';
+    var cachedState = null;
+    try {
+      chrome.storage.local.get([cacheKey], function(result) {
+        var c = result && result[cacheKey];
+        // late arrival or no snapshot: the live answer wins, nothing to do
+        if (!c || window.OmegaPopup.state) return;
+        cachedState = c;
+        window.OmegaPopup.state = c;
+        $script.done('om-state');
+      });
+    } catch (e) {}
+    OmegaTargetPopup.getState(stateFields, function(err, state) {
+      var hadSnapshot = !!cachedState;
       window.OmegaPopup.state = state;
       $script.done('om-state');
+      try {
+        var payload = {};
+        payload[cacheKey] = state;
+        chrome.storage.local.set(payload);
+      } catch (e) {}
+      if (hadSnapshot && JSON.stringify(cachedState) !== JSON.stringify(state)) {
+        // the snapshot was stale: repaint the parts that depend on the state
+        try { if (typeof OmegaPopup.refreshPopupData === 'function') OmegaPopup.refreshPopupData(); } catch (e) {}
+      }
     });
   }
   const permissionValue = {origins: ["<all_urls>"]}
