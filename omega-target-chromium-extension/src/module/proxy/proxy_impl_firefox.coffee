@@ -4,6 +4,11 @@ OmegaTarget = require('omega-target')
 NativePromise = Promise ? null
 ProxyImpl = require('./proxy_impl')
 
+# NOTE: the PAC script is delivered to Firefox as a data: URL, never as a blob:
+# URL. A blob URL only lives as long as the context that created it, and in MV3
+# the background page is unloaded after a short idle period; the browser keeps
+# the (now dead) blob URL in network.proxy.autoconfig_url and every request
+# fails until the profile is applied again, which looks like "no connectivity".
 blobUrl = null
 
 class FirefoxProxyImpl extends ProxyImpl
@@ -27,10 +32,56 @@ class FirefoxProxyImpl extends ProxyImpl
       {urls: ["<all_urls>"]})
     browser.proxy.onError.addListener(@onError.bind(this))
   watchProxyChange: (callback) -> null
+  # Firefox only lets an extension change browser proxy settings when it is
+  # allowed in private windows; the API returns a promise, so awaiting it is the
+  # only reliable check (a bare promise is always truthy).
+  _allowedInPrivateBrowsing: ->
+    allowed = null
+    try
+      allowed = browser.extension.isAllowedIncognitoAccess()
+    catch e
+      return NativePromise.resolve(false)
+    if allowed and allowed.then
+      return NativePromise.resolve(allowed).catch(-> false)
+    return NativePromise.resolve(!!allowed)
+  _toBase64: (str) ->
+    try
+      return btoa(str)
+    catch e
+      return btoa(unescape(encodeURIComponent(str)))
+  # Turns the generated PAC into a self-contained data: URL. The PAC text lives
+  # inside the preference itself, so it survives background unload and browser
+  # restarts instead of pointing at a revoked blob: URL.
+  _pacDataUrl: (pacScript) ->
+    return 'data:application/x-ns-proxy-autoconfig;base64,' +
+      @_toBase64(pacScript)
+  _pacLength: (pacScript) ->
+    try
+      pacScript.length
+    catch e
+      -1
   applyProfile: (profile, state, options) ->
+    @_options = options
+    @_profile = profile
+    @_optionsReadyCallback?()
+    @_optionsReadyCallback = null
+    # Auth must be wired up even when the browser refuses the settings, so the
+    # rejection is swallowed here (it is already logged by _applyBrowserSettings).
+    return @_applyBrowserSettings(profile, state, options).then(
+      (=> @setProxyAuth(profile, options)),
+      (=> @setProxyAuth(profile, options)))
+  _applyBrowserSettings: (profile, state, options) ->
     if blobUrl
-      URL.revokeObjectURL(blobUrl)
-    if browser.extension.isAllowedIncognitoAccess()
+      try
+        URL.revokeObjectURL(blobUrl)
+      catch e
+        null
+      blobUrl = null
+    @_allowedInPrivateBrowsing().then (allowed) =>
+      if not allowed
+        @_logEvent('warn', 'apply:static',
+          'proxy settings not changed: extension is not allowed in private windows')
+        return
       if profile.profileType is 'DirectProfile'
         browser.proxy.settings.set({
           value: {
@@ -41,26 +92,45 @@ class FirefoxProxyImpl extends ProxyImpl
         # Clear proxy settings, returning proxy control to Firefox.
         browser.proxy.settings.clear({})
       else
-        pacScript = @getProfilePacScript(profile, state, options)
-        blob = new Blob(
-          [pacScript],
-          { type: 'application/x-ns-proxy-autoconfig' })
-        blobUrl = URL.createObjectURL(blob)
-        browser.proxy.settings.set({
-          value: {
-            proxyDNS: profile.proxyDNS isnt false,
-            proxyType: 'autoConfig',
-            autoConfigUrl: blobUrl
-          }
-        })
-    @_options = options
-    @_profile = profile
-    @_optionsReadyCallback?()
-    @_optionsReadyCallback = null
-    return @setProxyAuth(profile, options)
+        return @_setAutoConfig(profile, state, options)
+    .catch (error) =>
+      @_logEvent('error', 'apply:settings',
+        'browser refused the proxy settings: ' + ((error and error.message) or error))
+      @log.error('Failed to apply proxy settings: ' + error)
+  # data: first (it survives the background being unloaded), blob: only if this
+  # Firefox build rejects the data URL, so the old behaviour is never lost.
+  _setAutoConfig: (profile, state, options) ->
+    pacScript = @getProfilePacScript(profile, state, options)
+    value =
+      proxyDNS: profile.proxyDNS isnt false
+      proxyType: 'autoConfig'
+      autoConfigUrl: @_pacDataUrl(pacScript)
+    browser.proxy.settings.set({value}).then((=>
+      @_logEvent('info', 'apply:pac', 'PAC delivered to Firefox as a data: URL',
+        {bytes: @_pacLength(pacScript), profile: profile.name}))
+    , (error) =>
+      @_logEvent('warn', 'apply:dataurl',
+        'data: URL rejected, falling back to a blob: URL',
+        {error: (error and error.message) or String(error)})
+      blob = new Blob([pacScript], {type: 'application/x-ns-proxy-autoconfig'})
+      blobUrl = URL.createObjectURL(blob)
+      browser.proxy.settings.set({value:
+        proxyDNS: profile.proxyDNS isnt false
+        proxyType: 'autoConfig'
+        autoConfigUrl: blobUrl
+      })
+    )
   _diag: ->
     try
       return self.OmegaDiag
+    catch e
+      null
+
+  _logEvent: (level, code, message, extra) ->
+    try
+      diag = @_diag()
+      if diag and diag.log
+        diag.log level, code, message, extra
     catch e
       null
 

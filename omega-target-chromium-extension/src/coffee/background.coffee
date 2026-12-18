@@ -671,7 +671,7 @@ zeroBackground = (zeroStorage, opts) ->
             want = (meta or profile).name
             # What is applied cannot always be read back: Chromium reports a
             # FixedProfile as mode 'fixed_servers' with no PAC header to parse,
-            # and Firefox applies the PAC through a blob URL (or proxy.onRequest
+            # and Firefox applies the PAC through a data: URL (or proxy.onRequest
             # only), so the name comes back empty. An empty name while this
             # extension is in control means the last successful apply still
             # holds; only a different, readable profile name is a real mismatch.
