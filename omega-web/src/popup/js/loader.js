@@ -184,9 +184,13 @@ window.OmegaPopup = {};
     ];
     // NOT a leading-dash key: those are option names the background enumerates.
     var cacheKey = 'zeroOmega.popupStateCache';
+    var noticeKey = 'zeroOmega.restrictedSitesNoticeDismissed';
     var cachedState = null;
     try {
-      chrome.storage.local.get([cacheKey], function(result) {
+      chrome.storage.local.get([cacheKey, noticeKey], function(result) {
+        window.OmegaPopup.restrictedNoticeDismissed = !!(result && result[noticeKey]);
+        // the notice may already be painted with the guess made before storage answered
+        try { showPermissionNotice(); } catch (e) {}
         var c = result && result[cacheKey];
         // late arrival or no snapshot: the live answer wins, nothing to do
         if (!c || window.OmegaPopup.state) return;
@@ -210,20 +214,89 @@ window.OmegaPopup = {};
       }
     });
   }
+  // Only Firefox routes requests through proxy.onRequest, so only there is site access a
+  // hard requirement; Chromium controls the proxy through chrome.proxy.settings instead.
+  // Either way the two permission toggles are worth reporting.
   const permissionValue = {origins: ["<all_urls>"]}
-  if (globalThis.browser && browser.proxy && browser.proxy.onRequest){
-    Promise.all([browser.permissions.contains(permissionValue), browser.extension.isAllowedIncognitoAccess()])
-    .then(([sitePermissions, isAllowedIncognitoAccess])=>{
-      // chrome.contextMenus check is Android or PC,
-      // browser.proxy.settings doesn't support Android
-      if (sitePermissions && (!chrome.contextMenus || isAllowedIncognitoAccess)) {
-        init();
-      } else {
-        location.href = 'grant_permissions.html'
-      }
-    })
-  } else {
-    init();
+  var extensionApi = (typeof browser !== 'undefined' && browser.extension) ? browser.extension
+    : (chrome.extension || null);
+  var permissionsApi = (typeof browser !== 'undefined' && browser.permissions) ? browser.permissions
+    : (chrome.permissions || null);
+  var asPromise = function (v) { return (v && typeof v.then === 'function') ? v : Promise.resolve(v === undefined ? true : v); };
+  var siteRequired = !!(globalThis.browser && browser.proxy && browser.proxy.onRequest);
+  Promise.all([
+    permissionsApi ? asPromise(permissionsApi.contains(permissionValue)).catch(()=>true) : Promise.resolve(true),
+    (extensionApi && extensionApi.isAllowedIncognitoAccess)
+      ? asPromise(extensionApi.isAllowedIncognitoAccess()).catch(()=>true)
+      : Promise.resolve(true),
+  ])
+  .then(function (result) {
+    window.OmegaPopup.permissions = {
+      site: !!result[0],
+      incognito: !!result[1],
+      siteRequired: siteRequired,
+    };
+    showPermissionNotice();
+    if (siteRequired && !result[0]) {
+      location.href = 'grant_permissions.html';
+    } else {
+      init();
+    }
+  });
+  // The two settings most people never look at, surfaced where they matter:
+  // "Run in Private Windows" (functional, detectable) and, in Firefox only,
+  // "Run on sites with restrictions" (not queryable through any WebExtension API -
+  // Firefox keeps it as an internal per-addon flag - so it is a hint, not a check).
+  function isFirefox() {
+    try { return typeof browser !== 'undefined' && !!browser.runtime.getBrowserInfo; } catch (e) { return false; }
+  }
+  function showPermissionNotice() {
+    var el = document.getElementById('js-perm-notice');
+    if (!el) { return; }
+    var perms = window.OmegaPopup.permissions || {};
+    var msg = function (key) { try { return OmegaTargetPopup.getMessage(key) || ''; } catch (e) { return ''; } };
+    var items = [];
+    var hiddenIncognito = false;
+    try { hiddenIncognito = sessionStorage.getItem('zeroOmega.permNoticeHidden') === '1'; } catch (e) {}
+    if (perms.incognito === false && !hiddenIncognito) {
+      var text = msg('popup_permIncognito');
+      if (text) { items.push(text); }
+    }
+    if (isFirefox() && !window.OmegaPopup.restrictedNoticeDismissed) {
+      var restricted = msg('popup_permRestricted');
+      if (restricted) { items.push(restricted); }
+    }
+    if (!items.length) { return; }
+    var titleEl = document.getElementById('js-perm-title');
+    var textEl = document.getElementById('js-perm-text');
+    var actionEl = document.getElementById('js-perm-action');
+    if (titleEl) { titleEl.textContent = msg('popup_permTitle') || ''; }
+    if (textEl) {
+      textEl.textContent = '';
+      items.forEach(function (t, i) {
+        if (i) { textEl.appendChild(document.createElement('br')); }
+        textEl.appendChild(document.createTextNode(t));
+      });
+    }
+    if (actionEl) {
+      actionEl.textContent = msg('popup_permOpen') || '';
+      actionEl.onclick = function () { location.href = 'grant_permissions.html'; };
+    }
+    var closeEl = document.getElementById('js-perm-close');
+    if (closeEl) {
+      closeEl.onclick = function () {
+        el.classList.add('om-hidden');
+        if (perms.incognito === false) {
+          try { sessionStorage.setItem('zeroOmega.permNoticeHidden', '1'); } catch (e) {}
+        } else {
+          var payload = {};
+          payload['zeroOmega.restrictedSitesNoticeDismissed'] = true;
+          try { chrome.storage.local.set(payload); } catch (e) {}
+          window.OmegaPopup.restrictedNoticeDismissed = true;
+        }
+      };
+    }
+    el.classList.remove('om-hidden');
   }
 });
 })();

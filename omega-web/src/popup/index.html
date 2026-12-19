@@ -37,6 +37,19 @@
     </div>
   </header>
 
+  <!-- ═══ PERMISSION NOTICE — revealed by loader.js only when a setting is off ═══ -->
+  <div class="om-perm-notice om-hidden" id="js-perm-notice" role="alert">
+    <span class="material-symbols-outlined om-icon-sm om-perm-notice-icon" aria-hidden="true">shield</span>
+    <div class="om-perm-notice-body">
+      <span class="om-perm-notice-title" id="js-perm-title"></span>
+      <span class="om-perm-notice-text" id="js-perm-text"></span>
+    </div>
+    <button type="button" class="om-perm-notice-btn" id="js-perm-action" role="button"></button>
+    <button type="button" class="om-perm-notice-close" id="js-perm-close" aria-label="Dismiss" title="Dismiss">
+      <span class="material-symbols-outlined om-icon-sm">close</span>
+    </button>
+  </div>
+
   <!-- ═══ ACTIVE PROFILE + APPLIED STATE ═══ -->
   <div class="om-hero" id="om-hero" aria-live="polite">
     <span class="om-hero-icon"></span>

@@ -1,3 +1,15 @@
+function isFirefox() {
+  try { return typeof browser !== 'undefined' && !!browser.runtime.getBrowserInfo } catch (e) { return false }
+}
+
+// Both Firefox and desktop Chromium need this for proxy changes / private windows, and
+// only a browser without the API at all (Android) can skip the check.
+async function isAllowedInPrivateWindows() {
+  try {
+    if (!browser.extension || !browser.extension.isAllowedIncognitoAccess) { return true }
+    return !!(await browser.extension.isAllowedIncognitoAccess())
+  } catch (e) { return true }
+}
 
 window.addEventListener('load', async function(){
   // translate static UI
@@ -19,12 +31,18 @@ window.addEventListener('load', async function(){
   dialogEl.addEventListener('cancel', (e)=>e.preventDefault())
   const permissionValue = {origins: ["<all_urls>"]}
   const hasPermission = await browser.permissions.contains(permissionValue);
-  const isAllowedIncognitoAccess = !chrome.contextMenus || await browser.extension.isAllowedIncognitoAccess()
+  const isAllowedIncognitoAccess = await isAllowedInPrivateWindows();
   if (hasPermission) {
-    document.querySelector('.site-permissions-required').remove()
+    document.querySelector('.site-permissions-required')?.remove()
   }
   if (isAllowedIncognitoAccess) {
-    document.querySelector('.incognito-access-required').remove()
+    document.querySelector('.incognito-access-required')?.remove()
+  }
+  // "Run on sites with restrictions" is Firefox-only and has no API behind it, so it is
+  // listed as instructions rather than checked.
+  const restricted = document.querySelector('.restricted-sites-required')
+  if (restricted && isFirefox()) {
+    restricted.hidden = false
   }
   dialogEl.remove()
   document.body.style.opacity = '';
@@ -33,7 +51,7 @@ const btn = document.querySelector('#grant-permissions-btn')
 btn.onclick = async ()=>{
   const permissionValue = {origins: ["<all_urls>"]}
   const hasPermission = await browser.permissions.request(permissionValue);
-  const isAllowedIncognitoAccess = !chrome.contextMenus || await browser.extension.isAllowedIncognitoAccess()
+  const isAllowedIncognitoAccess = await isAllowedInPrivateWindows()
   if (hasPermission) {
     document.querySelector('.site-permissions-required')?.remove()
   }

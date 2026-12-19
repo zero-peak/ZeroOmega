@@ -42,6 +42,13 @@ html,body{
         </div>
       </div>
     </li>
+    <!-- Firefox keeps this per-addon flag out of reach of the permissions API, so it can
+         only be shown as instructions, never verified. hidden unless running on Firefox. -->
+    <li class="restricted-sites-required" hidden>
+      <div>
+        <p data-i18n="popup_grantRestricted"></p>
+      </div>
+    </li>
   </ol>
   <dialog opened class="loading-dialog" data-i18n="popup_grantLoading"></dialog>
   <script src="../js/omega_target_popup.js"></script>

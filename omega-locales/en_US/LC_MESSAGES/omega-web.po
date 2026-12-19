@@ -1822,3 +1822,18 @@ msgstr "Idle"
 
 msgid "options_themeNone"
 msgstr "No preset"
+
+msgid "popup_permTitle"
+msgstr "Permissions"
+
+msgid "popup_permIncognito"
+msgstr "Allow this extension in private windows, otherwise proxy settings cannot be changed."
+
+msgid "popup_permRestricted"
+msgstr "To also run on sites Firefox restricts: about:addons, Permissions, allow “Run on sites with restrictions”."
+
+msgid "popup_permOpen"
+msgstr "Fix"
+
+msgid "popup_grantRestricted"
+msgstr "Optional: to also route sites Firefox restricts (addons.mozilla.org, accounts.firefox.com, ...), open about:addons, select this extension, open Permissions and set \"Run on sites with restrictions\" to Allow. Firefox does not expose this setting to extensions, so it cannot be checked automatically."

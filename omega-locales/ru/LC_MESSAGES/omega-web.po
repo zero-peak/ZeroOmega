@@ -1649,3 +1649,18 @@ msgstr "Требуется доступ в режиме инкогнито. По
 
 msgid "popup_grantLoading"
 msgstr "загрузка..."
+
+msgid "popup_permTitle"
+msgstr "Разрешения"
+
+msgid "popup_permIncognito"
+msgstr "Разрешите расширение в приватных окнах, иначе настройки прокси нельзя изменить."
+
+msgid "popup_permRestricted"
+msgstr "Чтобы работать и на сайтах, ограниченных Firefox: about:addons, «Разрешения», разрешите «Запуск на сайтах с ограничениями»."
+
+msgid "popup_permOpen"
+msgstr "Исправить"
+
+msgid "popup_grantRestricted"
+msgstr "Необязательно: чтобы прокси применялся и на сайтах, ограниченных Firefox (addons.mozilla.org, accounts.firefox.com и т. п.), откройте about:addons, выберите это расширение, откройте «Разрешения» и разрешите «Запуск на сайтах с ограничениями». Firefox не передаёт эту настройку расширениям, поэтому проверить её автоматически нельзя."

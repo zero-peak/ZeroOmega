@@ -386,6 +386,15 @@ html[dir="rtl"] .om-actions-domain .om-page-domain{text-align:right;direction:rt
 .om-hero-status{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;white-space:nowrap;padding:3px 9px;border-radius:999px;background:var(--om-surface-container);color:var(--om-text-secondary);border:1px solid var(--om-border);line-height:1.4}
 .om-hero-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .om-hero-status[data-state="applied"]{color:var(--om-accent-green);background:var(--om-accent-green-soft);border-color:color-mix(in srgb,var(--om-accent-green) 30%,transparent)}
+.om-perm-notice{display:flex;align-items:flex-start;gap:8px;margin:8px 12px 0;padding:8px 10px;border-radius:10px;background:var(--om-warn-bg);color:var(--om-warn-text);border:1px solid color-mix(in srgb,var(--om-warn-text) 28%,transparent);font-size:12px;line-height:1.45}
+.om-perm-notice-icon{flex:0 0 auto;font-size:16px;line-height:1.2}
+.om-perm-notice-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.om-perm-notice-title{font-weight:700}
+.om-perm-notice-text{opacity:.92}
+.om-perm-notice-btn{flex:0 0 auto;border:0;background:color-mix(in srgb,var(--om-warn-text) 18%,transparent);color:inherit;font:inherit;font-weight:700;padding:4px 8px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.om-perm-notice-btn:hover{background:color-mix(in srgb,var(--om-warn-text) 30%,transparent)}
+.om-perm-notice-close{flex:0 0 auto;border:0;background:none;color:inherit;cursor:pointer;padding:0;display:flex;align-items:center;opacity:.65}
+.om-perm-notice-close:hover{opacity:1}
 .om-hero-status[data-state="applying"]{color:var(--om-warn-text);background:var(--om-warn-bg);border-color:color-mix(in srgb,var(--om-warn-text) 30%,transparent)}
 .om-hero-status[data-state="failed"]{color:var(--om-error);background:color-mix(in srgb,var(--om-error) 12%,transparent);border-color:color-mix(in srgb,var(--om-error) 30%,transparent)}
 .om-hero-status[data-state="external"]{color:var(--om-warn-text);background:var(--om-warn-bg);border-color:color-mix(in srgb,var(--om-warn-text) 30%,transparent)}
