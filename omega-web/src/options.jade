@@ -20,6 +20,7 @@ html(lang='en' ng-controller='MasterCtrl' ng-csp)
           a.om-brand-link(ui-sref='about' title='{{"about_title" | tr}}')
             img.om-brand-icon(src='img/icons/omega-action.svg' alt='')
           span.om-brand-text Zero Omega
+          span.om-brand-ver(ng-if='extVersion') v{{extVersion}}
           sup.om-experimental.text-danger(ng-show='isExperimental')
             | {{'options_experimental_badge' | tr}}
         .om-sidebar-search

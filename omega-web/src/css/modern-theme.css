@@ -1243,3 +1243,20 @@ textarea.form-control[disabled] {
   flex: 0 0 18px;
 }
 .side-nav .om-profile-switch-icon svg { width: 16px; height: 16px; }
+
+/* Version pill next to the Zero Omega brand text (value from the manifest). */
+.side-nav h1 .om-brand-ver {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--zo-border);
+  background: var(--zo-surface-2);
+  color: var(--zo-text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  white-space: nowrap;
+}

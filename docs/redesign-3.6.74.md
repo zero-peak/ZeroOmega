@@ -188,3 +188,21 @@ artifact upload and release publication all passed. Release `v3.6.74` ships
   rules panel hidden); apply 55555 → `fixed_servers`, system → `system`
   (`controllable_by_this_extension`, state `applied`), direct → `direct`;
   fa strings render without overflow. Packaged 3.6.82 (369 entries, clean).
+
+## 3.6.83 — version visible in the build; versioned archives
+
+- Sidebar brand now shows the extension version as a small pill (`v3.6.83`):
+  `span.om-brand-ver` in `options.jade` (CSS `.side-nav h1 .om-brand-ver` in
+  `modern-theme.css`), value `$scope.extVersion` from
+  `chrome.runtime.getManifest().version` in `MasterCtrl` (About already showed
+  the same value as `about_version`).
+- `scripts/package-release.py` writes each target twice from the same bytes:
+  versioned `dist/ZeroOmega-Chromium-<ver>.zip` / `dist/ZeroOmega-Firefox-<ver>.xpi`
+  (the names published by the CI release and handed to the user) plus the legacy
+  `dist/chromium-release.zip` / `dist/firefox-release.xpi` aliases the workflow
+  copies. It refuses to package when the two overlay manifests disagree on the
+  version and drops stale versioned archives from earlier builds.
+- Both overlay manifests bumped together (3.6.83) so the Chromium and Firefox
+  builds report one build number. The 3.6.82 Chromium zip already carried the
+  new sidebar grouping; a Chrome copy installed from an older zip (pre-3.6.82)
+  is what still shows the five-group sidebar.

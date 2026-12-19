@@ -10,6 +10,12 @@ angular.module('omega').controller 'MasterCtrl', ($scope, $rootScope, $window,
 
   tr = $filter('tr')
 
+  # ===== ZeroOmega: show the extension version in the sidebar brand =====
+  try
+    $scope.extVersion = chrome.runtime.getManifest().version
+  catch _
+    $scope.extVersion = ''
+
   $rootScope.options = null
 
   omegaTarget.state('customCss').then (customCss = '') ->
