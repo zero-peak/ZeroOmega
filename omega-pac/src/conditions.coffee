@@ -299,6 +299,11 @@ module.exports = exports =
 
     'BypassCondition':
       abbrs: ['B', 'Bypass']
+      # analyze() parses the pattern (ip-address objects, regex compilation). The
+      # generic cache tag calls str(), which re-runs analyze() on every single call -
+      # and BypassCondition.match is on the Firefox per-request path for every entry
+      # of a bypass list. pattern string equality is enough to invalidate.
+      tag: (condition) -> condition.pattern
       analyze: (condition) ->
         # See https://developer.chrome.com/extensions/proxy#bypass_list
         cache =
@@ -485,9 +490,20 @@ module.exports = exports =
         cache.mask = @normalizeIp mask.startAddress()
         cache
       match: (condition, request, cache) ->
-        addr = @parseIp request.host
-        return false if not addr?
         cache = cache.analyzed
+        host = request.host
+        return false unless host
+        # Same shape heuristic the compiled PAC uses, so a domain name is rejected
+        # before paying for an ip-address object: only IPv4 literals end in a digit
+        # and only IPv6 literals contain a colon.
+        if cache.addr.v4
+          endCode = host.charCodeAt(host.length - 1)
+          return false unless endCode >= 48 and endCode <= 57
+          return false if host.indexOf(':') >= 0
+        else
+          return false if host.indexOf(':') < 0
+        addr = @parseIp host
+        return false if not addr?
         return false if addr.v4 != cache.addr.v4
         return addr.isInSubnet cache.addr
       compile: (condition, cache) ->
@@ -496,20 +512,18 @@ module.exports = exports =
         # to isInNet. Otherwise an expensive dns lookup might be triggered.
         hostLooksLikeIp =
           if cache.addr.v4
-            # For performance reasons, we just check the last character of host.
-            # If it's a digit, we assume that host is valid IPv4 address.
-            new U2.AST_Binary
-              left: new U2.AST_Sub
-                expression: new U2.AST_SymbolRef name: 'host'
-                property: new U2.AST_Binary
-                  left: new U2.AST_Dot(
-                    expression: new U2.AST_SymbolRef name: 'host'
-                    property: 'length'
-                  )
-                  operator: '-'
-                  right: new U2.AST_Number value: 1
-              operator: '>='
-              right: new U2.AST_Number value: 0
+            # isInNet does a DNS lookup when host is not an IPv4 literal, so the
+            # guard has to be a real dotted-quad test: the old "last character is
+            # a digit" check (host[host.length - 1] >= 0) let IPv6 literals and
+            # digit-ending hostnames reach the resolver on every request. It also
+            # made 0.0.0.0/0 match IPv6 literals ending in a digit, which the
+            # listener never did.
+            new U2.AST_Call
+              args: [new U2.AST_SymbolRef name: 'host']
+              expression: new U2.AST_Dot(
+                property: 'test'
+                expression: new U2.AST_RegExp value: /^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/
+              )
           else
             # Likewise, we assume that host is valid IPv6 if it contains colons.
             new U2.AST_Binary(

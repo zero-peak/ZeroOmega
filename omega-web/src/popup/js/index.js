@@ -502,6 +502,7 @@
           moveActiveHalo(profileName);
           if (window.OmegaPopup) {
             OmegaPopup.lastAppliedProfile = profileName;
+            if (typeof OmegaPopup.cacheActiveProfile === 'function') OmegaPopup.cacheActiveProfile(profileName);
             // Deterministic TWO-WAY "Add condition" visibility, decided from the
             // clicked profile's own type (availableProfiles is already loaded,
             // so there is no async state race): SwitchProfile -> show, any other
@@ -519,6 +520,9 @@
           schedulePopupRefresh();
         } else {
           OmegaTargetPopup.applyProfile(profileName, closePopup);
+          if (window.OmegaPopup && typeof OmegaPopup.cacheActiveProfile === 'function') {
+            OmegaPopup.cacheActiveProfile(profileName);
+          }
         }
       });
     });

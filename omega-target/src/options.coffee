@@ -251,11 +251,24 @@ class Options
         if @sync?
           prevEnabled = @sync.enabled
           @sync.enabled = false
-        @_storage.remove().then(=>
+        @_clearOptions().then(=>
           @_storage.set(options)
         ).then =>
           @sync.enabled = prevEnabled if @sync?
           @loadOptions({retry: retry - 1})
+
+  ###*
+  # Remove every stored OPTION entry, leaving the extension's own state alone.
+  # Options are the '+'/'-' prefixed keys plus schemaVersion; everything else
+  # sharing the same storage area belongs to the UI/app (theme settings,
+  # custom profile icons, popup order, diagnostics, popup state cache). A bare
+  # `storage.remove()` clears the whole area, which made importing a backup
+  # silently destroy all of those settings.
+  ###
+  _clearOptions: ->
+    @_storage.get().then (all) =>
+      keys = (k for k of (all ? {}) when k.charAt(0) == '-' or k.charAt(0) == '+' or k == 'schemaVersion')
+      if keys.length then @_storage.remove(keys) else null
 
   ###*
   # Attempt to initialize (or reinitialize) options.
@@ -265,23 +278,33 @@ class Options
     # startupProfileName 如果为空，就使用当前的 currentProfileName
     # 如果没有 currentProfileName, 就使用默认的 fallbackProfileName
     @ready = @loadOptions().then(=>
-      if startupCheck() and
-      @_options['-startupProfileName']
-        console.log(
-          'apply browser restart startup profile',
-          @_options['-startupProfileName']
-        )
-        @applyProfile(@_options['-startupProfileName'])
+      # The startup check may answer asynchronously (the browser fires
+      # runtime.onStartup only AFTER this script has evaluated, so reading a
+      # flag synchronously raced with the event: sometimes the startup profile
+      # was applied, sometimes the last-used one). Only consult it when a
+      # startup profile is actually configured, so nothing else pays for it.
+      startupName = @_options['-startupProfileName']
+      useStartup = if startupName
+        Promise.resolve(startupCheck()).then((v) -> !!v).catch(-> false)
       else
-        @_state.get({
-          'currentProfileName': @fallbackProfileName
-          'isSystemProfile': false
-        }).then (st) =>
-          console.log('apply init startup profile', st)
-          if st['isSystemProfile']
-            @applyProfile('system')
-          else
-            @applyProfile(st['currentProfileName'] || @fallbackProfileName)
+        Promise.resolve(false)
+      useStartup.then (isBrowserRestart) =>
+        if isBrowserRestart and startupName
+          console.log(
+            'apply browser restart startup profile',
+            startupName
+          )
+          @applyProfile(startupName)
+        else
+          @_state.get({
+            'currentProfileName': @fallbackProfileName
+            'isSystemProfile': false
+          }).then (st) =>
+            console.log('apply init startup profile', st)
+            if st['isSystemProfile']
+              @applyProfile('system')
+            else
+              @applyProfile(st['currentProfileName'] || @fallbackProfileName)
     ).catch((err) =>
       if not err instanceof ProfileNotExistError
         @log.error(err)
@@ -386,8 +409,19 @@ class Options
       @_state.remove(['syncOptions'])
       @_watchStop?()
       @_watchStop = null
-      @_storage.remove().then(=>
-        @_storage.set(opt)
+      # A backup written by an older version may not know every '-option' this
+      # version has. Leaving those keys absent made the options pages render
+      # them as unchecked/blank (settings that "disappeared" after an import),
+      # so fill any missing setting from the defaults. Profiles ('+' keys) are
+      # NOT filled: a backup that dropped a profile must stay dropped.
+      finalOpt = {}
+      defaults = @getDefaultOptions()
+      for k, v of defaults when k.charAt(0) == '-'
+        finalOpt[k] = v
+      for k, v of opt
+        finalOpt[k] = v
+      @_clearOptions().then(=>
+        @_storage.set(finalOpt)
       ).then( =>
         @init()
       ).then =>

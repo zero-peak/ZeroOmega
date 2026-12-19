@@ -164,6 +164,9 @@
   // MUST be assigned at load (not lazily in the 2s domain poll): index.js's
   // click handler falls back to a broken CSS-only open when this is missing.
   OmegaPopup.showTempRuleDropdown = showTempRuleDropdown;
+  // Assigned BEFORE the IIFE's early `return;` below - anything exported after
+  // that return never runs.
+  OmegaPopup.repaintMenuForState = repaintMenuForState;
 
   $script.ready('om-state', updateMenuByState);
   $script.ready('om-page-info', updateMenuByPageInfo);
@@ -281,6 +284,16 @@
     }
   }
 
+  // Repaint the list (and therefore the active row and the hero card, which
+  // mirrors it) from a state that differs from the one already on screen.
+  // The popup paints a storage snapshot first and the live background answer
+  // may name another active profile (switched earlier, or the browser restarted
+  // into the startup profile); without this the old profile stays highlighted.
+  function repaintMenuForState(state) {
+    if (!state) return;
+    OmegaPopup.state = state;
+    updateMenuByState();
+  }
   function compareProfile(a, b) {
     var diff;
     diff = (orderForType[a.profileType] | 0) - (orderForType[b.profileType] | 0);
@@ -478,6 +491,7 @@
         state.popupKeepOpen = true;
       }
       OmegaPopup.state = state;
+      if (typeof OmegaPopup.writeStateCache === 'function') OmegaPopup.writeStateCache(state);
       updateOtherItems(state);
     });
   }
@@ -530,6 +544,7 @@
         state.popupKeepOpen = true;
       }
       OmegaPopup.state = state;
+      if (typeof OmegaPopup.writeStateCache === 'function') OmegaPopup.writeStateCache(state);
       updateOtherItems(state);
     });
   }
@@ -539,14 +554,20 @@
     var dir = document.getElementById('js-direct');
     var sp = state.availableProfiles['+system'];
     var dp = state.availableProfiles['+direct'];
+    var end = document.getElementById('js-profiles-end');
+    var cont = end.parentElement;
+    // Idempotent: drop the rows of a previous paint (and any highlight on the
+    // built-in rows) so a repaint never stacks duplicates or leaves two rows
+    // looking active.
+    Array.prototype.slice.call(cont.querySelectorAll('.om-profile[data-profile-name]')).forEach(function(n) { n.remove(); });
+    sys.parentElement.classList.remove('om-active', 'om-effective');
+    dir.parentElement.classList.remove('om-active', 'om-effective');
     var cls = 'om-active';
     if (state.isSystemProfile) { sys.parentElement.classList.add('om-active'); cls = 'om-effective'; }
     if (state.currentProfileName === 'direct') dir.parentElement.classList.add(cls);
     sys.setAttribute('title', sp.desc);
     dir.setAttribute('title', dp.desc);
 
-    var end = document.getElementById('js-profiles-end');
-    var cont = end.parentElement;
     var count = 0;
     var __ = '_'.charCodeAt(0);
     var list = Object.keys(state.availableProfiles).map(function(k) { return state.availableProfiles[k]; }).sort(compareProfileForRender);

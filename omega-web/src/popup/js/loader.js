@@ -6,7 +6,7 @@ window.OmegaPopup = {};
   // apply until I close & reopen Firefox"). Stamp the build into
   // sessionStorage; if a marker from an OLDER build is present, this document
   // is stale — reload once to run the current code.
-  var OM_BUILD = '3.6.28';
+  var OM_BUILD = '3.6.81';
   try {
     var prev = sessionStorage.getItem('om-build');
     if (prev && prev !== OM_BUILD) {
@@ -185,10 +185,41 @@ window.OmegaPopup = {};
     // NOT a leading-dash key: those are option names the background enumerates.
     var cacheKey = 'zeroOmega.popupStateCache';
     var noticeKey = 'zeroOmega.restrictedSitesNoticeDismissed';
+    // Firefox exposes no API for the "Run on sites with restrictions" toggle, so the hint
+    // cannot be checked against reality. Showing it on every open nags users who already
+    // enabled the toggle, so it is shown once and remembered as shown.
+    var noticeShownKey = 'zeroOmega.restrictedSitesNoticeShown';
     var cachedState = null;
+    window.OmegaPopup.writeStateCache = function(state) {
+      try {
+        if (!state) return;
+        var payload = {};
+        payload[cacheKey] = state;
+        chrome.storage.local.set(payload);
+      } catch (e) {}
+    };
+    // Keep the snapshot in step with a profile the user just picked in the
+    // popup, so the NEXT open (or the next browser start) never paints the
+    // previous profile first.
+    window.OmegaPopup.cacheActiveProfile = function(name) {
+      try {
+        if (!name) return;
+        chrome.storage.local.get(cacheKey, function(result) {
+          var c = result && result[cacheKey];
+          if (!c || !c.availableProfiles) return;
+          if (name !== 'system' && name !== 'direct' && !c.availableProfiles['+' + name]) return;
+          c.currentProfileName = name;
+          c.isSystemProfile = (name === 'system');
+          window.OmegaPopup.writeStateCache(c);
+        });
+      } catch (e) {}
+    };
     try {
-      chrome.storage.local.get([cacheKey, noticeKey], function(result) {
+      chrome.storage.local.get([cacheKey, noticeKey, noticeShownKey], function(result) {
         window.OmegaPopup.restrictedNoticeDismissed = !!(result && result[noticeKey]);
+        // never downgrade a value the first paint already recorded for this open
+        window.OmegaPopup.restrictedNoticeShown = !!window.OmegaPopup.restrictedNoticeShown ||
+          !!(result && result[noticeShownKey]);
         // the notice may already be painted with the guess made before storage answered
         try { showPermissionNotice(); } catch (e) {}
         var c = result && result[cacheKey];
@@ -209,8 +240,18 @@ window.OmegaPopup = {};
         chrome.storage.local.set(payload);
       } catch (e) {}
       if (hadSnapshot && JSON.stringify(cachedState) !== JSON.stringify(state)) {
-        // the snapshot was stale: repaint the parts that depend on the state
-        try { if (typeof OmegaPopup.refreshPopupData === 'function') OmegaPopup.refreshPopupData(); } catch (e) {}
+        // The snapshot named a different active profile (it was taken before
+        // the last switch, or before the browser restarted into another
+        // profile). Repaint the list AND the active row/hero from the live
+        // answer - refreshPopupData() only touches the domain/add-condition
+        // bits and would leave the snapshot's profile looking active.
+        try {
+          if (typeof OmegaPopup.repaintMenuForState === 'function') {
+            OmegaPopup.repaintMenuForState(state);
+          } else if (typeof OmegaPopup.refreshPopupData === 'function') {
+            OmegaPopup.refreshPopupData();
+          }
+        } catch (e) {}
       }
     });
   }
@@ -224,6 +265,18 @@ window.OmegaPopup = {};
     : (chrome.permissions || null);
   var asPromise = function (v) { return (v && typeof v.then === 'function') ? v : Promise.resolve(v === undefined ? true : v); };
   var siteRequired = !!(globalThis.browser && browser.proxy && browser.proxy.onRequest);
+  // The permission banner is painted as soon as the checks below resolve, which can beat
+  // the storage read in init(). The "hint already seen/dismissed" flags therefore have to
+  // be loaded first, or a hint the user has already been shown flashes again every open.
+  var noticeFlagsReady = new Promise(function (resolve) {
+    try {
+      chrome.storage.local.get(['zeroOmega.restrictedSitesNoticeDismissed', 'zeroOmega.restrictedSitesNoticeShown'], function (result) {
+        window.OmegaPopup.restrictedNoticeDismissed = !!(result && result['zeroOmega.restrictedSitesNoticeDismissed']);
+        window.OmegaPopup.restrictedNoticeShown = !!(result && result['zeroOmega.restrictedSitesNoticeShown']);
+        resolve();
+      });
+    } catch (e) { resolve(); }
+  });
   Promise.all([
     permissionsApi ? asPromise(permissionsApi.contains(permissionValue)).catch(()=>true) : Promise.resolve(true),
     (extensionApi && extensionApi.isAllowedIncognitoAccess)
@@ -236,12 +289,14 @@ window.OmegaPopup = {};
       incognito: !!result[1],
       siteRequired: siteRequired,
     };
-    showPermissionNotice();
-    if (siteRequired && !result[0]) {
-      location.href = 'grant_permissions.html';
-    } else {
-      init();
-    }
+    return noticeFlagsReady.then(function () {
+      showPermissionNotice();
+      if (siteRequired && !result[0]) {
+        location.href = 'grant_permissions.html';
+      } else {
+        init();
+      }
+    });
   });
   // The two settings most people never look at, surfaced where they matter:
   // "Run in Private Windows" (functional, detectable) and, in Firefox only,
@@ -249,6 +304,67 @@ window.OmegaPopup = {};
   // Firefox keeps it as an internal per-addon flag - so it is a hint, not a check).
   function isFirefox() {
     try { return typeof browser !== 'undefined' && !!browser.runtime.getBrowserInfo; } catch (e) { return false; }
+  }
+  // "Fix" means "take me to the extension's settings page". On Chromium that is the
+  // extension details card (chrome://extensions/?id=<id>, carries "Allow in incognito"
+  // and "Site access"); tabs.create was verified to open it from the popup (the popup
+  // document closes right after).
+  //
+  // Firefox has no reachable equivalent of about:addons: every route is refused from an
+  // extension (tabs.create / windows.create -> "Illegal URL: about:addons", window.open ->
+  // "Access to 'about:addons' from script denied", anchor clicks are blocked the same
+  // way). The add-on manager cannot be opened programmatically, so Fix opens the
+  // extension's own settings page (options.html, options_ui open_in_tab) - the reachable
+  // "extension settings" - and the banner text plus grant_permissions.html still spell
+  // out the about:addons -> Permissions steps.
+  function openExtensionSettings() {
+    var closePopup = function () { try { window.close(); } catch (e) {} };
+    if (isFirefox()) {
+      if (typeof window.omOpenOptionsPage === 'function') {
+        window.omOpenOptionsPage(null, closePopup);
+        return;
+      }
+      try {
+        var p = chrome.runtime.openOptionsPage();
+        if (p && typeof p.then === 'function') { p.then(closePopup, closePopup); return; }
+        setTimeout(closePopup, 50);
+        return;
+      } catch (e) {}
+    }
+    var id = '';
+    try { id = chrome.runtime.id; } catch (e) {}
+    var url = 'chrome://extensions/?id=' + id;
+    var tabs = null;
+    try {
+      tabs = (typeof browser !== 'undefined' && browser.tabs) ? browser.tabs : (chrome.tabs || null);
+    } catch (e) {}
+    if (tabs && tabs.create) {
+      try {
+        var pending = tabs.create({ url: url });
+        if (pending && typeof pending.then === 'function') {
+          pending.then(function () { setTimeout(closePopup, 50); },
+                       function () { openSettingsFallback(url); setTimeout(closePopup, 50); });
+          return;
+        }
+        setTimeout(closePopup, 50);
+        return;
+      } catch (e) {}
+    }
+    openSettingsFallback(url);
+  }
+  // Last resort when tabs.create rejects the privileged URL: a link tap is routed by the
+  // browser UI instead, which may be allowed to open its own pages.
+  function openSettingsFallback(url) {
+    try {
+      var a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return true;
+    } catch (e) { return false; }
   }
   function showPermissionNotice() {
     var el = document.getElementById('js-perm-notice');
@@ -262,9 +378,11 @@ window.OmegaPopup = {};
       var text = msg('popup_permIncognito');
       if (text) { items.push(text); }
     }
-    if (isFirefox() && !window.OmegaPopup.restrictedNoticeDismissed) {
+    var restrictedIncluded = false;
+    if (isFirefox() && !window.OmegaPopup.restrictedNoticeDismissed &&
+        (!window.OmegaPopup.restrictedNoticeShown || window.OmegaPopup.restrictedNoticePainted)) {
       var restricted = msg('popup_permRestricted');
-      if (restricted) { items.push(restricted); }
+      if (restricted) { items.push(restricted); restrictedIncluded = true; }
     }
     if (!items.length) { return; }
     var titleEl = document.getElementById('js-perm-title');
@@ -280,7 +398,7 @@ window.OmegaPopup = {};
     }
     if (actionEl) {
       actionEl.textContent = msg('popup_permOpen') || '';
-      actionEl.onclick = function () { location.href = 'grant_permissions.html'; };
+      actionEl.onclick = function () { openExtensionSettings(); };
     }
     var closeEl = document.getElementById('js-perm-close');
     if (closeEl) {
@@ -297,6 +415,19 @@ window.OmegaPopup = {};
       };
     }
     el.classList.remove('om-hidden');
+    if (restrictedIncluded) {
+      // keep it for the rest of this popup document (the storage callback repaints the
+      // banner right after the first paint) and remember it for the next open
+      window.OmegaPopup.restrictedNoticePainted = true;
+      if (!window.OmegaPopup.restrictedNoticeShown) {
+        window.OmegaPopup.restrictedNoticeShown = true;
+        try {
+          var seen = {};
+          seen['zeroOmega.restrictedSitesNoticeShown'] = true;
+          chrome.storage.local.set(seen);
+        } catch (e) {}
+      }
+    }
   }
 });
 })();

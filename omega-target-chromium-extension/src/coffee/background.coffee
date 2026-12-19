@@ -200,15 +200,32 @@ catch e
   null
 
 globalThis.isBrowserRestart = false
-startupCheck = ->
-  setTimeout(->
-    globalThis.isBrowserRestart = false
-  , 2000)
-  return globalThis.isBrowserRestart
-options = null
-
+restartWaiters = []
 chrome.runtime.onStartup.addListener ->
   globalThis.isBrowserRestart = true
+  waiters = restartWaiters
+  restartWaiters = []
+  waiters.forEach (w) -> w(true)
+
+# runtime.onStartup is dispatched AFTER this script finishes evaluating, while
+# options.init() runs at top level - so a plain flag read raced with the event
+# and the configured startup profile was applied on some restarts and not on
+# others. Answer as a promise: resolve at once if the event already arrived,
+# otherwise wait a short moment for it. Only consulted when a startup profile
+# is configured.
+restartDecision = null
+startupCheck = ->
+  return true if globalThis.isBrowserRestart
+  restartDecision ?= new Promise (resolve) ->
+    done = false
+    finish = (value) ->
+      return if done
+      done = true
+      resolve(value)
+    restartWaiters.push -> finish(true)
+    setTimeout (-> finish(false)), 400
+  restartDecision
+options = null
 
 
 

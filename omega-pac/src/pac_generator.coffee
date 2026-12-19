@@ -13,6 +13,11 @@ module.exports =
       return result
 
   compress: (ast) ->
+    # transform/mangle_names rewrite the tree in place, and Profiles.compile hands out
+    # nodes from a per-profile cache: compressing the cached tree poisons every later
+    # print of it (mangled parameter names with references to the old names - an
+    # invalid PAC that throws in the browser). Work on a detached re-parse instead.
+    ast = U2.parse(ast.print_to_string())
     ast.figure_out_scope()
     compressor = U2.Compressor(warnings: false, keep_fargs: true,
       if_return: false)

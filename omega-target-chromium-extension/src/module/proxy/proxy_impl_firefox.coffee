@@ -63,6 +63,7 @@ class FirefoxProxyImpl extends ProxyImpl
   applyProfile: (profile, state, options) ->
     @_options = options
     @_profile = profile
+    @_ready = true
     @_optionsReadyCallback?()
     @_optionsReadyCallback = null
     # Auth must be wired up even when the browser refuses the settings, so the
@@ -146,48 +147,63 @@ class FirefoxProxyImpl extends ProxyImpl
     #return undefined if browser.extension.isAllowedIncognitoAccess()
     # TODO 将来可以在这里实现按标签进行代理控制功能
     #return undefined
-    # The browser only recognizes native promises return values, not Bluebird.
-    return NativePromise.resolve(@_optionsReady.then(=>
-      request = OmegaPac.Conditions.requestFromUrl(requestDetails.url)
-      profile = @_profile
-      while profile
-        result = OmegaPac.Profiles.match(profile, request)
-        if not result
-          switch profile.profileType
-            when 'DirectProfile'
-              @_logRoute(requestDetails.url, 'direct', {profile: profile.name})
-              return {type: 'direct'}
-            when 'SystemProfile', 'PacProfile'
-              # Returning undefined means using the default proxy from previous.
-              # https://hg.mozilla.org/mozilla-central/rev/9f0ee2f582a2#l1.337
-              @_logRoute(requestDetails.url, 'system', {profile: profile.name})
-              return undefined
-            else
-              @_logRoute(requestDetails.url, 'unsupported',
-                {profile: profile.profileType})
-              throw new Error('Unsupported profile: ' + profile.profileType)
-        if Array.isArray(result)
-          proxy = result[2]
-          auth = result[3]
-          if proxy
-            info = @proxyInfo(proxy, auth, profile.proxyDNS)
-            @_logRoute(requestDetails.url, 'proxy', {
-              type: info[0].type
-              host: info[0].host
-              port: info[0].port
-              profile: profile.name
-            })
-            return info
-          next = result[0]
-        else if result.profileName
-          next = OmegaPac.Profiles.nameAsKey(result.profileName)
-        else
-          break
-        profile = OmegaPac.Profiles.byKey(next, @_options)
+    # Firefox accepts a plain ProxyInfo/array (or undefined) from the listener as
+    # well as a native promise, so once options are applied answer synchronously:
+    # the promise + microtask hop used to be paid on every single request.
+    if @_ready
+      return @_decide(requestDetails)
+    # Before options are applied the answer has to wait; keep the native promise
+    # (the browser does not recognize Bluebird promises).
+    return NativePromise.resolve(@_optionsReady.then(=> @_decide(requestDetails)))
+  _decide: (requestDetails) ->
+    request = OmegaPac.Conditions.requestFromUrl(requestDetails.url)
+    profile = @_profile
+    while profile
+      result = OmegaPac.Profiles.match(profile, request)
+      if not result
+        switch profile.profileType
+          when 'DirectProfile'
+            @_logRoute(requestDetails.url, 'direct', {profile: profile.name})
+            return {type: 'direct'}
+          when 'SystemProfile', 'PacProfile'
+            # Returning undefined means using the default proxy from previous.
+            # https://hg.mozilla.org/mozilla-central/rev/9f0ee2f582a2#l1.337
+            @_logRoute(requestDetails.url, 'system', {profile: profile.name})
+            return undefined
+          else
+            @_logRoute(requestDetails.url, 'unsupported',
+              {profile: profile.profileType})
+            throw new Error('Unsupported profile: ' + profile.profileType)
+      if Array.isArray(result)
+        proxy = result[2]
+        auth = result[3]
+        if proxy
+          info = @proxyInfo(proxy, auth, profile.proxyDNS)
+          @_logRoute(requestDetails.url, 'proxy', {
+            type: info[0].type
+            host: info[0].host
+            port: info[0].port
+            profile: profile.name
+          })
+          return info
+        # FixedProfile.match answers with [pacDirective, ..., proxy]; when the profile
+        # has no fallbackProxy and no proxy for this scheme (e.g. only proxyForHttp is
+        # set), proxy is undefined and slot 0 holds the PAC directive 'DIRECT'. That is
+        # a final answer, not a profile key: treating it as one threw "Profile not
+        # found: DIRECT" on every HTTPS/WS request, and Firefox fell back to its own
+        # default (no proxy) - traffic leaked around the configured proxy.
+        if profile.profileType is 'FixedProfile'
+          @_logRoute(requestDetails.url, 'direct', {profile: profile.name})
+          return {type: 'direct'}
+        next = result[0]
+      else if result.profileName
+        next = OmegaPac.Profiles.nameAsKey(result.profileName)
+      else
+        break
+      profile = OmegaPac.Profiles.byKey(next, @_options)
 
-      @_logRoute(requestDetails.url, 'missing', {next: next})
-      throw new Error('Profile not found: ' + next)
-    ))
+    @_logRoute(requestDetails.url, 'missing', {next: next})
+    throw new Error('Profile not found: ' + next)
   onError: (error) ->
     @log.error(error)
     try
