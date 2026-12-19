@@ -311,25 +311,38 @@ window.OmegaPopup = {};
   // document closes right after).
   //
   // Firefox has no reachable equivalent of about:addons: every route is refused from an
-  // extension (tabs.create / windows.create -> "Illegal URL: about:addons", window.open ->
-  // "Access to 'about:addons' from script denied", anchor clicks are blocked the same
-  // way). The add-on manager cannot be opened programmatically, so Fix opens the
-  // extension's own settings page (options.html, options_ui open_in_tab) - the reachable
-  // "extension settings" - and the banner text plus grant_permissions.html still spell
-  // out the about:addons -> Permissions steps.
+  // extension (tabs.create / windows.create / tabs.update -> "Illegal URL: about:addons",
+  // window.open / location.href -> "Access to 'about:addons' from script denied", an iframe
+  // fails to load, a meta refresh inside an extension page stays on the page, data: URLs
+  // are not even accepted by tabs.create). The add-on manager cannot be opened
+  // programmatically, so Fix opens the extension's own settings page (options.html,
+  // options_ui open_in_tab) - the reachable "extension settings" - and the banner text
+  // plus grant_permissions.html still spell out the about:addons -> Permissions steps.
+  // about:addons is requested first anyway, so the button follows the browser if Mozilla
+  // ever allows it; the rejection falls through to the settings page.
   function openExtensionSettings() {
     var closePopup = function () { try { window.close(); } catch (e) {} };
     if (isFirefox()) {
-      if (typeof window.omOpenOptionsPage === 'function') {
-        window.omOpenOptionsPage(null, closePopup);
-        return;
-      }
+      var openOptions = function () {
+        if (typeof window.omOpenOptionsPage === 'function') {
+          window.omOpenOptionsPage(null, closePopup);
+          return;
+        }
+        try {
+          var p = chrome.runtime.openOptionsPage();
+          if (p && typeof p.then === 'function') { p.then(closePopup, closePopup); return; }
+          setTimeout(closePopup, 50);
+        } catch (e) { closePopup(); }
+      };
       try {
-        var p = chrome.runtime.openOptionsPage();
-        if (p && typeof p.then === 'function') { p.then(closePopup, closePopup); return; }
-        setTimeout(closePopup, 50);
-        return;
+        var ap = browser.tabs.create({ url: 'about:addons' });
+        if (ap && typeof ap.then === 'function') {
+          ap.then(function () { setTimeout(closePopup, 50); }, openOptions);
+          return;
+        }
       } catch (e) {}
+      openOptions();
+      return;
     }
     var id = '';
     try { id = chrome.runtime.id; } catch (e) {}

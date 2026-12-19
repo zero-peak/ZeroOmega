@@ -19,7 +19,7 @@
   var LOCALE_CACHE_KEY = 'zeroOmega.locale.';
   // Bump this whenever the bundled messages.json files change so that
   // browsers with an old localStorage mirror re-fetch the fresh dicts.
-  var LOCALE_CACHE_VERSION = '3';
+  var LOCALE_CACHE_VERSION = '4';
 
   var BUILTIN_LANGUAGES = {
     en: { name: 'English', nativeName: 'English' },

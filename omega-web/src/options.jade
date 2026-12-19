@@ -33,6 +33,21 @@ html(lang='en' ng-controller='MasterCtrl' ng-csp)
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><line x1="4" y1="6" x2="6.5" y2="6"/><circle cx="9" cy="6" r="2.5"/><line x1="11.5" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="12.5" y2="12"/><circle cx="15" cy="12" r="2.5"/><line x1="17.5" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="8.5" y2="18"/><circle cx="11" cy="18" r="2.5"/><line x1="13.5" y1="18" x2="20" y2="18"/></svg>
             = ' '
             | {{'options_tab_general' | tr}}
+          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_tab_importExport")'): a(ui-sref='io')
+            span.om-nav-ico
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M9 4v9"/><path d="m6.5 10.5 2.5 2.5 2.5-2.5"/><path d="M15 13V4"/><path d="m12.5 6.5 2.5-2.5 2.5 2.5"/></svg>
+            = ' '
+            | {{'options_tab_importExport' | tr}}
+          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_tab_appearance")'): a(ui-sref='appearance')
+            span.om-nav-ico
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>
+            = ' '
+            | {{'options_tab_appearance' | tr}}
+          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_builtin")'): a(ui-sref='builtin')
+            span.om-sidebar-server
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+            = ' '
+            | {{'options_builtin' | tr}}
           li.divider
           li.nav-header(ng-hide='sidebarQuery') {{'options_navHeader_profiles' | tr}}
           //- System profile: pinned right under the group title, OUTSIDE .om-profile-sort
@@ -49,11 +64,6 @@ html(lang='en' ng-controller='MasterCtrl' ng-csp)
               a(ui-sref='profile({name: profile.name})')
                 span(omega-profile-inline='profile' options='options')
                 span.om-nav-chip(ng-if='isCurrentProfile(profile.name)') {{'options_active' | tr}}
-          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_tab_importExport")'): a(ui-sref='io')
-            span.om-nav-ico
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M9 4v9"/><path d="m6.5 10.5 2.5 2.5 2.5-2.5"/><path d="M15 13V4"/><path d="m12.5 6.5 2.5-2.5 2.5 2.5"/></svg>
-            = ' '
-            | {{'options_tab_importExport' | tr}}
           li.divider
           li.nav-header(ng-hide='sidebarQuery') {{'options_nav_rules' | tr}}
           li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_tab_rules")'): a(ui-sref='rules')
@@ -62,19 +72,7 @@ html(lang='en' ng-controller='MasterCtrl' ng-csp)
             = ' '
             | {{'options_tab_rules' | tr}}
           li.divider
-          li.nav-header(ng-hide='sidebarQuery') {{'options_nav_appearance' | tr}}
-          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_tab_appearance")'): a(ui-sref='appearance')
-            span.om-nav-ico
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>
-            = ' '
-            | {{'options_tab_appearance' | tr}}
-          li.divider
           li.nav-header(ng-hide='sidebarQuery') {{'options_nav_advanced' | tr}}
-          li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_builtin")'): a(ui-sref='builtin')
-            span.om-sidebar-server
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-            = ' '
-            | {{'options_builtin' | tr}}
           li(ui-sref-active='active' ng-show='sidebarMatchesLabel("options_tab_diagnostics")'): a(ui-sref='diagnostics')
             span.om-nav-ico
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12.5h3.5l2.5-7 4.5 13 2.5-6h5"/></svg>

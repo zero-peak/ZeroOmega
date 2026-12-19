@@ -1837,3 +1837,6 @@ msgstr "Fix"
 
 msgid "popup_grantRestricted"
 msgstr "Optional: to also route sites Firefox restricts (addons.mozilla.org, accounts.firefox.com, ...), open about:addons, select this extension, open Permissions and set \"Run on sites with restrictions\" to Allow. Firefox does not expose this setting to extensions, so it cannot be checked automatically."
+
+msgid "options_systemProfileHelp"
+msgstr "This profile follows the system proxy settings of your computer, exactly like the browser's “Use system proxy settings” mode. It has no proxy servers, bypass list or custom rules of its own — to route traffic through a specific proxy, select one of your proxy profiles instead, or enable the system proxy in Windows."

@@ -202,9 +202,22 @@ angular.module('omegaTarget', []).factory 'omegaTarget', ($q) ->
         d.resolve()
       return d.promise
     openManage: ->
+      # Firefox refuses chrome:// (and about:addons) URLs from an extension ("Illegal URL"),
+      # so the add-on manager is unreachable there; open the extension's settings instead.
+      if typeof browser != 'undefined' and browser.runtime and browser.runtime.getBrowserInfo
+        noop = ->
+        fallback = -> chrome.runtime.openOptionsPage()
+        browser.tabs.create(url: 'about:addons').then(noop, fallback)
+        return
       chrome.tabs.create url: 'chrome://extensions/?id=' + chrome.runtime.id
     openShortcutConfig: ->
-      chrome.tabs.create url: 'chrome://extensions/configureCommands'
+      # chrome:// is Chromium-only; Firefox keeps the shortcut dialog inside about:addons,
+      # which extensions cannot open, so just swallow the refusal there.
+      try
+        p = chrome.tabs.create url: 'chrome://extensions/configureCommands'
+        p?.then(null, ->)
+      catch e
+        null
     setOptionsSync: (enabled, args) ->
       callBackground('setOptionsSync', enabled, args)
     resetOptionsSync: (args) -> callBackground('resetOptionsSync', args)

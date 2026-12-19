@@ -8,9 +8,10 @@ angular.module('omega').controller 'ProfileCtrl', ($scope, $stateParams,
     'VirtualProfile': 'profile_virtual.html'
     'SwitchProfile': 'profile_switch.html'
     'RuleListProfile': 'profile_rule_list.html'
-    # System proxy is shown with the FULL standard editor (Proxy servers,
-    # Bypass list + Custom Rules) — same sections a new Fixed profile has.
-    'SystemProfile': 'profile_fixed.html'
+    # System proxy only follows the OS/browser proxy settings: it has no
+    # servers, bypass list or rules of its own, so it gets a plain info page
+    # instead of the Fixed profile editor.
+    'SystemProfile': 'system.html'
   $scope.spectrumOptions =
     localStorageKey: 'spectrum.profileColor'
     palette: profileColorPalette

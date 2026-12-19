@@ -34,7 +34,7 @@
   h2.profile-name {{'options_profileTabPrefix' | tr}}{{profile.name}}
 div(ng-include='profileTemplate')
 //- ===== ZeroOmega: per-profile custom rules =====
-.panel.panel-default.zo-custom-rules-panel(ng-show='profile.profileType != "VirtualProfile"')
+.panel.panel-default.zo-custom-rules-panel(ng-show='profile.profileType != "VirtualProfile" && profile.profileType != "SystemProfile" && profile.profileType != "DirectProfile"')
   .panel-heading.zo-cr-heading
     h3.panel-title
       span.glyphicon.glyphicon-filter

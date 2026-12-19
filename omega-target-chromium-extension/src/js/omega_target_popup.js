@@ -91,9 +91,33 @@ OmegaTargetPopup = {
     callBackgroundNoReply('addTempRule', [domain, profileName, toggle], cb);
   },
   openManage: function(domain, profileName, cb) {
+    // "Manage extension": Chromium opens the extension's card in the manager. Firefox
+    // refuses chrome:// URLs and about:addons too ("Illegal URL", see the probe note in
+    // popup/js/loader.js), so there it lands on the extension's own settings page.
+    var done = function () { if (typeof cb === 'function') cb(); };
+    var isFF = false;
+    try { isFF = typeof browser !== 'undefined' && !!browser.runtime.getBrowserInfo; } catch (e) {}
+    if (isFF) {
+      var fallback = function () {
+        try {
+          var pr = chrome.runtime.openOptionsPage();
+          if (pr && typeof pr.then === 'function') { pr.then(done, done); return; }
+        } catch (e) {}
+        done();
+      };
+      try {
+        var pending = browser.tabs.create({url: 'about:addons'});
+        if (pending && typeof pending.then === 'function') {
+          pending.then(done, fallback);
+          return;
+        }
+      } catch (e) {}
+      fallback();
+      return;
+    }
     chrome.tabs.create({
       url: 'chrome://extensions/?id=' + chrome.runtime.id,
-    }, cb);
+    }, done);
   },
   getMessage: chrome.i18n.getMessage.bind(chrome.i18n),
 };

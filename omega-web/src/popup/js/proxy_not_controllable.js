@@ -10,7 +10,7 @@
 
   var manageButton = document.getElementById('js-manage-ext');
   manageButton.addEventListener('click', function () {
-    OmegaTargetPopup.openManage(closePopup);
+    OmegaTargetPopup.openManage(null, null, closePopup);
   }, false);
 
   var learnMoreButton = document.getElementById('js-nc-learn-more');

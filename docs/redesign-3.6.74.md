@@ -166,3 +166,25 @@ artifact upload and release publication all passed. Release `v3.6.74` ships
 `ZeroOmega-Chromium-3.6.74.zip`, `ZeroOmega-Firefox-3.6.74.xpi` and
 `SHA256SUMS.txt`; the published xpi matches its checksum, has 369 entries,
 `testzip()` clean and version 3.6.74.
+
+## 3.6.82 — sidebar IA, System profile page, system/direct modes
+
+- Sidebar: Import/Export, Appearance and Built-in moved from their own
+  Appearance/Advanced groups into the **General** group (order: General,
+  Import/Export, Appearance, Built-in). Groups now: General, Profiles, Rules,
+  Advanced (Diagnostics, About).
+- System profile page: `profileTemplates['SystemProfile']` now maps to
+  `partials/system.html` (rewritten `system.jade`, previously dead code) — an
+  info card (lead `popup_system_desc` + new `options_systemProfileHelp`), no
+  Proxy Servers / Bypass list. Custom-rules panel is hidden for `SystemProfile`
+  and `DirectProfile` (`profile.jade`). System and Direct apply to the browser's
+  own system/direct proxy modes (Chromium `clear()` → mode `system`; direct →
+  mode `direct`; Firefox listener returns `undefined` / direct), so neither owns
+  servers or rules.
+- i18n: `options_systemProfileHelp` added to en_US, fa, ru;
+  `LOCALE_CACHE_VERSION` bumped 3 → 4 so cached dictionaries refresh.
+- Verified headless Chromium (fresh profile): sidebar order as above; System
+  page renders the card only (no servers table, no bypass textarea, custom
+  rules panel hidden); apply 55555 → `fixed_servers`, system → `system`
+  (`controllable_by_this_extension`, state `applied`), direct → `direct`;
+  fa strings render without overflow. Packaged 3.6.82 (369 entries, clean).

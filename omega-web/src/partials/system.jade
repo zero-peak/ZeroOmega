@@ -1,9 +1,3 @@
-.page-header
-  h2 {{'options_profileTabPrefix' | tr}}{{'System'}}
-section.settings-group
-  .profile-color-editor
-    .profile-color-editor-fake
-      x-spectrum-colorpicker(ng-model='systemProfile.color' options='spectrumOptions'
-        on-change='changeColor(color)' on-move='moveColor(color, "+system")')
-  h2.profile-name {{'options_profileTabPrefix' | tr}}{{'System'}}
-  p.help-block {{'popup_system_desc' | tr}}
+section.settings-group.zo-system-profile
+  p.om-lead {{'popup_system_desc' | tr}}
+  p.help-block {{'options_systemProfileHelp' | tr}}
