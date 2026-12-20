@@ -20,6 +20,9 @@ class FirefoxProxyImpl extends ProxyImpl
     browser?.proxy?.onRequest? and
     browser?.proxy?.settings
   features: ['fullUrl', 'socks5Auth']
+  # Routing is decided per request by the proxy.onRequest listener, so the
+  # profile stays live even when Firefox refuses to store the settings.
+  listenerRouting: true
   constructor: ->
     super(arguments...)
     @_optionsReady = new NativePromise (resolve) =>
@@ -153,8 +156,21 @@ class FirefoxProxyImpl extends ProxyImpl
     if @_ready
       return @_decide(requestDetails)
     # Before options are applied the answer has to wait; keep the native promise
-    # (the browser does not recognize Bluebird promises).
-    return NativePromise.resolve(@_optionsReady.then(=> @_decide(requestDetails)))
+    # (the browser does not recognize Bluebird promises). Cap that wait: if the
+    # apply never arrives (background restarted into a state the controller
+    # skipped, storage failure) a never-resolving promise hangs every request and
+    # the page spins forever; falling back to the browser's own settings after a
+    # few seconds keeps the browser usable, and later requests are decided once
+    # the profile lands.
+    waited = NativePromise.resolve(@_optionsReady.then(=> @_decide(requestDetails)))
+    new NativePromise (resolve) ->
+      timer = setTimeout((-> resolve(undefined)), 5000)
+      waited.then (result) ->
+        clearTimeout(timer)
+        resolve(result)
+      , (error) ->
+        clearTimeout(timer)
+        resolve(undefined)
   _decide: (requestDetails) ->
     request = OmegaPac.Conditions.requestFromUrl(requestDetails.url)
     profile = @_profile

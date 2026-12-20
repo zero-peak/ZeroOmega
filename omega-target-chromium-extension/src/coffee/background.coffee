@@ -683,8 +683,6 @@ zeroBackground = (zeroStorage, opts) ->
               name = (parsed and parsed.name) or ''
             catch e
               name = ''
-            controlled = level in ['controlled_by_this_extension',
-              'controllable_by_this_extension']
             want = (meta or profile).name
             # What is applied cannot always be read back: Chromium reports a
             # FixedProfile as mode 'fixed_servers' with no PAC header to parse,
@@ -692,6 +690,30 @@ zeroBackground = (zeroStorage, opts) ->
             # only), so the name comes back empty. An empty name while this
             # extension is in control means the last successful apply still
             # holds; only a different, readable profile name is a real mismatch.
+            #
+            # 'controllable_by_this_extension' means nobody applied anything:
+            # the browser is on its own default. That is correct ONLY for the
+            # System profile (applied by clear(), which returns control); for
+            # every other profile it means our settings are gone (browser
+            # restart, another extension cleared them) and the apply has to
+            # happen again. Accepting it for all profiles made a restarted
+            # browser skip the apply while the background believed the profile
+            # was live - on Firefox the request listener then had no profile
+            # and every request hung forever.
+            isSystem = (meta or profile).profileType == 'SystemProfile'
+            controlled = if isSystem
+              level in ['controllable_by_this_extension',
+                'controlled_by_this_extension']
+            else if level == 'controlled_by_this_extension'
+              true
+            else
+              # Firefox routes every request through proxy.onRequest, which
+              # keeps working even when the browser refuses to store the
+              # settings (extension not allowed in private windows). Control
+              # then stays "controllable" while the profile is live, so treat
+              # it as applied for implementations that decide per request.
+              level == 'controllable_by_this_extension' and
+                !!proxyImpl.listenerRouting
             resolve
               ok: controlled and (name == want or not name)
               level: level
@@ -780,23 +802,15 @@ zeroBackground = (zeroStorage, opts) ->
 
       ready
         .then ->
-          # Worker restarted with the same profile that was already applied:
-          # confirm against the browser and skip regeneration when it holds.
-          if item.sig and item.sig == status.appliedSig and
-              status.desiredProfile == status.appliedProfile
-            verify(item.profile, item.meta, item.opts)
-          else
-            {ok: false, unchecked: true}
-        .then (v) ->
-          if v and v.ok and not v.unchecked
-            status.state = 'applied'
-            status.appliedRevision = item.gen
-            status.levelOfControl = v.level or status.levelOfControl
-            status.appliedMode = v.mode or status.appliedMode
-            status.lastApplyCompleted = Date.now()
-            status.appliedAt = status.lastApplyCompleted
-            persist()
-            return {skipped: true, ok: true}
+          # Always hand the profile to the proxy implementation, even when the
+          # persisted record says the same profile was applied before. The
+          # record only describes the browser's proxy configuration; the
+          # implementation has per-lifetime state too (Firefox's request
+          # listener keeps the active profile in memory and answers "pending"
+          # until applyProfile runs), and a browser restart or a cleared
+          # configuration leaves the browser on its default. Skipping the apply
+          # when the record matched is what left a restarted browser unable to
+          # load any page until the user picked another profile.
           applyNow(item)
         .then (res) ->
           running = false

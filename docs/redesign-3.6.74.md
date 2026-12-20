@@ -206,3 +206,26 @@ artifact upload and release publication all passed. Release `v3.6.74` ships
   builds report one build number. The 3.6.82 Chromium zip already carried the
   new sidebar grouping; a Chrome copy installed from an older zip (pre-3.6.82)
   is what still shows the five-group sidebar.
+
+## 3.6.84 — active profile lost after a browser restart
+
+- Symptom: after closing and reopening the browser the selected profile was not applied. A page
+  requested right after start spun forever; switching to another profile and back "fixed" it.
+- Cause (Firefox): the background is an MV3 event page, so it is re-created on every browser
+  start, while `FirefoxProxyImpl` keeps the active profile only in memory. The controller's
+  restart shortcut compared the stored `appliedSig`/`appliedProfile` with the desired profile and
+  skipped `applyProfile` when they matched - so the fresh listener never received a profile and
+  `proxy.onRequest` returned a promise that never settled, hanging every request.
+- The same shortcut trusted `controllable_by_this_extension` for non-system profiles, which
+  actually means "nothing of ours is applied" (browser default). Now that state only counts for the
+  System profile; for the rest a strict `controlled_by_this_extension` is required, except for
+  Firefox whose listener keeps routing while the browser refuses to store settings
+  (`listenerRouting: true` on `FirefoxProxyImpl`, extension not allowed in private windows).
+- The skip is gone: every (re)initialisation hands the profile to the proxy implementation. The
+  stored record is status only, never a reason to skip the apply.
+- Safety net: `proxy.onRequest` still waits for the pending apply, but only for 5 s, then falls
+  back to the browser's own settings instead of hanging forever.
+- Verified end to end headless: Chromium (clear settings -> kill service worker -> wake ->
+  `fixed_servers` re-applied, traffic flows) and Firefox with a real browser restart (old 3.6.83:
+  zero requests reach the proxy after restart; new build: page loads and `zo-probe.test` goes
+  through the proxy).
