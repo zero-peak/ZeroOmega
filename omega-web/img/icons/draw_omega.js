@@ -8,6 +8,11 @@ globalThis.drawOmega = function (ctx, outerCircleColor, innerCircleColor) {
 
   ctx.closePath();
   ctx.stroke();
+  if (innerCircleColor === outerCircleColor){
+    ctx.fillStyle = innerCircleColor;
+    ctx.fill();
+    return
+  }
 
   if (innerCircleColor != null) {
     ctx.fillStyle = innerCircleColor;
