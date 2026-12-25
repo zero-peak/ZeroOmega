@@ -20,6 +20,8 @@ angular.module('omega').controller 'FixedProfileCtrl', ($scope, $modal,
     'socks5': 1080
 
   $scope.showAdvanced = false
+  manifest = chrome.runtime.getManifest()
+  $scope.isFirefox =  !!manifest?.browser_specific_settings
 
   $scope.proxyDNS = $scope.profile.proxyDNS ? true
 

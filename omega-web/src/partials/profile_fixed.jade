@@ -35,7 +35,7 @@ div(ng-controller='FixedProfileCtrl')
             td(colspan='7')
               button.btn.btn-link(ng-click='showAdvanced = true')
                 | #[span.glyphicon.glyphicon-chevron-down] {{'options_proxy_expand' | tr}}
-        tbody
+        tbody(ng-show='isFirefox')
           tr
             td(colspan='7')
               div.checkbox
