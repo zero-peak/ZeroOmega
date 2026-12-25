@@ -12,6 +12,13 @@ module.exports = ->
   "-showExternalProfile": true
   "-webRTCIPHandlingPolicy": "default"
   "-downloadInterval": 1440
+  "-proxyActivityIndicator": false
+  "-proxyActivityIconMode": "blink"
+  "-proxyActivityWindowSec": 10
+  "-proxyActivitySubrequestsOnly": false
+  "-proxyActivityPopupHighlight": true
+  "-proxyActivityScope": "tab"
+  "-proxyActivityIgnoreCache": false
   "+proxy":
     bypassList: [
       {
