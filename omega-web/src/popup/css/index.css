@@ -157,7 +157,6 @@ body {
       position: sticky;
       bottom: 0;
       background: var(--defaultBackground, white);
-      pointer-events: none;
     }
     .om-activity-details-header {
       display: flex;
