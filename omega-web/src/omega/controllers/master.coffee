@@ -333,6 +333,21 @@ angular.module('omega').controller 'MasterCtrl', ($scope, $rootScope, $window,
   $scope.proxyActivityScopes = ['tab', 'all']
   $scope.proxyActivityScopeI18n = (scope) ->
     "options_proxyActivityScope_" + scope
+    
+  $scope.hasPrivacyPermission = !!chrome?.privacy?.network
+
+  $scope.requestingPrivacyPermission = false
+  $scope.requestPrivacyPermission = ->
+    $scope.requestingPrivacyPermission = true
+    $q.when(chrome.permissions.request({
+      permissions: ['privacy']
+    })).then((granted) ->
+      $scope.requestingPrivacyPermission = false
+      if granted
+        $scope.hasPrivacyPermission = !!chrome?.privacy?.network
+    ).catch(->
+      $scope.requestingPrivacyPermission = false
+    )
 
   themeItems = []
   for key, val of themes

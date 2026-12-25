@@ -378,6 +378,9 @@ msgid "options_monitorWebRequestsHelp"
 msgstr "A yellow badge will be displayed on the icon if some resources fail to load,<br>"
 "and you can set the profile for such resources conveniently via the popup menu."
 
+msgid "options_requestPrivacyPermission"
+msgstr "request privacy permission"
+
 msgid "options_webRTCIPHandlingPolicy"
 msgstr "WebRTC IP Handling Policy"
 

@@ -35,9 +35,9 @@
   "commands": {
     "_execute_action": { "suggested_key": { "default": "Alt+Shift+O" } }
   },
+  "optional_permissions": ["privacy"],
   "permissions": [
     "proxy",
-    "privacy",
     "tabs",
     "alarms",
     "storage",
