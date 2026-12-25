@@ -154,6 +154,10 @@ body {
       font-size: 12px;
       line-height: 1.4;
       word-break: break-word;
+      position: sticky;
+      bottom: 0;
+      background: var(--defaultBackground, white);
+      pointer-events: none;
     }
     .om-activity-details-header {
       display: flex;
