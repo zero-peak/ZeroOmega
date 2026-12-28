@@ -3,6 +3,7 @@ should = chai.should()
 
 describe 'RuleList', ->
   RuleList = require '../src/rule_list'
+  Conditions = require '../src/conditions'
   describe 'AutoProxy', ->
     parse = RuleList['AutoProxy'].parse
     it 'should parse keyword conditions', ->
@@ -38,6 +39,41 @@ describe 'RuleList', ->
           conditionType: 'HostWildcardCondition'
           pattern: '*.example.com'
       )
+    describe 'host conditions with a port or a path', ->
+      match = (line, url) ->
+        result = parse(line, 'match', 'notmatch')
+        result.should.have.length(1)
+        result[0].source.should.equal(line)
+        result[0].profileName.should.equal('match')
+        request = Conditions.requestFromUrl(url)
+        Conditions.match(result[0].condition, request)
+      it 'should parse host conditions with a trailing slash', ->
+        line = '||example.com/'
+        match(line, 'http://example.com/').should.be.true
+        match(line, 'https://www.example.com/path').should.be.true
+        match(line, 'https://notexample.com/').should.be.false
+        match(line, 'https://example.com.example.org/').should.be.false
+      it 'should parse host conditions with a path', ->
+        line = '||example.com/*/addon/a-b.c/*'
+        match(line, 'https://example.com/en/addon/a-b.c/').should.be.true
+        match(line, 'http://www.example.com/en/addon/a-b.c/?x=1')
+          .should.be.true
+        match(line, 'https://example.com/').should.be.false
+        match(line, 'https://example.com/en/addon/a-bxc/').should.be.false
+        match(line, 'https://notexample.com/en/addon/a-b.c/').should.be.false
+        match(line, 'https://example.org/example.com/en/addon/a-b.c/')
+          .should.be.false
+      it 'should parse host conditions with a port', ->
+        line = '||example.com:8080'
+        match(line, 'http://example.com:8080/').should.be.true
+        match(line, 'https://www.example.com:8080/path').should.be.true
+        match(line, 'http://example.com/').should.be.false
+      it 'should parse exclusive host conditions with a path', ->
+        result = parse('@@||example.com/path', 'match', 'notmatch')
+        result.should.have.length(1)
+        result[0].profileName.should.equal('notmatch')
+        request = Conditions.requestFromUrl('https://example.com/path')
+        Conditions.match(result[0].condition, request).should.be.true
     it 'should parse "starts-with" conditions', ->
       line = '|https://ssl.example.com'
       result = parse(line, 'match', 'notmatch')
