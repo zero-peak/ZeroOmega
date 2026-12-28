@@ -1,5 +1,6 @@
 Buffer = require('buffer').Buffer
 Conditions = require('./conditions')
+ShexpUtils = require('./shexp_utils')
 
 strStartsWith = (str, prefix) ->
   str.substr(0, prefix.length) == prefix
@@ -36,8 +37,7 @@ module.exports = exports =
             pattern: line.substring(1, line.length - 1)
           else if line[0] == '|'
             if line[1] == '|'
-              conditionType: 'HostWildcardCondition'
-              pattern: "*." + line.substring(2)
+              exports['AutoProxy'].conditionFromDomainRule(line.substring(2))
             else
               conditionType: 'UrlWildcardCondition'
               pattern: line.substring(1) + "*"
@@ -50,6 +50,19 @@ module.exports = exports =
         list.push({condition: cond, profileName: profile, source: source})
       # Exclusive rules have higher priority, so they come first.
       return exclusive_rules.concat normal_rules
+
+    # Converts the part after "||", which matches a domain and its subdomains
+    # with any scheme and may go on with a port and a path.
+    conditionFromDomainRule: (pattern) ->
+      if not /[:\/]/.test(pattern)
+        conditionType: 'HostWildcardCondition'
+        pattern: '*.' + pattern
+      else
+        # Host conditions never see the port and the path, so match the URL.
+        # The leading ^ and the trailing $ are removed from the regex.
+        regex = ShexpUtils.shExp2RegExp(pattern).slice(1, -1)
+        conditionType: 'UrlRegexCondition'
+        pattern: '^[^:/]+://([^/]+\\.)?' + regex
 
   'Switchy':
     omegaPrefix: '[SwitchyOmega Conditions'
